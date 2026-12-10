@@ -262,7 +262,7 @@ function winOp(B,s){if(B.hero){return s<0.035?1:Math.max(0,1-(s-0.035)/0.035)}
   const L=B.b-B.a,r=L*0.22;if(s<=B.a||s>=B.b)return 0;if(s<B.a+r)return (s-B.a)/r;if(s>B.b-r)return (B.b-s)/r;return 1}
 
 /* sky grade by clock hour (continuous across midnight) */
-const SK=[[16,'#AFC6D6','#EEF0EA',0],[19.6,'#A6BCCF','#F1EADB',0],[21.2,'#8C93B4','#F2CFA8',0],[22.2,'#3C4775','#B98E86',0.55],[23.2,'#11173A','#252E57',1],[28.6,'#11173A','#252E57',1],[29.5,'#56658D','#DDB3A0',0.5],[30.6,'#B5C0CB','#E6E8E2',0],[31.2,'#A7B0B8','#DEE1DD',0],[31.8,'#8E989F','#D2D6D3',0],[33.4,'#909BA2','#D4D8D4',0],[34,'#A2ADB4','#DCDFDA',0]];
+const SK=[[16,'#AFC6D6','#EEF0EA',0],[19.6,'#A6BCCF','#F1EADB',0],[21.2,'#8C93B4','#F2CFA8',0],[22.2,'#3C4775','#B98E86',0.55],[23.2,'#11173A','#252E57',1],[28.6,'#11173A','#252E57',1],[29.5,'#56658D','#DDB3A0',0.5],[30.2,'#ABB5BE','#E0E3DF',0],[30.9,'#8E989F','#D2D6D3',0],[33.4,'#909BA2','#D4D8D4',0],[34,'#A2ADB4','#DCDFDA',0]];
 const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const mixc=(a,b,f)=>a.map((v,i)=>Math.round(v+(b[i]-v)*f));
 const toHex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
@@ -573,7 +573,7 @@ function update(){
   sunVec.set(Math.sin(az)*Math.cos(elv*1.05),Math.max(0.12,Math.sin(elv*1.05)),-Math.cos(az)*Math.cos(elv*1.05)).normalize();
   sun.position.copy(focus).addScaledVector(sunVec,900);sun.target.position.copy(focus);
   const warm=Math.max(0,1-Math.abs(hh-21.4)/1.4)+Math.max(0,1-Math.abs(hh-5.6)/1.2);
-  const oc=Math.max(0,Math.min(1,(t-1878)/40));rainAmt=Math.max(0,Math.min(1,(t-1892)/22))*Math.max(0,Math.min(1,(2027-t)/16));
+  const oc=Math.max(0,Math.min(1,(t-1805)/35));rainAmt=Math.max(0,Math.min(1,(t-1830)/22))*Math.max(0,Math.min(1,(2027-t)/16));
   sun.color.set('#FFF3DE').lerp(col('#FFB27A'),Math.min(1,warm)*(1-oc));sun.intensity=(0.25+0.75*Math.min(1,elv*2.2))*(1-nt)*(1-0.62*oc);
   hemi.intensity=0.62-0.4*nt+0.16*oc;cv.style.filter=oc>0.01?`saturate(${(1-0.3*oc).toFixed(3)}) brightness(${(1-0.05*oc).toFixed(3)})`:'';
   rainEl.style.opacity=rainAmt.toFixed(3);if(rainAmt>0.01)startRain();hemi.color.set('#E9F1F7').lerp(col('#5B6AA6'),nt);hemi.groundColor.set('#6B6448').lerp(col('#1B2033'),nt);

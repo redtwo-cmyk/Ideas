@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knockanaffrin overnighter storybook map</title>
+<meta name="claude:search" content="A storybook-style illustrated map of an overnight hike in the Comeragh Mountains in Ireland, drawn on the fly from a timed GPX recording plus open map and terrain data. Three little hikers walk the route at the real pace, wild camp near the summit while the map goes dark, and walk down in the morning. The trail is coloured by steepness and a side-view strip shows the climbing.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful storybook, warm and calm, a toy you watch.
+   IDEA: a hand-painted trail map from a national park visitor centre, come alive.
+   PICTURE: the full-bleed map itself, with hikers walking the real ridge.
+   COLOUR and TYPE: field green, heather and bog olive, slate grey rock, lough blue; Fredoka + Nunito.
+   LAYOUT: modest title, big live map, controls + elevation strip under it, key and notes below. */
+:root{color-scheme:light dark;--bg:light-dark(#20392f,#142520);--ink:#f4f1e4;--soft:light-dark(#c6d4c1,#a9bbaa);--panel:light-dark(#2b4a3d,#1d3229);--acc:#f4c542;--coral:#ec6a52}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px)}
+h1{font:600 clamp(28px,4.2vw,46px)/1.05 Fredoka,system-ui,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 18px;max-width:70ch}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 16px;font:500 16px Fredoka,sans-serif}
+.stats b{color:var(--acc);font-weight:600}
+.map{position:relative;height:clamp(380px,66vh,760px);border-radius:18px;overflow:hidden;background:#cfe0b4;box-shadow:0 18px 40px #0005;touch-action:none;cursor:grab}
+.map canvas{position:absolute;inset:0;width:100%;height:100%}
+.load{position:absolute;inset:0;display:grid;place-items:center;font:500 20px Fredoka,sans-serif;color:#2b3a2f;background:#dfe9c8}
+.hud{position:absolute;left:12px;top:12px;background:#fffbeecc;color:#2b2a33;border-radius:12px;padding:8px 12px;font:500 15px/1.3 Fredoka,sans-serif;backdrop-filter:blur(4px);max-width:calc(100% - 24px)}
+.hud small{display:block;font:400 13px Nunito,sans-serif;color:#5b5a63}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 6px}
+button{font:600 15px Fredoka,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--acc);color:#2b2a33}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grp{display:flex;gap:4px;background:var(--panel);border-radius:24px;padding:3px}
+.grp button{min-height:38px;padding:0 12px;background:transparent}
+.grp button[aria-pressed=true]{background:var(--acc)}
+input[type=range]{flex:1 1 220px;accent-color:var(--acc);height:44px}
+.clock{font:500 16px Fredoka,sans-serif;white-space:nowrap;min-width:9.5em}
+.prof{position:relative;height:clamp(150px,22vw,200px);background:var(--panel);border-radius:14px;cursor:pointer;overflow:hidden}
+.prof canvas{position:absolute;inset:0;width:100%;height:100%}
+.grades{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:14px;color:var(--soft)}.grades span{display:flex;align-items:center;gap:6px}.grades i{width:22px;height:6px;border-radius:3px;display:inline-block}
+.campbox{margin-top:22px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{background:var(--panel);border-radius:22px;padding:10px 16px;font:500 15px Fredoka,sans-serif}.chips small{font:400 13px Nunito,sans-serif;opacity:.75;margin-left:4px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;margin-top:28px}
+h2{font:600 22px Fredoka,sans-serif;margin:0 0 10px}
+.key{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.key li{display:flex;gap:10px;align-items:center}
+.sw{width:26px;height:18px;border-radius:6px;flex:none}
+p{margin:0 0 10px;color:var(--soft)}
+a{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){.map{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Knockanaffrin overnighter</h1>
+  <p class="sub">Your AllTrails recording in the Comeragh Mountains, Co. Waterford: an evening climb from Curraheen, a wild camp up by Knockanaffrin, and a morning walk back down. The map is painted on the fly from real map and terrain data.</p>
+  <div class="stats" id="stats"></div>
+  <div class="map" id="map"><canvas id="cv"></canvas><div class="hud" id="hud">Loading…</div><div class="load" id="load">Painting the world…</div></div>
+  <div class="bar">
+    <button class="main" id="play" aria-label="Pause">Pause</button>
+    <div class="grp" role="group" aria-label="Speed"><button data-s="1" aria-pressed="true">1×</button><button data-s="2" aria-pressed="false">2×</button><button data-s="5" aria-pressed="false">5×</button></div>
+    <div class="grp" role="group" aria-label="Camera"><button id="follow" aria-pressed="true">Follow</button><button id="whole" aria-pressed="false">Whole map</button></div>
+    <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time">
+    <span class="clock" id="clock"></span>
+  </div>
+  <div class="prof" id="prof"><canvas id="pcv"></canvas></div>
+  <div class="grades" aria-label="Trail colour by steepness"><span><i style="background:#6fbf73"></i>Gentle, under 6%</span><span><i style="background:#e8c33a"></i>Steady, 6–15%</span><span><i style="background:#f08a3c"></i>Steep, 15–25%</span><span><i style="background:#d9423a"></i>Scramble, over 25%</span><span>^ chevrons point uphill</span></div>
+  <div class="campbox"><h2>Read from your timestamps</h2><div class="chips" id="camps"></div></div>
+  <div class="cols">
+    <div><h2>On the map</h2><ul class="key">
+      <li><span class="sw" style="background:linear-gradient(90deg,#b3a26e 50%,#9a7f86 50%)"></span>Heather and blanket bog, dotted with bog cotton</li>
+      <li><span class="sw" style="background:#3f6648"></span>Conifer plantation</li>
+      <li><span class="sw" style="background:linear-gradient(90deg,#9fcf6a 50%,#86bb5c 50%)"></span>Fields and hedgerows, with sheep and cows</li>
+      <li><span class="sw" style="background:#a9a8a2"></span>Rock, cliffs and summit tors</li>
+      <li><span class="sw" style="background:#3f7fa6"></span>Corrie loughs</li>
+      <li><span class="sw" style="background:linear-gradient(90deg,#6fbf73,#e8c33a,#f08a3c,#d9423a)"></span>The hike, coloured by steepness; it goes bold as they walk</li>
+    </ul></div>
+    <div><h2>How it's made</h2>
+      <p>Peaks, paths, streams, loughs, forestry and moorland come from OpenStreetMap vector tiles. The hills come from open terrain tiles. All of it is painted in your browser when the page loads.</p>
+      <p>Your recording has real timestamps, so the hikers move at your actual pace. Breaks are spotted where you stood still, and the night's camp is the 10-hour gap in the times. Field layouts, hedgerows, heather, bog cotton, tors and livestock are generated by rules, since the map data doesn't record them.</p>
+    </div>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+fetch('world.json').then(r=>r.json()).then(init).catch(e=>{$('load').textContent='Could not load map data'});
+
+function init(D){
+const [W,S,E,N]=D.bbox,[GW,GH]=D.grid;
+const WM=(E-W)*Math.cos((S+N)/2*Math.PI/180)*111320, HM=(N-S)*110574;
+const X=lon=>(lon-W)/(E-W)*WM, Y=lat=>(N-lat)/(N-S)*HM;
+// --- DEM: decode, blur, gradient
+const raw=atob(D.dem), u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
+const d16=new Uint16Array(u.buffer);let dem=new Float32Array(GW*GH);for(let i=0;i<dem.length;i++)dem[i]=d16[i]/4;
+for(let p=0;p<2;p++){const o=new Float32Array(dem.length);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let s=0,c=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const xx=x+i,yy=y+j;if(xx>=0&&yy>=0&&xx<GW&&yy<GH){s+=dem[yy*GW+xx];c++}}o[y*GW+x]=s/c}dem=o}
+const cw=WM/(GW-1),ch=HM/(GH-1);
+const elev=(mx,my)=>{let gx=Math.max(0,Math.min(GW-1.001,mx/cw)),gy=Math.max(0,Math.min(GH-1.001,my/ch));const x=gx|0,y=gy|0,fx=gx-x,fy=gy-y,i=y*GW+x;return dem[i]*(1-fx)*(1-fy)+dem[i+1]*fx*(1-fy)+dem[i+GW]*(1-fx)*fy+dem[i+GW+1]*fx*fy};
+// seeded random
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+// --- static world canvas
+const SW=innerWidth<700?2200:3400, K=SW/WM, SH=Math.round(HM*K);
+const st=document.createElement('canvas');st.width=SW;st.height=SH;const g=st.getContext('2d');
+const P=(c)=>[X(c[0])*K,Y(c[1])*K];
+const poly=(ctx,rings)=>{ctx.beginPath();for(const r of rings){r.forEach((c,i)=>{const [x,y]=P(c);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath()}};
+const line=(ctx,L)=>{ctx.beginPath();L.forEach((c,i)=>{const [x,y]=P(c);i?ctx.lineTo(x,y):ctx.moveTo(x,y)})};
+const mask=(polys)=>{const c=document.createElement('canvas');c.width=SW;c.height=SH;const m=c.getContext('2d');m.fillStyle='#000';for(const p of polys){poly(m,p);m.fill()}return m.getImageData(0,0,SW,SH).data};
+
+setTimeout(()=>{paint();start()},30);
+let woodM,heathM;
+// smooth value noise for natural edges
+const nz=(x,y)=>{const h=(i,j)=>{const v=Math.sin(i*127.1+j*311.7)*43758.5453;return v-Math.floor(v)};const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),w=fy*fy*(3-2*fy);return h(i,j)*(1-u)*(1-w)+h(i+1,j)*u*(1-w)+h(i,j+1)*(1-u)*w+h(i+1,j+1)*u*w};
+function paint(){
+  woodM=mask(D.wood);heathM=mask(D.heath);
+  const at=(M,x,y)=>M[((y|0)*SW+(x|0))*4+3]>0;
+  const slopeAt=(mx,my)=>Math.hypot(elev(mx+cw,my)-elev(mx-cw,my),elev(mx,my+ch)-elev(mx,my-ch))/(2*cw);
+  // moorland vs fields: mapped heath, or above a wavy "mountain wall" line
+  const moorAt=(x,y)=>{const mx=x/K,my=y/K;return at(heathM,x,y)||elev(mx,my)>330+(nz(mx/260,my/260)-0.5)*90};
+  // 1. small irregular fields everywhere, with hedgerows
+  const fc=['#9fcf6a','#8cc35e','#a9d374','#86bb5c','#b7d980','#97c866'];
+  const a=0.35,ca=Math.cos(a),sa=Math.sin(a),pw=210*K,ph=150*K;const fields=[];
+  g.fillStyle='#93c464';g.fillRect(0,0,SW,SH);
+  for(let j=-10;j<SH/ph+10;j++)for(let i=-10;i<SW/pw+10;i++){
+    const off=(j%2)*pw*0.37,q=[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>{const lx=(i+u)*pw+off+(rnd()-.5)*pw*.3,ly=(j+v)*ph+(rnd()-.5)*ph*.3;return[lx*ca-ly*sa,lx*sa+ly*ca]});
+    const col=fc[(rnd()*fc.length)|0];fields.push([q,col]);g.fillStyle=col;g.beginPath();q.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
+    if(rnd()<0.18){g.strokeStyle='#c9e39066';g.lineWidth=2;for(let t=0.12;t<1;t+=0.14){g.beginPath();g.moveTo(q[0][0]+(q[3][0]-q[0][0])*t,q[0][1]+(q[3][1]-q[0][1])*t);g.lineTo(q[1][0]+(q[2][0]-q[1][0])*t,q[1][1]+(q[2][1]-q[1][1])*t);g.stroke()}}}
+  // 2. moorland painted over the fields where the hill begins
+  const moor=g.getImageData(0,0,SW,SH),md=moor.data,isMoor=new Uint8Array(SW*SH);
+  const isWood=new Uint8Array(SW*SH);
+  for(let y=0;y<SH;y+=2)for(let x=0;x<SW;x+=2){const mx=x/K,my=y/K,e=elev(mx,my);let c,flag;
+    if(at(woodM,x,y)&&e<500){c=[78,118,80];flag=2} // plantations stop around 500 m
+    else if(moorAt(x,y)){flag=1;const n1=nz(mx/80,my/80)*0.7+nz(mx/23+5,my/23)*0.3,n2=nz(mx/140+3,my/140),L=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*t);
+      // soft blend: grassy moor -> heather; a little wetter/darker in hollows
+      c=L(L([184,171,114],[166,142,128],Math.max(0,Math.min(1,(n1-0.45)*3))),[150,136,96],Math.max(0,(n2-0.6))*1.2)}
+    else continue;
+    for(let yy=y;yy<y+2&&yy<SH;yy++)for(let xx=x;xx<x+2&&xx<SW;xx++){const k=(yy*SW+xx)*4;md[k]=c[0];md[k+1]=c[1];md[k+2]=c[2];if(flag==1)isMoor[yy*SW+xx]=1;else isWood[yy*SW+xx]=1}}
+  g.putImageData(moor,0,0);
+  // forestry and loughs
+  for(const p of D.water){poly(g,p);g.fillStyle='#3f7fa6';g.fill();g.strokeStyle='#a8d4e6';g.lineWidth=3;g.stroke()}
+  // terrain overlay (same cel shading as before, grey rock on steep and high ground)
+  const img=g.getImageData(0,0,SW,SH),px=img.data,sh=[60,58,92],hl=[255,250,225],rk=[169,168,162];
+  for(let y=0;y<SH;y++){const my=y/K;for(let x=0;x<SW;x++){
+    const mx=x/K,e=elev(mx,my),ex=(elev(mx+cw,my)-elev(mx-cw,my))/(2*cw),ey=(elev(mx,my+ch)-elev(mx,my-ch))/(2*ch);
+    const nx=-ex*2.2,ny=-ey*2.2,nl=Math.hypot(nx,ny,1),lit=(-nx*0.55-ny*0.55+0.63)/nl,i=(y*SW+x)*4;let r=px[i],gg=px[i+1],b=px[i+2];
+    const slope=Math.hypot(ex,ey),rock=Math.min(0.85,Math.max(0,slope-0.55)*1.6)+(e>700?Math.min(0.35,(e-700)/120):0);
+    if(rock>0&&isMoor[y*SW+x]){r+=(rk[0]-r)*rock;gg+=(rk[1]-gg)*rock;b+=(rk[2]-b)*rock}
+    const sd=Math.min(1,Math.max(0,(0.6-lit)/0.04)),hi2=Math.min(1,Math.max(0,(lit-0.9)/0.04)),s2=Math.min(1,Math.max(0,(0.35-lit)/0.04));
+    let t=sd*0.22+s2*0.14;r+=(sh[0]-r)*t;gg+=(sh[1]-gg)*t;b+=(sh[2]-b)*t;t=hi2*0.2;r+=(hl[0]-r)*t;gg+=(hl[1]-gg)*t;b+=(hl[2]-b)*t;
+    const gpx=slope/K,fr=e/25-Math.floor(e/25),dist=Math.min(fr,1-fr)*25/Math.max(gpx,1e-4);
+    if(dist<0.7){const strong=Math.abs(e/100-Math.round(e/100))*100/Math.max(gpx,1e-4)<1;const c2=(strong?0.3:0.13)*(1-dist/0.7);r*=1-c2;gg*=1-c2;b*=1-c2*0.7}
+    px[i]=r;px[i+1]=gg;px[i+2]=b}}
+  g.putImageData(img,0,0);
+  g.lineCap='round';g.lineJoin='round';
+  for(const L of D.streams){line(g,L);g.strokeStyle='#e9f6f8';g.lineWidth=4.2;g.stroke();g.strokeStyle='#5aa7cc';g.lineWidth=2.2;g.stroke()}
+  for(const L of D.roads){line(g,L);g.strokeStyle='#8f8a7e';g.lineWidth=8;g.stroke();g.strokeStyle='#f4efe0';g.lineWidth=5.5;g.stroke()}
+  for(const L of D.tracks){line(g,L);g.strokeStyle='#f4efe0aa';g.lineWidth=3;g.setLineDash([7,5]);g.stroke()}
+  for(const L of D.paths){line(g,L);g.strokeStyle='#6b5240';g.lineWidth=2;g.setLineDash([3,4]);g.stroke()}
+  g.setLineDash([]);
+  // sprites
+  const spr=(w,h,f)=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.scale(2,2);f(x);return c};
+  const circ=(x,cx,cy,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()};
+  const spruce=['#2f5a3e','#356544','#2b5139'].map(c=>spr(14,20,x=>{x.fillStyle='#1d2a2033';x.beginPath();x.ellipse(8.5,17,5,2.2,0,0,7);x.fill();x.fillStyle=c;x.beginPath();x.moveTo(7,1);x.lineTo(12,11);x.lineTo(10,11);x.lineTo(13,17);x.lineTo(1,17);x.lineTo(4,11);x.lineTo(2,11);x.closePath();x.fill();x.fillStyle='#ffffff22';x.beginPath();x.moveTo(7,1);x.lineTo(4,11);x.lineTo(7,11);x.fill()}));
+  const oak=['#4d7a46','#5a8a4f'].map(c=>spr(20,20,x=>{x.fillStyle='#2c3a2a33';x.beginPath();x.ellipse(12,14,7,3.5,0,0,7);x.fill();circ(x,7,9,4.5,c);circ(x,13,9,4.5,c);circ(x,10,6,5,c);circ(x,8.5,4.5,2.2,'#8fbb72')}));
+  const heather=['#8d6f7d','#7f6a55','#9a8a5c'].map(c=>spr(10,8,x=>{x.fillStyle='#2c2a2a22';x.beginPath();x.ellipse(5.5,6,3.8,1.8,0,0,7);x.fill();circ(x,5,4.5,3,c);circ(x,4,3.6,1.1,'#ffffff30')}));
+  const boulder=spr(12,9,x=>{x.fillStyle='#2c2a2a33';x.beginPath();x.ellipse(7,7,5,2,0,0,7);x.fill();x.fillStyle='#9d9b95';x.beginPath();x.moveTo(1,7);x.lineTo(3,2.5);x.lineTo(7,1);x.lineTo(11,4);x.lineTo(10.5,7);x.closePath();x.fill();x.fillStyle='#c2c0b8';x.beginPath();x.moveTo(3,2.5);x.lineTo(7,1);x.lineTo(6,4);x.closePath();x.fill()});
+  const sheep=spr(10,8,x=>{circ(x,4,4,2.6,'#fffdf5');circ(x,6,4,2.4,'#fffdf5');circ(x,8,3.6,1.2,'#3a3634')});
+  const cow=spr(12,8,x=>{x.fillStyle='#2f2b2b';x.beginPath();x.roundRect(1,2,8,4.4,2);x.fill();circ(x,4,3.6,1.3,'#fffdf5');circ(x,7,4.8,1,'#fffdf5');circ(x,10,3.4,1.6,'#2f2b2b')});
+  const items=[],sp=SW>3000?8:6;
+  for(let y=0;y<SH;y+=sp)for(let x=0;x<SW;x+=sp){
+    const jx=x+rnd()*sp,jy=y+rnd()*sp;if(jx>=SW||jy>=SH)continue;const mx=jx/K,my=jy/K,e=elev(mx,my),sl=slopeAt(mx,my);
+    if(isWood[(jy|0)*SW+(jx|0)]){if(rnd()<0.8)items.push([jy,spruce[(rnd()*3)|0],jx,0.9+rnd()*0.3])}
+    else if(isMoor[(jy|0)*SW+(jx|0)]){const r=rnd(),craggy=Math.min(1,Math.max(0,sl-0.85)*2)+(e>700?0.3:0);
+      if(r<0.012+craggy*0.22)items.push([jy,boulder,jx,0.7+rnd()*0.6]);
+      else if(r<0.32*(1-craggy*0.5))items.push([jy,heather[(rnd()*3)|0],jx,0.8+rnd()*0.5]);
+      else if(r<0.42&&e<650)items.push([jy,'#fbfbf4',jx,1]);   // bog cotton
+    }}
+  // hedgerows: trees along field edges below the moor line
+  for(const [q] of fields)for(let k=0;k<2;k++){const [a1,b1]=q[k],[a2,b2]=q[k+1];const L=Math.hypot(a2-a1,b2-b1);for(let t=0;t<1;t+=7/L){const x=a1+(a2-a1)*t,y=b1+(b2-b1)*t;
+    if(x<0||y<0||x>=SW||y>=SH||isMoor[(y|0)*SW+(x|0)]||isWood[(y|0)*SW+(x|0)])continue;if(rnd()<0.75)items.push([y,oak[(rnd()*2)|0],x,0.55+rnd()*0.35])}}
+  for(const [q] of fields){const cx2=(q[0][0]+q[2][0])/2,cy2=(q[0][1]+q[2][1])/2;if(cx2<0||cy2<0||cx2>=SW||cy2>=SH||isMoor[(cy2|0)*SW+(cx2|0)]||isWood[(cy2|0)*SW+(cx2|0)])continue;
+    const r=rnd();if(r<0.45){const kind=r<0.12?cow:sheep,n2=2+(rnd()*5|0);for(let k=0;k<n2;k++){const x=cx2+(rnd()-.5)*pw*.5,y=cy2+(rnd()-.5)*ph*.5;if(!isMoor[(y|0)*SW+(x|0)])items.push([y,kind,x,1])}}}
+  // a few sheep wander the hill too
+  for(let k=0;k<70;k++){const x=rnd()*SW,y=rnd()*SH;if(isMoor[(y|0)*SW+(x|0)]&&elev(x/K,y/K)<620)items.push([y,sheep,x,1])}
+  items.sort((a,b)=>a[0]-b[0]);
+  for(const [y,s2,x,sc] of items){if(typeof s2=='string'){g.fillStyle=s2;g.beginPath();g.arc(x,y,1.3,0,7);g.fill()}else{const w=s2.width/2*sc,h=s2.height/2*sc;g.drawImage(s2,x-w/2,y-h*0.7,w,h)}}
+}
+
+// --- route + simulated GPX times
+const R=D.route.map(c=>[X(c[0]),Y(c[1])]);
+const dist=[0];for(let i=1;i<R.length;i++)dist.push(dist[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]));
+{const f=D.gpxM/dist[dist.length-1];for(let i=0;i<dist.length;i++)dist[i]*=f}
+const el=D.route.map(c=>c[2]); // elevation straight from the GPX
+const TOT=dist[dist.length-1],lo=Math.min(...el),hi=Math.max(...el),top=el.indexOf(hi);
+// grade over a ~80 m window (signed, in walking direction) and climb so far
+const gr=el.map((e,i)=>{let a=i,b=i;while(a>0&&dist[i]-dist[a]<70)a--;while(b<el.length-1&&dist[b]-dist[i]<70)b++;return (el[b]-el[a])/Math.max(1,dist[b]-dist[a])});
+const gain=[0];for(let i=1;i<el.length;i++)gain.push(gain[i-1]+Math.max(0,el[i]-el[i-1]));
+const GC=['#6fbf73','#e8c33a','#f08a3c','#d9423a'],gb=g=>{g=Math.abs(g);return g<0.06?0:g<0.15?1:g<0.25?2:3};
+const idxD=d=>{let a=0,b=dist.length-1;while(b-a>1){const m=(a+b)>>1;dist[m]<=d?a=m:b=m}return a};
+const elD=d=>{const a=idxD(d),b=Math.min(a+1,el.length-1),f=Math.max(0,Math.min(1,(d-dist[a])/Math.max(1e-6,dist[b]-dist[a])));return el[a]+(el[b]-el[a])*f};
+let T,camps,lunch=null,T0,T1;const rest=new Uint8Array(R.length);
+function schedule(){ // real timestamps from the recording (minutes since midnight of day 1, local time)
+  T=D.route.map(c=>c[3]);
+  // breaks: stretches where you barely moved for a few minutes
+  for(let i=0;i<R.length-1;i++){const dm=T[i+1]-T[i];if(dm>3&&dm<180&&(dist[i+1]-dist[i])/dm<8)rest[i]=1}
+  // the night: any gap over 3 hours
+  camps=[];for(let i=1;i<T.length;i++)if(T[i]-T[i-1]>180)camps.push({i:i-1,s:T[i-1],e:T[i],p:R[i-1],n:'wild camp'});
+  T0=T[0]-20;T1=T[T.length-1]+30;
+  const f2=m=>{const h=Math.floor(m/60)%24,mm=Math.floor(m%60);return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0')};
+  const walkMin=T.reduce((a,v,i)=>a+(i&&v-T[i-1]<180&&!rest[i-1]?v-T[i-1]:0),0);
+  $('stats').innerHTML=`<span><b>${(TOT/1000).toFixed(1)} km</b> recorded</span><span><b>${camps.length+1} days</b>, ${camps.length} night${camps.length==1?'':'s'}</span><span>Climbing <b>${Math.round(gain[gain.length-1]).toLocaleString()} m</b></span><span>High point <b>${Math.round(hi).toLocaleString()} m</b></span><span>Moving <b>${Math.floor(walkMin/60)} h ${Math.round(walkMin%60)} min</b></span>`;
+  $('camps').innerHTML=[`<span>Set off ${f2(T[0])}</span>`,...camps.map(c=>`<span>Camped at ${Math.round(el[c.i])} m, ${f2(c.s)} to ${f2(c.e)}</span>`),`<span>Breaks: ${rest.reduce((a,v)=>a+v,0)}</span>`,`<span>Finished ${f2(T[T.length-1])}</span>`].join('');
+}
+schedule();
+const peaks=D.peaks.map(([n,e,c])=>({n,e:e||Math.round(elev(X(c[0]),Y(c[1]))),x:X(c[0]),y:Y(c[1])})).sort((a,b)=>b.e-a.e);
+
+// --- view
+const cv=$('cv'),cx=cv.getContext('2d'),map=$('map');
+let vw,vh,dpr;function size(){dpr=Math.min(2,devicePixelRatio||1);vw=map.clientWidth;vh=map.clientHeight;cv.width=vw*dpr;cv.height=vh*dpr;drawProf()}
+const ro=new ResizeObserver(size);
+let t=T0,speed=1,playing=!RM,follow=true,cam={x:R[0][0],y:R[0][1],z:0.25},goal={...cam},last=0;
+const fitZ=()=>Math.max(vw/WM,vh/HM)*1.02,folZ=()=>Math.max(vw/1500,fitZ()*1.6);
+function state(tt){ // position, activity
+  if(tt<=T[0])return{i:0,f:0,mode:'start'};
+  for(const c of camps)if(tt>=c.s&&tt<c.e)return{i:c.i,f:0,mode:'camp',c};
+  let a=0,b=T.length-1;if(tt>=T[b])return{i:b,f:0,mode:'end'};
+  while(b-a>1){const m=(a+b)>>1;T[m]<=tt?a=m:b=m}
+  if(rest[a])return{i:a,f:0,mode:'summit'};
+  return{i:a,f:(tt-T[a])/(T[b]-T[a]),mode:'walk'}}
+const posAt=(i,f)=>{const a=R[i],b=R[Math.min(i+1,R.length-1)];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+const dAt=(i,f)=>dist[i]+(dist[Math.min(i+1,R.length-1)]-dist[i])*f;
+function posAtD(d){let a=0,b=dist.length-1;while(b-a>1){const m=(a+b)>>1;dist[m]<=d?a=m:b=m}const f=(d-dist[a])/Math.max(1e-6,dist[a+1]-dist[a]);return[posAt(a,Math.min(1,Math.max(0,f))),a]}
+const hikerCols=[['#ec6a52','#f4c542'],['#3aa7a3','#ec6a52'],['#f4c542','#5a6ad1']];
+function hiker(x,y,s,face,walk,ph,cols,g=0,now=0,c=cx,shadow=true){
+  // g = grade in walking direction: lean into climbs, lean back on descents, bounce on the flat
+  const up=Math.max(0,Math.min(1,g/0.3)),dn=Math.max(0,Math.min(1,-g/0.3)),flat=Math.abs(g)<0.05;
+  if(walk)ph*=1-up*0.45;
+  const bob=walk?Math.abs(Math.sin(ph))*(flat?2.4:1.4)*s:0,leg=walk?Math.sin(ph)*(3-up*1.3)*s:0;
+  c.save();c.translate(x,y-bob);c.scale(face,1);
+  if(shadow){c.fillStyle='#0003';c.beginPath();c.ellipse(0,bob+1,6*s,2.2*s,0,0,7);c.fill()}
+  if(walk&&dn>0.5)for(let k=0;k<3;k++){const q=((now/380)+k/3)%1;c.fillStyle='#8a7f73';c.globalAlpha=1-q;c.beginPath();c.arc((-3-q*9-k*2)*s,(-1-Math.sin(q*Math.PI)*4)*s+bob,1*s,0,7);c.fill()}
+  c.globalAlpha=1;c.rotate(up*0.32-dn*0.2);
+  c.strokeStyle='#3b3340';c.lineWidth=2.2*s;c.lineCap='round';c.beginPath();c.moveTo(-1.5*s,-5*s);c.lineTo(-1.5*s-leg,0);c.moveTo(1.5*s,-5*s);c.lineTo(1.5*s+leg,0);c.stroke();
+  c.fillStyle=cols[1];c.beginPath();c.roundRect(-6.5*s,-13*s,5*s,8*s,2*s);c.fill();
+  c.fillStyle=cols[0];c.beginPath();c.roundRect(-3.5*s,-13*s,7.5*s,9*s,3*s);c.fill();
+  c.fillStyle='#ffd9b8';c.beginPath();c.arc(0.8*s,-16.5*s,4*s,0,7);c.fill();
+  c.fillStyle='#3b3340';c.beginPath();c.arc(2.4*s,-16.8*s,0.7*s,0,7);c.fill();
+  c.fillStyle=cols[1];c.beginPath();c.ellipse(0.8*s,-19.3*s,5.2*s,1.4*s,0,0,7);c.fill();c.beginPath();c.arc(0.8*s,-19.5*s,3.4*s,Math.PI,0);c.fill();
+  if(Math.abs(g)>0.15){const sw=walk?Math.sin(ph+1)*2*s:0;c.strokeStyle='#5b4a3a';c.lineWidth=1.3*s;c.beginPath();c.moveTo(3*s,-9*s);c.lineTo(7*s+sw,0.5*s);c.stroke()}
+  if(walk&&g>0.18)for(let k=0;k<2;k++){const q=((now/520)+k/2)%1;c.globalAlpha=1-q;c.fillStyle='#7fd0f0';c.beginPath();c.ellipse((-4-q*5)*s,(-20+q*7)*s,0.9*s,1.4*s,0,0,7);c.fill()}
+  c.globalAlpha=1;c.restore()}
+function tent(x,y,s,k){const c=cx;c.save();c.translate(x,y);c.scale(s*k,s*k);
+  c.fillStyle='#0003';c.beginPath();c.ellipse(0,1,15,4,0,0,7);c.fill();
+  c.fillStyle='#ef8b3c';c.beginPath();c.moveTo(-14,0);c.lineTo(0,-17);c.lineTo(14,0);c.closePath();c.fill();
+  c.fillStyle='#d96a2c';c.beginPath();c.moveTo(0,-17);c.lineTo(14,0);c.lineTo(4,0);c.closePath();c.fill();
+  c.fillStyle='#5a3726';c.beginPath();c.moveTo(-4,0);c.lineTo(0,-9);c.lineTo(4,0);c.closePath();c.fill();c.restore()}
+const stars=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random()*6]);
+const lbl=(txt,sub,x,y,boxes,pri)=>{cx.font='600 13px Fredoka, sans-serif';const w=cx.measureText(txt).width+(sub?cx.measureText(sub).width+6:0)+26,h=22,bx=x-w/2,by=y-34;
+  for(const b of boxes)if(bx<b[0]+b[2]+4&&bx+w+4>b[0]&&by<b[1]+b[3]+4&&by+h+4>b[1])return;boxes.push([bx,by,w,h]);
+  cx.fillStyle='#fffaf0ee';cx.beginPath();cx.roundRect(bx,by,w,h,11);cx.fill();cx.fillStyle='#6f5f85';cx.beginPath();cx.moveTo(bx+8,by+16);cx.lineTo(bx+13,by+6);cx.lineTo(bx+18,by+16);cx.fill();
+  cx.fillStyle='#2b2a33';cx.fillText(txt,bx+22,by+15.5);if(sub){cx.fillStyle='#7a7684';cx.font='500 12px Fredoka, sans-serif';cx.fillText(sub,bx+w-4-cx.measureText(sub).width,by+15.5)}
+  cx.strokeStyle='#fffaf0';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,by+h);cx.lineTo(x,y-4);cx.stroke()};
+
+// sunset ~22:00 and sunrise ~05:05 in mid-June Ireland, with long twilight
+const [RISE,SET]=D.cfg.sun,asleepAt=h=>h>=23||h<6.4;
+function sky(h){const cl=x=>Math.max(0,Math.min(1,x));let dark=0,warm=0;
+  if(h>=SET-0.6)dark=cl((h-SET+0.6)/2);else if(h<RISE+0.4)dark=cl((RISE+0.4-h)/1.8);
+  warm=Math.max(0,1-Math.abs(h-SET)/1.1)+Math.max(0,1-Math.abs(h-RISE)/1.1);return[dark,Math.min(1,warm)*(1-dark*0.6)]}
+function frame(now){
+  const dt=Math.min(0.1,(now-last)/1000||0);last=now;
+  const s0=state(t);
+  if(playing){const fast=s0.mode=='camp'?5:1;t+=dt*12*speed*fast;if(t>=T1){t=T1;playing=false;setPlay()}}
+  const s=state(t),[hx,hy]=s.mode=='camp'?s.c.p:posAt(s.i,s.f),dNow=s.mode=='camp'?dist[s.c.i]:dAt(s.i,s.f);
+  if(follow){goal.x=hx;goal.y=hy;goal.z=folZ()}
+  {const hx2=vw/2/goal.z,hy2=vh/2/goal.z;goal.x=hx2*2>WM?WM/2:Math.max(hx2,Math.min(WM-hx2,goal.x));goal.y=hy2*2>HM?HM/2:Math.max(hy2,Math.min(HM-hy2,goal.y))}
+  const k=RM?1:Math.min(1,dt*3);cam.x+=(goal.x-cam.x)*k;cam.y+=(goal.y-cam.y)*k;cam.z+=(goal.z-cam.z)*k;
+  const z=cam.z,ox=vw/2-cam.x*z,oy=vh/2-cam.y*z,sx=m=>m*z;
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#d9c27a';cx.fillRect(0,0,vw,vh);
+  cx.save();cx.translate(ox,oy);cx.scale(z/K,z/K);cx.imageSmoothingQuality='high';cx.drawImage(st,0,0);cx.restore();
+  const scr=p=>[p[0]*z+ox,p[1]*z+oy];
+  // route: whole route faint, walked part bold
+  cx.lineCap='round';cx.lineJoin='round';
+  const rp=R.map(scr);const n=s.mode=='camp'?s.c.i+1:s.i+1,[px,py]=scr([hx,hy]);
+  const runs=(a,b,cb)=>{let i=a;while(i<b-1){const k=gb(gr[i]);let j=i+1;while(j<b-1&&gb(gr[j])==k)j++;cb(i,j,k);i=j}};
+  const seg=(i,j,end)=>{cx.beginPath();cx.moveTo(rp[i][0],rp[i][1]);for(let q=i+1;q<=j;q++)cx.lineTo(rp[q][0],rp[q][1]);if(end)cx.lineTo(end[0],end[1])};
+  // ahead: thin graded dashes; walked: bold graded ribbon with a white casing
+  cx.setLineDash([3,6]);cx.lineWidth=5;cx.strokeStyle='#fffaf0bb';seg(Math.max(0,n-1),rp.length-1);cx.stroke();
+  cx.lineWidth=3;runs(Math.max(0,n-1),rp.length,(i,j,k)=>{cx.strokeStyle=GC[k];seg(i,j);cx.stroke()});cx.setLineDash([]);
+  if(n>1){cx.strokeStyle='#fffaf0';cx.lineWidth=9;seg(0,n-1,[px,py]);cx.stroke();cx.lineWidth=5.5;runs(0,n,(i,j,k)=>{cx.strokeStyle=GC[k];seg(i,j,j>=n-1?[px,py]:null);cx.stroke()})}
+  // uphill chevrons on the steep bits
+  {let acc=0;cx.strokeStyle='#fffaf0';cx.lineWidth=2;for(let i=1;i<rp.length;i++){const dx=rp[i][0]-rp[i-1][0],dy=rp[i][1]-rp[i-1][1],L=Math.hypot(dx,dy);acc+=L;
+    if(Math.abs(gr[i])>0.22&&acc>26){acc=0;const [x,y]=rp[i];if(x<-20||y<-20||x>vw+20||y>vh+20)continue;const sgn=gr[i]>0?1:-1,ux=dx/L*sgn,uy=dy/L*sgn;
+      cx.beginPath();cx.moveTo(x-ux*3-uy*4,y-uy*3+ux*4);cx.lineTo(x+ux*3,y+uy*3);cx.lineTo(x-ux*3+uy*4,y-uy*3-ux*4);cx.stroke()}}}
+  // labels
+  const boxes=[[0,0,Math.min(vw,330),62]];
+  for(const pk of peaks){const [x,y]=scr([pk.x,pk.y]);if(x>-50&&y>-10&&x<vw+50&&y<vh+40)lbl(pk.n,pk.e+' m',x,y,boxes)}
+  // hikers / camp
+  const sc=Math.max(0.85,Math.min(1.35,z*3.2)),h=((t/60)%24+24)%24;
+  let fire=null;const [dark,warm]=sky(h);
+  for(const [k2,c] of camps.entries()){if(t<c.s)continue;const [tx,ty]=scr(c.p);const age=t-c.s,left=c.e-t;
+    if(left>0){const pop=Math.min(1,age/12),fold=Math.min(1,left/12);tent(tx+16*sc,ty,sc,Math.min(pop,fold));fire=[tx-6*sc,ty+4*sc]}
+  }
+  if(s.mode=='camp'){const c=s.c,asleep=asleepAt(h),[tx,ty]=scr(c.p);
+    const fl=Math.sin(now/90)*0.5+Math.sin(now/53)*0.5,asleep2=asleepAt(h);
+    if(!asleep){cx.fillStyle='#8d949b';cx.beginPath();cx.roundRect(fire[0]-3*sc,fire[1]-6*sc,6*sc,6*sc,1.5*sc);cx.fill();cx.fillStyle='#5d6a74';cx.fillRect(fire[0]-4*sc,fire[1]-7*sc,8*sc,1.6*sc);
+      cx.fillStyle='#6fb7ff';cx.beginPath();cx.ellipse(fire[0],fire[1]-8*sc,2.4*sc,(1.4+fl*0.4)*sc,0,0,7);cx.fill();
+      cx.strokeStyle='#ffffffaa';cx.lineWidth=1.2*sc;for(let k=0;k<2;k++){const q=((now/1600)+k/2)%1;cx.globalAlpha=1-q;cx.beginPath();cx.moveTo(fire[0]+k*2*sc,fire[1]-10*sc-q*10*sc);cx.quadraticCurveTo(fire[0]+(3+k)*sc,fire[1]-14*sc-q*10*sc,fire[0]+k*sc,fire[1]-18*sc-q*10*sc);cx.stroke()}cx.globalAlpha=1}
+    if(!asleep)hikerCols.forEach((cc,i)=>hiker(tx-22*sc+i*13*sc*(i==1?-1:1)+(i==2?6*sc:0),ty+(i==1?14:i==2?-2:6)*sc,sc,i==1?1:-1,false,0,cc))}
+  else hikerCols.forEach((cc,i)=>{const d=Math.max(0,dNow-i*18),[p,ai]=posAtD(d),[x,y]=scr(p),dir=(R[Math.min(ai+1,R.length-1)][0]-R[ai][0])>=0?1:-1;
+    hiker(x,y,sc,dir,s.mode=='walk'&&playing,t*1.3+i*1.7,cc,gr[ai],now)});
+  // day / night
+  if(warm>0){cx.fillStyle=`rgba(255,140,90,${warm*0.18})`;cx.fillRect(0,0,vw,vh)}
+  if(dark>0){cx.save();const grd=fire?cx.createRadialGradient(fire[0],fire[1],6,fire[0],fire[1],70*sc):null;
+    cx.fillStyle=`rgba(16,20,58,${dark*0.62})`;cx.fillRect(0,0,vw,vh);
+    if(grd){grd.addColorStop(0,`rgba(255,214,150,${dark*0.3})`);grd.addColorStop(1,'rgba(255,190,100,0)');cx.globalCompositeOperation='lighter';cx.fillStyle=grd;cx.fillRect(0,0,vw,vh)}
+    cx.restore();cx.fillStyle='#fff';for(const [a,b,p] of stars){cx.globalAlpha=dark*(0.4+0.4*Math.sin(now/700+p));cx.fillRect(a*vw,b*vh,1.6,1.6)}cx.globalAlpha=1}
+  if(s.mode=='camp'&&asleepAt(h)){const [tx,ty]=scr(s.c.p);cx.font='600 16px Fredoka, sans-serif';cx.fillStyle='#fffaf0';for(let i=0;i<3;i++){const ph=((now/1400)+i/3)%1;cx.globalAlpha=Math.sin(ph*Math.PI);cx.fillText('z',tx+20*sc+ph*26,ty-24*sc-ph*34)}cx.globalAlpha=1}
+  side(s,dNow,h,now,dark,warm);
+  // hud, clock, profile marker
+  const day=Math.floor(t/1440)+1,hh=Math.floor(h),mm=Math.floor((h-hh)*60);
+  const clock=`Day ${day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+  if(clock!=frame.c){frame.c=clock;$('clock').textContent=clock;
+    let near=peaks.reduce((b,p)=>{const d=Math.hypot(p.x-hx,p.y-hy);return d<b[0]?[d,p]:b},[1e9,null])[1];
+    const what={start:'Setting off from Curraheen',summit:'Taking a breather',end:'Back at Curraheen. What a night!',walk:gr[s.i]>0.22?'Scrambling up':gr[s.i]>0.06?'Climbing':gr[s.i]<-0.22?'Picking their way down':gr[s.i]<-0.06?'Heading down':'Strolling'}[s.mode]||(asleepAt(h)?'Asleep in the tent':h<8?'Brewing up and packing the tent':'Wild camping up by Knockanaffrin');
+    $('hud').innerHTML=`${what}${s.mode=='walk'?' near '+near.n:''}<small>${(dNow/1000).toFixed(1)} km · ${Math.round(elD(dNow)).toLocaleString()} m high · ↑ ${Math.round(gain[idxD(dNow)]).toLocaleString()} m climbed</small>`;
+    $('scrub').value=Math.round((t-T0)/(T1-T0)*1000)}
+  requestAnimationFrame(frame)}
+// --- side-view scene: the elevation profile as a little landscape
+const pcv=$('pcv'),pc=pcv.getContext('2d'),pst=document.createElement('canvas');let PW=0,PH=0;
+const px_=d=>8+d/TOT*(PW-16),py_=e=>PH-26-(e-lo)/(hi-lo)*(PH-62);
+function drawProf(){PW=pcv.clientWidth;PH=pcv.clientHeight;if(!PW)return;
+  pcv.width=PW*dpr;pcv.height=PH*dpr;pst.width=PW*dpr;pst.height=PH*dpr;const c=pst.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  let sky=c.createLinearGradient(0,0,0,PH);sky.addColorStop(0,'#bfe3ee');sky.addColorStop(1,'#fbf3dc');c.fillStyle=sky;c.fillRect(0,0,PW,PH);
+  const line=(f)=>{c.beginPath();c.moveTo(0,PH);for(let x=0;x<=PW;x+=2)c.lineTo(x,f(x));c.lineTo(PW,PH);c.closePath()};
+  const dOf=x=>Math.max(0,Math.min(TOT,(x-8)/(PW-16)*TOT));
+  // far range: a soft, shifted echo of the ridge
+  line(x=>PH*0.42-Math.abs(Math.sin(x/97))*PH*0.16-Math.sin(x/41+1)*PH*0.04);c.fillStyle='#d3c9e3';c.fill();
+  line(x=>PH*0.58-Math.abs(Math.sin(x/143+2))*PH*0.14-Math.sin(x/53)*PH*0.03);c.fillStyle='#bfd1bd';c.fill();
+  // the hike's own ground
+  const gy=x=>py_(elD(dOf(x)));
+  const y0=py_(hi),y1=PH,st_=y=>Math.max(0,Math.min(1,(y-y0)/(y1-y0)));
+  let gnd=c.createLinearGradient(0,y0,0,y1);gnd.addColorStop(0,'#aaa79c');gnd.addColorStop(st_(py_(hi-90)),'#b3a36f');gnd.addColorStop(st_(py_(330)),'#9db97f');gnd.addColorStop(1,'#5f7f52');line(gy);c.fillStyle=gnd;c.fill(); // rock fades into heath
+  // heath tufts and trees along the skyline
+  let sd=3;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let x=4;x<PW;x+=5+r()*6){const y=gy(x),e=elD(dOf(x));if(r()<0.5)continue;
+    if(e<480&&r()<0.5){c.fillStyle='#4f7a4b';c.fillRect(x-0.6,y-6,1.2,6);c.beginPath();c.arc(x,y-8,3.6,0,7);c.fill();c.fillStyle='#86b37c';c.beginPath();c.arc(x-1,y-9,1.4,0,7);c.fill()}
+    else{c.fillStyle=e>330?'#9a8566':'#6f9361';c.beginPath();c.arc(x,y-1,2+r()*1.4,Math.PI,0);c.fill();if(r()<0.25){c.fillStyle=['#e8577a','#f2d04b','#b07cd8'][(r()*3)|0];c.fillRect(x,y-4,1.6,1.6)}}}
+  c.strokeStyle='#ffffffaa';c.lineWidth=1.5;c.beginPath();for(let x=0;x<=PW;x+=2)x?c.lineTo(x,gy(x)):c.moveTo(x,gy(x));c.stroke();
+  // peak names that sit on the route
+  c.font='600 13px Fredoka, sans-serif';c.textAlign='center';const used=[];
+  for(const pk of peaks){let bi=0,bd=1e9;for(let i=0;i<R.length;i+=3){const dd=Math.hypot(R[i][0]-pk.x,R[i][1]-pk.y);if(dd<bd){bd=dd;bi=i}}if(bd>200)continue;
+    const x=px_(dist[bi]),w=c.measureText(pk.n).width;if(used.some(([u,uw])=>Math.abs(u-x)<(w+uw)/2+10))continue;used.push([x,w]);const y=Math.max(14,py_(el[bi])-12);
+    c.fillStyle='#2b2a33cc';c.fillText(pk.n,Math.max(w/2+4,Math.min(PW-w/2-4,x)),y)}
+  // camps
+  c.textAlign='center';c.font='500 13px Fredoka, sans-serif';
+  camps.forEach((cp,i)=>{const x=px_(dist[cp.i]),y=py_(el[cp.i]);c.fillStyle='#ef8b3c';c.beginPath();c.moveTo(x-7,y);c.lineTo(x,y-11);c.lineTo(x+7,y);c.fill();c.fillStyle='#fffaf0';c.fillText('Night '+(i+1),x,PH-7)})}
+function side(s,dNow,h,now,dark,warm){if(!PW)return;const c=pc;c.setTransform(dpr,0,0,dpr,0,0);c.drawImage(pst,0,0,PW,PH);
+  const xn=px_(dNow);
+  // grade-coloured skyline: bold behind them, faint ahead
+  for(let pass=0;pass<2;pass++){c.lineWidth=pass?2:3.5;c.globalAlpha=pass?0.45:1;let i0=pass?idxD(dNow):0,i1=pass?el.length-1:idxD(dNow)+1;
+    for(let i=i0;i<i1;i++){c.strokeStyle=GC[gb(gr[i])];c.beginPath();c.moveTo(px_(dist[i]),py_(el[i]));c.lineTo(px_(dist[Math.min(i+1,el.length-1)]),py_(el[Math.min(i+1,el.length-1)]));c.stroke()}}
+  c.globalAlpha=1;
+  if(s.mode=='camp'){const y=py_(el[s.c.i]),asleep=asleepAt(h);c.save();c.translate(xn+8,y);c.fillStyle='#ef8b3c';c.beginPath();c.moveTo(-9,0);c.lineTo(0,-12);c.lineTo(9,0);c.fill();c.fillStyle='#5a3726';c.beginPath();c.moveTo(-2.5,0);c.lineTo(0,-6);c.lineTo(2.5,0);c.fill();c.restore();
+    if(!asleep)hikerCols.forEach((cc,i)=>hiker(xn-6-i*9,y,0.75,1,false,0,cc,0,now,c,false))}
+  else hikerCols.forEach((cc,i)=>{const d=Math.max(0,dNow-i*TOT/(PW-16)*9),x=px_(d),y=py_(elD(d)),g=gr[idxD(d)];hiker(x,y+1,0.75,-1,s.mode=='walk'&&playing,t*1.3+i*1.7,cc,g,now,c,false)});
+  if(warm>0){c.fillStyle=`rgba(255,140,90,${warm*0.2})`;c.fillRect(0,0,PW,PH)}
+  if(dark>0){c.fillStyle=`rgba(16,20,58,${dark*0.55})`;c.fillRect(0,0,PW,PH);c.fillStyle='#fff';for(const [a,b,p] of stars){if(b>0.45)continue;c.globalAlpha=dark*(0.4+0.4*Math.sin(now/700+p));c.fillRect(a*PW,b*PH,1.4,1.4)}c.globalAlpha=1}
+  if(s.mode=='camp'&&asleepAt(h)){c.font='600 13px Fredoka, sans-serif';c.fillStyle='#fffaf0';for(let i=0;i<3;i++){const q=((now/1400)+i/3)%1;c.globalAlpha=Math.sin(q*Math.PI);c.fillText('z',xn+14+q*14,py_(el[s.c.i])-14-q*18)}c.globalAlpha=1}
+  // climb counter
+  const txt=`↑ ${Math.round(gain[idxD(dNow)]).toLocaleString()} m climbed`;c.font='600 14px Fredoka, sans-serif';c.textAlign='left';const w=c.measureText(txt).width+18;
+  c.fillStyle='#fffaf0e6';c.beginPath();c.roundRect(8,8,w,26,13);c.fill();c.fillStyle='#2b2a33';c.fillText(txt,17,26)}
+function setPlay(){$('play').textContent=playing?'Pause':'Play';$('play').setAttribute('aria-label',playing?'Pause':'Play')}
+function setCam(f){follow=f;$('follow').setAttribute('aria-pressed',f);$('whole').setAttribute('aria-pressed',!f&&goal.z===fitZ());if(!f){const xs=R.map(p=>p[0]),ys=R.map(p=>p[1]);goal={x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2,z:fitZ()};$('whole').setAttribute('aria-pressed',true)}}
+function start(){
+  $('load').remove();ro.observe(map);size();cam.z=goal.z=folZ();setPlay();
+  $('play').onclick=()=>{if(t>=T1)t=T0;playing=!playing;setPlay()};
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('[data-s]').forEach(o=>o.setAttribute('aria-pressed',o==b))});
+  $('follow').onclick=()=>setCam(true);$('whole').onclick=()=>setCam(false);
+  $('scrub').oninput=e=>{t=T0+(T1-T0)*e.target.value/1000};
+  $('prof').onclick=e=>{const r=$('prof').getBoundingClientRect(),d=(e.clientX-r.left)/r.width*TOT;let i=0;while(i<dist.length-1&&dist[i+1]<d)i++;t=T[i]+0.01;setCam(true)};
+  let drag=null;
+  map.onpointerdown=e=>{drag=[e.clientX,e.clientY,goal.x,goal.y];map.setPointerCapture(e.pointerId);map.style.cursor='grabbing'};
+  map.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.abs(dx)+Math.abs(dy)>3&&follow){follow=false;$('follow').setAttribute('aria-pressed',false)}if(!follow){goal.x=drag[2]-dx/cam.z;goal.y=drag[3]-dy/cam.z;cam.x=goal.x;cam.y=goal.y;$('whole').setAttribute('aria-pressed',false)}};
+  map.onpointerup=()=>{drag=null;map.style.cursor=''};
+  map.addEventListener('wheel',e=>{e.preventDefault();goal.z=Math.max(fitZ()*0.8,Math.min(1.2,goal.z*Math.exp(-e.deltaY*0.0015)));$('whole').setAttribute('aria-pressed',false)},{passive:false});
+  requestAnimationFrame(frame)}
+}
+}
+</script>
+</body>
+</html>

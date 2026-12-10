@@ -235,7 +235,7 @@ const dAt=(i,f)=>dist[i]+(dist[Math.min(i+1,R.length-1)]-dist[i])*f;
 function posAtD(d){let a=0,b=dist.length-1;while(b-a>1){const m=(a+b)>>1;dist[m]<=d?a=m:b=m}const f=(d-dist[a])/Math.max(1e-6,dist[a+1]-dist[a]);return[posAt(a,Math.min(1,Math.max(0,f))),a]}
 // jacket + backpack/hat colours for up to six hikers
 const ALL=[['#ec6a52','#f4c542'],['#3aa7a3','#ec6a52'],['#f4c542','#5a6ad1'],['#7b5bc4','#9fd36a'],['#2f6fb0','#f29bb5'],['#e58a2f','#3b8a6b']];
-let crew=3;try{const v=+localStorage.getItem('knockHikers');if(v>=1&&v<=6)crew=v}catch(e){}
+let crew=1;try{const v=+localStorage.getItem('knockHikers');if(v>=1&&v<=6)crew=v}catch(e){}
 let hikerCols=ALL.slice(0,crew);
 function setCrew(n){crew=n;hikerCols=ALL.slice(0,n);try{localStorage.setItem('knockHikers',n)}catch(e){}
   $('crew').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n==n));frame.c=''}

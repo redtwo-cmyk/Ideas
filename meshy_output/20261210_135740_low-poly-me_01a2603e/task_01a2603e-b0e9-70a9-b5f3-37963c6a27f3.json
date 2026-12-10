@@ -1,0 +1,32 @@
+{
+  "id": "01a2603e-b0e9-70a9-b5f3-37963c6a27f3",
+  "type": "image-to-3d",
+  "name": "",
+  "art_style": "",
+  "object_prompt": "",
+  "style_prompt": "",
+  "negative_prompt": "",
+  "texture_prompt": "low-poly hiker: red-orange rain jacket, olive green cargo trousers, brown boots, grey backpack, charcoal cap, short dark hair, friendly face",
+  "texture_image_url": "",
+  "text_style_prompt": "",
+  "image_style_url": "",
+  "status": "SUCCEEDED",
+  "created_at": 1796911057040,
+  "progress": 100,
+  "started_at": 1796911057103,
+  "finished_at": 1796911104722,
+  "expires_at": 1797170304722,
+  "task_error": null,
+  "model_url": "https://assets.meshy.ai/feb289a3-f262-4525-a7d6-d3d09a92921b/tasks/01a2603e-b0e9-70a9-b5f3-37963c6a27f3/output/model.glb?Expires=1797170304&Signature=dy2JdCPLfT6EG5EHLPsGKQM03OsCYVTCESsjIqU-0IDlgYFN36875iNGmSBC7qfPRDYKs7c8vSobzwzI1mwVzVpLaLuBG9yZt-UMMpZg1keT1lx3~HEmqGyVOAv6RemzMu0EcoeXGuI2-phrqGZcoi0tCXIpMl66QZEQK0j4Ozowbe2HyyAaUqcMcZflIBpSXruxOrO1ISxdiZ5NQEDTTuDq1~382JaXSShWIfB7oFUvb9j1z1oV5SKJ67gbD5ZS7QjkWqlSKU8l9~RRTGJSr9njz-mtVcwSTcQ88IU-CN5nMGpOTm-YpTTpGk5Fnw66X6EoBKWeKqF-XsbVV0jqcg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "model_urls": {
+    "glb": "https://assets.meshy.ai/feb289a3-f262-4525-a7d6-d3d09a92921b/tasks/01a2603e-b0e9-70a9-b5f3-37963c6a27f3/output/model.glb?Expires=1797170304&Signature=dy2JdCPLfT6EG5EHLPsGKQM03OsCYVTCESsjIqU-0IDlgYFN36875iNGmSBC7qfPRDYKs7c8vSobzwzI1mwVzVpLaLuBG9yZt-UMMpZg1keT1lx3~HEmqGyVOAv6RemzMu0EcoeXGuI2-phrqGZcoi0tCXIpMl66QZEQK0j4Ozowbe2HyyAaUqcMcZflIBpSXruxOrO1ISxdiZ5NQEDTTuDq1~382JaXSShWIfB7oFUvb9j1z1oV5SKJ67gbD5ZS7QjkWqlSKU8l9~RRTGJSr9njz-mtVcwSTcQ88IU-CN5nMGpOTm-YpTTpGk5Fnw66X6EoBKWeKqF-XsbVV0jqcg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/feb289a3-f262-4525-a7d6-d3d09a92921b/tasks/01a2603e-b0e9-70a9-b5f3-37963c6a27f3/output/preview.png?Expires=1797170304&Signature=Ikhxp991Hj2oYBzhh3h8pmGPI6txT4xSbjpU4FlU7fBwf2koyFZMDY3oX9E2z8-P2zzC1qNffK94YeTNunLUxr~oNlsRCHLXj1xeCVVEZnVvFkwPO7zkJXYzTatGPmhjCnPrbC9Wevlngev0BeGDjj44GOhOAyJ9XiTnCAMbQtsYSm-NK1I2Jwko83YdM-q-b1uxYRL50cLQHvpnx-yEhj5j9R5rn48Ee1s2IxXoLaywx~Kl5oeAzmI~yZJNU9Z8NiQe16gcfSCStaurN3~iNcq6b~vJQ1VpgctqyUeVSG93E7ypMgFSKHY2rdZgoChal7Whw4U-B~1Djy8HoFXfeA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "texture_urls": [
+    {
+      "base_color": "https://assets.meshy.ai/feb289a3-f262-4525-a7d6-d3d09a92921b/tasks/01a2603e-b0e9-70a9-b5f3-37963c6a27f3/output/texture_0.png?Expires=1797170304&Signature=KqOpwwHazYHuoRLPFkQqUmpTSS7hxalkiBTHjuRdalpDlymSzCsCSxKPQeaseNuDwV~Ph9jRD-~bf4F14Xzw5h~lqmooq1DUw7YSspGHp4MKXOdpgd4cqqf~rae7NDm-c8n4SzCl3-0le9xz7ynftwBUkuEMQnbkYolxKRRWP4vAgYLf~pTKo3TszIN1BMlsip3jJYUM91A~vrRPZcgm2eQz0gLUHE27Hv19BxbrOOjZZF4ynvoClJG-WUJFkBZbtAtTnOs~ZrDc2xwsdLWnwGdUJ8zpe~L5N1-8jOsFERixaOZrS1oEpA271R8xd3kMiW8p7EuRj6nV8fve3qCvsQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    }
+  ],
+  "consumed_credits": 15,
+  "target_polycount": 4000
+}

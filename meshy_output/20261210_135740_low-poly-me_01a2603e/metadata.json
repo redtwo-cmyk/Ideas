@@ -1,0 +1,43 @@
+{
+  "schema_version": 2,
+  "project_name": "low-poly-me",
+  "folder": "20261210_135740_low-poly-me_01a2603e",
+  "root_task_id": "01a2603e-b0e9-70a9-b5f3-37963c6a27f3",
+  "created_at": "2026-12-10T13:57:40.330Z",
+  "updated_at": "2026-12-10T13:59:15.656Z",
+  "tasks": [
+    {
+      "task_id": "01a2603e-b0e9-70a9-b5f3-37963c6a27f3",
+      "task_type": "image-to-3d",
+      "resource": "image-to-3d",
+      "endpoint": "/openapi/v1/image-to-3d",
+      "stage": "model",
+      "parent_task_id": null,
+      "status": "SUCCEEDED",
+      "files": [
+        "hiker.glb",
+        "thumb.png"
+      ],
+      "task_json": "task_01a2603e-b0e9-70a9-b5f3-37963c6a27f3.json",
+      "operation_id": null,
+      "created_at": "2026-12-10T13:58:24.798Z",
+      "updated_at": "2026-12-10T13:58:41.584Z"
+    },
+    {
+      "task_id": "01a2603f-f6a5-7323-8e7a-504f8a07ad3d",
+      "task_type": "rig",
+      "resource": "rigging",
+      "endpoint": "/openapi/v1/rigging",
+      "stage": "rigging",
+      "parent_task_id": "01a2603e-b0e9-70a9-b5f3-37963c6a27f3",
+      "status": "SUCCEEDED",
+      "files": [
+        "walking.glb"
+      ],
+      "task_json": "task_01a2603f-f6a5-7323-8e7a-504f8a07ad3d.json",
+      "operation_id": "14e8d0f5-48d7-4c1c-b236-39d585e846cd",
+      "created_at": "2026-12-10T13:58:58.217Z",
+      "updated_at": "2026-12-10T13:59:15.656Z"
+    }
+  ]
+}

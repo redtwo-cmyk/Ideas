@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knockanaffrin overnighter storybook map</title>
-<meta name="claude:search" content="A storybook-style illustrated map of an overnight hike in the Comeragh Mountains in Ireland, drawn on the fly from a timed GPX recording plus open map and terrain data. Little hikers, as many as you choose, walk the route at the real pace, wild camp near the summit while the map goes dark, and walk down in the morning. The trail is coloured by steepness and a side-view strip shows the climbing.">
+<meta name="claude:search" content="A storybook 3D diorama of an overnight hike in the Comeragh Mountains in Ireland, built in the browser from a timed GPX recording plus open map and terrain data, with exaggerated mountains on a layered soil block. A little low-poly hiker walks the route at the real pace, wild camps near the summit as the sun sets and stars come out, and walks down in the morning. Orbit the model, follow the hiker or see it whole; the trail is coloured by steepness and a side-view strip shows the climb.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful storybook, warm and calm, a toy you watch.
    IDEA: a hand-painted trail map from a national park visitor centre, come alive.
-   PICTURE: the full-bleed map itself, with hikers walking the real ridge.
+   PICTURE: a tabletop 3D diorama of the real terrain, with the hiker walking the recorded route.
    COLOUR and TYPE: field green, heather and bog olive, slate grey rock, lough blue; Fredoka + Nunito.
    LAYOUT: modest title, big live map, controls + elevation strip under it, key and notes below. */
 :root{color-scheme:light dark;--bg:light-dark(#20392f,#142520);--ink:#f4f1e4;--soft:light-dark(#c6d4c1,#a9bbaa);--panel:light-dark(#2b4a3d,#1d3229);--acc:#f4c542;--coral:#ec6a52}
@@ -22,8 +22,9 @@ h1{font:600 clamp(28px,4.2vw,46px)/1.05 Fredoka,system-ui,sans-serif;margin:0 0 
 .sub{color:var(--soft);margin:0 0 18px;max-width:70ch}
 .stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 16px;font:500 16px Fredoka,sans-serif}
 .stats b{color:var(--acc);font-weight:600}
-.map{position:relative;height:clamp(380px,66vh,760px);border-radius:18px;overflow:hidden;background:#cfe0b4;box-shadow:0 18px 40px #0005;touch-action:none;cursor:grab}
-.map canvas{position:absolute;inset:0;width:100%;height:100%}
+.map{position:relative;height:clamp(420px,72vh,820px);border-radius:18px;overflow:hidden;background:#cfe0b4;box-shadow:0 18px 40px #0005;touch-action:none;cursor:grab}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}.pk{position:absolute;left:0;top:0;background:#fffaf0ee;color:#2b2a33;border-radius:11px;padding:2px 10px 3px;font:600 13px Fredoka,sans-serif;white-space:nowrap;box-shadow:0 2px 6px #0002}.pk small{color:#7a7684;margin-left:6px;font:500 12px Fredoka,sans-serif}.zz{position:absolute;left:0;top:0;color:#fffaf0;font:600 18px Fredoka,sans-serif;letter-spacing:2px;text-shadow:0 1px 4px #0006}
 .load{position:absolute;inset:0;display:grid;place-items:center;font:500 20px Fredoka,sans-serif;color:#2b3a2f;background:#dfe9c8}
 .hud{position:absolute;left:12px;top:12px;background:#fffbeecc;color:#2b2a33;border-radius:12px;padding:8px 12px;font:500 15px/1.3 Fredoka,sans-serif;backdrop-filter:blur(4px);max-width:calc(100% - 24px)}
 .hud small{display:block;font:400 13px Nunito,sans-serif;color:#5b5a63}
@@ -55,9 +56,9 @@ a{color:var(--acc)}
 <body>
 <div class="wrap">
   <h1>Knockanaffrin overnighter</h1>
-  <p class="sub">Your AllTrails recording in the Comeragh Mountains, Co. Waterford: an evening climb from Curraheen, a wild camp up by Knockanaffrin, and a morning walk back down. The map is painted on the fly from real map and terrain data.</p>
+  <p class="sub">Your AllTrails recording in the Comeragh Mountains, Co. Waterford: an evening climb from Curraheen, a wild camp up by Knockanaffrin, and a morning walk back down. Shown as a little 3D model with the height exaggerated about 2×. Drag to look around, scroll or pinch to zoom.</p>
   <div class="stats" id="stats"></div>
-  <div class="map" id="map"><canvas id="cv"></canvas><div class="hud" id="hud">Loading…</div><div class="load" id="load">Painting the world…</div></div>
+  <div class="map" id="map"><canvas id="cv"></canvas><div id="labels"></div><div class="hud" id="hud">Loading…</div><div class="load" id="load">Building the mountain…</div></div>
   <div class="bar">
     <button class="main" id="play" aria-label="Pause">Pause</button>
     <div class="grp" role="group" aria-label="Speed"><button data-s="1" aria-pressed="true">1×</button><button data-s="2" aria-pressed="false">2×</button><button data-s="5" aria-pressed="false">5×</button></div>
@@ -67,7 +68,7 @@ a{color:var(--acc)}
     <span class="clock" id="clock"></span>
   </div>
   <div class="prof" id="prof"><canvas id="pcv"></canvas></div>
-  <div class="grades" aria-label="Trail colour by steepness"><span><i style="background:#6fbf73"></i>Gentle, under 6%</span><span><i style="background:#e8c33a"></i>Steady, 6–15%</span><span><i style="background:#f08a3c"></i>Steep, 15–25%</span><span><i style="background:#d9423a"></i>Scramble, over 25%</span><span>^ chevrons point uphill</span></div>
+  <div class="grades" aria-label="Trail colour by steepness"><span><i style="background:#6fbf73"></i>Gentle, under 6%</span><span><i style="background:#e8c33a"></i>Steady, 6–15%</span><span><i style="background:#f08a3c"></i>Steep, 15–25%</span><span><i style="background:#d9423a"></i>Scramble, over 25%</span></div>
   <div class="campbox"><h2>Read from your timestamps</h2><div class="chips" id="camps"></div></div>
   <div class="cols">
     <div><h2>On the map</h2><ul class="key">
@@ -79,11 +80,13 @@ a{color:var(--acc)}
       <li><span class="sw" style="background:linear-gradient(90deg,#6fbf73,#e8c33a,#f08a3c,#d9423a)"></span>The hike, coloured by steepness; it goes bold as they walk</li>
     </ul></div>
     <div><h2>How it's made</h2>
-      <p>Peaks, paths, streams, loughs, forestry and moorland come from OpenStreetMap vector tiles. The hills come from open terrain tiles. All of it is painted in your browser when the page loads.</p>
+      <p>Peaks, paths, streams, loughs, forestry and moorland come from OpenStreetMap vector tiles. The hills come from open terrain tiles. All of it is painted and built into a 3D model in your browser when the page loads.</p>
       <p>Your recording has real timestamps, so the hikers move at your actual pace. Breaks are spotted where you stood still, and the night's camp is the 10-hour gap in the times. Field layouts, hedgerows, heather, bog cotton, tors and livestock are generated by rules, since the map data doesn't record them.</p>
     </div>
   </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -103,92 +106,69 @@ const elev=(mx,my)=>{let gx=Math.max(0,Math.min(GW-1.001,mx/cw)),gy=Math.max(0,M
 // seeded random
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 // --- static world canvas
-const SW=innerWidth<700?2200:3400, K=SW/WM, SH=Math.round(HM*K);
+const SW=innerWidth<700?2048:3072, K=SW/WM, SH=Math.round(HM*K);
 const st=document.createElement('canvas');st.width=SW;st.height=SH;const g=st.getContext('2d');
 const P=(c)=>[X(c[0])*K,Y(c[1])*K];
 const poly=(ctx,rings)=>{ctx.beginPath();for(const r of rings){r.forEach((c,i)=>{const [x,y]=P(c);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath()}};
 const line=(ctx,L)=>{ctx.beginPath();L.forEach((c,i)=>{const [x,y]=P(c);i?ctx.lineTo(x,y):ctx.moveTo(x,y)})};
 const mask=(polys)=>{const c=document.createElement('canvas');c.width=SW;c.height=SH;const m=c.getContext('2d');m.fillStyle='#000';for(const p of polys){poly(m,p);m.fill()}return m.getImageData(0,0,SW,SH).data};
 
-setTimeout(()=>{paint();start()},30);
-let woodM,heathM;
+setTimeout(()=>{try{paint();build()}catch(e){console.error(e);$('load').textContent='Something went wrong building the 3D map'}},30);
+let woodM,heathM,isMoor,isWood;
+const props={spruce:[],oak:[],heather:[],boulder:[],sheep:[],cow:[]};
 // smooth value noise for natural edges
 const nz=(x,y)=>{const h=(i,j)=>{const v=Math.sin(i*127.1+j*311.7)*43758.5453;return v-Math.floor(v)};const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),w=fy*fy*(3-2*fy);return h(i,j)*(1-u)*(1-w)+h(i+1,j)*u*(1-w)+h(i,j+1)*(1-u)*w+h(i+1,j+1)*u*w};
+// paints the ground texture that is draped over the 3D terrain, and decides where the 3D props stand
 function paint(){
   woodM=mask(D.wood);heathM=mask(D.heath);
   const at=(M,x,y)=>M[((y|0)*SW+(x|0))*4+3]>0;
   const slopeAt=(mx,my)=>Math.hypot(elev(mx+cw,my)-elev(mx-cw,my),elev(mx,my+ch)-elev(mx,my-ch))/(2*cw);
-  // moorland vs fields: mapped heath, or above a wavy "mountain wall" line
   const moorAt=(x,y)=>{const mx=x/K,my=y/K;return at(heathM,x,y)||elev(mx,my)>330+(nz(mx/260,my/260)-0.5)*90};
-  // 1. small irregular fields everywhere, with hedgerows
+  // small irregular fields
   const fc=['#9fcf6a','#8cc35e','#a9d374','#86bb5c','#b7d980','#97c866'];
-  const a=0.35,ca=Math.cos(a),sa=Math.sin(a),pw=210*K,ph=150*K;const fields=[];
+  const a=0.35,ca=Math.cos(a),sa=Math.sin(a),pw=210*K,ph=150*K,fields=[];
   g.fillStyle='#93c464';g.fillRect(0,0,SW,SH);
   for(let j=-10;j<SH/ph+10;j++)for(let i=-10;i<SW/pw+10;i++){
     const off=(j%2)*pw*0.37,q=[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>{const lx=(i+u)*pw+off+(rnd()-.5)*pw*.3,ly=(j+v)*ph+(rnd()-.5)*ph*.3;return[lx*ca-ly*sa,lx*sa+ly*ca]});
     const col=fc[(rnd()*fc.length)|0];fields.push([q,col]);g.fillStyle=col;g.beginPath();q.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
+    g.strokeStyle='#5d8a4a';g.lineWidth=2.2;g.stroke();
     if(rnd()<0.18){g.strokeStyle='#c9e39066';g.lineWidth=2;for(let t=0.12;t<1;t+=0.14){g.beginPath();g.moveTo(q[0][0]+(q[3][0]-q[0][0])*t,q[0][1]+(q[3][1]-q[0][1])*t);g.lineTo(q[1][0]+(q[2][0]-q[1][0])*t,q[1][1]+(q[2][1]-q[1][1])*t);g.stroke()}}}
-  // 2. moorland painted over the fields where the hill begins
-  const moor=g.getImageData(0,0,SW,SH),md=moor.data,isMoor=new Uint8Array(SW*SH);
-  const isWood=new Uint8Array(SW*SH);
+  // moorland and forestry over the fields
+  const im=g.getImageData(0,0,SW,SH),md=im.data;isMoor=new Uint8Array(SW*SH);isWood=new Uint8Array(SW*SH);
   for(let y=0;y<SH;y+=2)for(let x=0;x<SW;x+=2){const mx=x/K,my=y/K,e=elev(mx,my);let c,flag;
-    if(at(woodM,x,y)&&e<500){c=[78,118,80];flag=2} // plantations stop around 500 m
+    if(at(woodM,x,y)&&e<500){c=[58,92,62];flag=2} // plantations stop around 500 m
     else if(moorAt(x,y)){flag=1;const n1=nz(mx/80,my/80)*0.7+nz(mx/23+5,my/23)*0.3,n2=nz(mx/140+3,my/140),L=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*t);
-      // soft blend: grassy moor -> heather; a little wetter/darker in hollows
-      c=L(L([184,171,114],[166,142,128],Math.max(0,Math.min(1,(n1-0.45)*3))),[150,136,96],Math.max(0,(n2-0.6))*1.2)}
+      c=L(L([184,171,114],[166,142,128],Math.max(0,Math.min(1,(n1-0.45)*3))),[150,136,96],Math.max(0,(n2-0.6))*1.2);
+      const sl=slopeAt(mx,my),rock=Math.min(0.85,Math.max(0,sl-0.6)*1.5)+(e>700?Math.min(0.35,(e-700)/120):0);if(rock>0)c=L(c,[160,158,152],rock)}
     else continue;
     for(let yy=y;yy<y+2&&yy<SH;yy++)for(let xx=x;xx<x+2&&xx<SW;xx++){const k=(yy*SW+xx)*4;md[k]=c[0];md[k+1]=c[1];md[k+2]=c[2];if(flag==1)isMoor[yy*SW+xx]=1;else isWood[yy*SW+xx]=1}}
-  g.putImageData(moor,0,0);
-  // forestry and loughs
+  // contour lines every 25 m, like a model relief map
+  for(let y=0;y<SH;y++){const my=y/K;for(let x=0;x<SW;x++){const mx=x/K,e=elev(mx,my),gx=(elev(mx+cw,my)-elev(mx-cw,my))/(2*cw),gy=(elev(mx,my+ch)-elev(mx,my-ch))/(2*ch);
+    const gp=Math.hypot(gx,gy)/K,fr=e/25-Math.floor(e/25),d=Math.min(fr,1-fr)*25/Math.max(gp,1e-4);
+    if(d<0.8){const strong=Math.abs(e/100-Math.round(e/100))*100/Math.max(gp,1e-4)<1.1,k=(y*SW+x)*4,c2=(strong?0.22:0.1)*(1-d/0.8);md[k]*=1-c2;md[k+1]*=1-c2;md[k+2]*=1-c2*0.7}}}
+  g.putImageData(im,0,0);
   for(const p of D.water){poly(g,p);g.fillStyle='#3f7fa6';g.fill();g.strokeStyle='#a8d4e6';g.lineWidth=3;g.stroke()}
-  // terrain overlay (same cel shading as before, grey rock on steep and high ground)
-  const img=g.getImageData(0,0,SW,SH),px=img.data,sh=[60,58,92],hl=[255,250,225],rk=[169,168,162];
-  for(let y=0;y<SH;y++){const my=y/K;for(let x=0;x<SW;x++){
-    const mx=x/K,e=elev(mx,my),ex=(elev(mx+cw,my)-elev(mx-cw,my))/(2*cw),ey=(elev(mx,my+ch)-elev(mx,my-ch))/(2*ch);
-    const nx=-ex*2.2,ny=-ey*2.2,nl=Math.hypot(nx,ny,1),lit=(-nx*0.55-ny*0.55+0.63)/nl,i=(y*SW+x)*4;let r=px[i],gg=px[i+1],b=px[i+2];
-    const slope=Math.hypot(ex,ey),rock=Math.min(0.85,Math.max(0,slope-0.55)*1.6)+(e>700?Math.min(0.35,(e-700)/120):0);
-    if(rock>0&&isMoor[y*SW+x]){r+=(rk[0]-r)*rock;gg+=(rk[1]-gg)*rock;b+=(rk[2]-b)*rock}
-    const sd=Math.min(1,Math.max(0,(0.6-lit)/0.04)),hi2=Math.min(1,Math.max(0,(lit-0.9)/0.04)),s2=Math.min(1,Math.max(0,(0.35-lit)/0.04));
-    let t=sd*0.22+s2*0.14;r+=(sh[0]-r)*t;gg+=(sh[1]-gg)*t;b+=(sh[2]-b)*t;t=hi2*0.2;r+=(hl[0]-r)*t;gg+=(hl[1]-gg)*t;b+=(hl[2]-b)*t;
-    const gpx=slope/K,fr=e/25-Math.floor(e/25),dist=Math.min(fr,1-fr)*25/Math.max(gpx,1e-4);
-    if(dist<0.7){const strong=Math.abs(e/100-Math.round(e/100))*100/Math.max(gpx,1e-4)<1;const c2=(strong?0.3:0.13)*(1-dist/0.7);r*=1-c2;gg*=1-c2;b*=1-c2*0.7}
-    px[i]=r;px[i+1]=gg;px[i+2]=b}}
-  g.putImageData(img,0,0);
   g.lineCap='round';g.lineJoin='round';
-  for(const L of D.streams){line(g,L);g.strokeStyle='#e9f6f8';g.lineWidth=4.2;g.stroke();g.strokeStyle='#5aa7cc';g.lineWidth=2.2;g.stroke()}
-  for(const L of D.roads){line(g,L);g.strokeStyle='#8f8a7e';g.lineWidth=8;g.stroke();g.strokeStyle='#f4efe0';g.lineWidth=5.5;g.stroke()}
-  for(const L of D.tracks){line(g,L);g.strokeStyle='#f4efe0aa';g.lineWidth=3;g.setLineDash([7,5]);g.stroke()}
-  for(const L of D.paths){line(g,L);g.strokeStyle='#6b5240';g.lineWidth=2;g.setLineDash([3,4]);g.stroke()}
+  for(const L of D.streams){line(g,L);g.strokeStyle='#e9f6f8';g.lineWidth=4;g.stroke();g.strokeStyle='#5aa7cc';g.lineWidth=2.2;g.stroke()}
+  for(const L of D.roads){line(g,L);g.strokeStyle='#8f8a7e';g.lineWidth=7;g.stroke();g.strokeStyle='#f4efe0';g.lineWidth=4.5;g.stroke()}
+  for(const L of D.tracks){line(g,L);g.strokeStyle='#f4efe0bb';g.lineWidth=2.6;g.setLineDash([6,5]);g.stroke()}
+  for(const L of D.paths){line(g,L);g.strokeStyle='#6b5240';g.lineWidth=1.8;g.setLineDash([3,4]);g.stroke()}
   g.setLineDash([]);
-  // sprites
-  const spr=(w,h,f)=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.scale(2,2);f(x);return c};
-  const circ=(x,cx,cy,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()};
-  const spruce=['#2f5a3e','#356544','#2b5139'].map(c=>spr(14,20,x=>{x.fillStyle='#1d2a2033';x.beginPath();x.ellipse(8.5,17,5,2.2,0,0,7);x.fill();x.fillStyle=c;x.beginPath();x.moveTo(7,1);x.lineTo(12,11);x.lineTo(10,11);x.lineTo(13,17);x.lineTo(1,17);x.lineTo(4,11);x.lineTo(2,11);x.closePath();x.fill();x.fillStyle='#ffffff22';x.beginPath();x.moveTo(7,1);x.lineTo(4,11);x.lineTo(7,11);x.fill()}));
-  const oak=['#4d7a46','#5a8a4f'].map(c=>spr(20,20,x=>{x.fillStyle='#2c3a2a33';x.beginPath();x.ellipse(12,14,7,3.5,0,0,7);x.fill();circ(x,7,9,4.5,c);circ(x,13,9,4.5,c);circ(x,10,6,5,c);circ(x,8.5,4.5,2.2,'#8fbb72')}));
-  const heather=['#8d6f7d','#7f6a55','#9a8a5c'].map(c=>spr(10,8,x=>{x.fillStyle='#2c2a2a22';x.beginPath();x.ellipse(5.5,6,3.8,1.8,0,0,7);x.fill();circ(x,5,4.5,3,c);circ(x,4,3.6,1.1,'#ffffff30')}));
-  const boulder=spr(12,9,x=>{x.fillStyle='#2c2a2a33';x.beginPath();x.ellipse(7,7,5,2,0,0,7);x.fill();x.fillStyle='#9d9b95';x.beginPath();x.moveTo(1,7);x.lineTo(3,2.5);x.lineTo(7,1);x.lineTo(11,4);x.lineTo(10.5,7);x.closePath();x.fill();x.fillStyle='#c2c0b8';x.beginPath();x.moveTo(3,2.5);x.lineTo(7,1);x.lineTo(6,4);x.closePath();x.fill()});
-  const sheep=spr(10,8,x=>{circ(x,4,4,2.6,'#fffdf5');circ(x,6,4,2.4,'#fffdf5');circ(x,8,3.6,1.2,'#3a3634')});
-  const cow=spr(12,8,x=>{x.fillStyle='#2f2b2b';x.beginPath();x.roundRect(1,2,8,4.4,2);x.fill();circ(x,4,3.6,1.3,'#fffdf5');circ(x,7,4.8,1,'#fffdf5');circ(x,10,3.4,1.6,'#2f2b2b')});
-  const items=[],sp=SW>3000?8:6;
+  // where the 3D props go (metres)
+  const sp=7;
   for(let y=0;y<SH;y+=sp)for(let x=0;x<SW;x+=sp){
-    const jx=x+rnd()*sp,jy=y+rnd()*sp;if(jx>=SW||jy>=SH)continue;const mx=jx/K,my=jy/K,e=elev(mx,my),sl=slopeAt(mx,my);
-    if(isWood[(jy|0)*SW+(jx|0)]){if(rnd()<0.8)items.push([jy,spruce[(rnd()*3)|0],jx,0.9+rnd()*0.3])}
-    else if(isMoor[(jy|0)*SW+(jx|0)]){const r=rnd(),craggy=Math.min(1,Math.max(0,sl-0.85)*2)+(e>700?0.3:0);
-      if(r<0.012+craggy*0.22)items.push([jy,boulder,jx,0.7+rnd()*0.6]);
-      else if(r<0.32*(1-craggy*0.5))items.push([jy,heather[(rnd()*3)|0],jx,0.8+rnd()*0.5]);
-      else if(r<0.42&&e<650)items.push([jy,'#fbfbf4',jx,1]);   // bog cotton
-    }}
-  // hedgerows: trees along field edges below the moor line
-  for(const [q] of fields)for(let k=0;k<2;k++){const [a1,b1]=q[k],[a2,b2]=q[k+1];const L=Math.hypot(a2-a1,b2-b1);for(let t=0;t<1;t+=7/L){const x=a1+(a2-a1)*t,y=b1+(b2-b1)*t;
-    if(x<0||y<0||x>=SW||y>=SH||isMoor[(y|0)*SW+(x|0)]||isWood[(y|0)*SW+(x|0)])continue;if(rnd()<0.75)items.push([y,oak[(rnd()*2)|0],x,0.55+rnd()*0.35])}}
-  for(const [q] of fields){const cx2=(q[0][0]+q[2][0])/2,cy2=(q[0][1]+q[2][1])/2;if(cx2<0||cy2<0||cx2>=SW||cy2>=SH||isMoor[(cy2|0)*SW+(cx2|0)]||isWood[(cy2|0)*SW+(cx2|0)])continue;
-    const r=rnd();if(r<0.45){const kind=r<0.12?cow:sheep,n2=2+(rnd()*5|0);for(let k=0;k<n2;k++){const x=cx2+(rnd()-.5)*pw*.5,y=cy2+(rnd()-.5)*ph*.5;if(!isMoor[(y|0)*SW+(x|0)])items.push([y,kind,x,1])}}}
-  // a few sheep wander the hill too
-  for(let k=0;k<70;k++){const x=rnd()*SW,y=rnd()*SH;if(isMoor[(y|0)*SW+(x|0)]&&elev(x/K,y/K)<620)items.push([y,sheep,x,1])}
-  items.sort((a,b)=>a[0]-b[0]);
-  for(const [y,s2,x,sc] of items){if(typeof s2=='string'){g.fillStyle=s2;g.beginPath();g.arc(x,y,1.3,0,7);g.fill()}else{const w=s2.width/2*sc,h=s2.height/2*sc;g.drawImage(s2,x-w/2,y-h*0.7,w,h)}}
+    const jx=x+rnd()*sp,jy=y+rnd()*sp;if(jx>=SW||jy>=SH)continue;const k=(jy|0)*SW+(jx|0),mx=jx/K,my=jy/K;
+    if(isWood[k]){if(rnd()<0.72)props.spruce.push([mx,my,0.8+rnd()*0.5,rnd()])}
+    else if(isMoor[k]){const e=elev(mx,my),sl=slopeAt(mx,my),craggy=Math.min(1,Math.max(0,sl-0.85)*2)+(e>700?0.3:0),r=rnd();
+      if(r<0.004+craggy*0.1)props.boulder.push([mx,my,0.5+rnd()*0.7,rnd()]);
+      else if(r<0.2*(1-craggy*0.5))props.heather.push([mx,my,0.7+rnd()*0.6,rnd()]);
+      else if(r<0.32&&e<650){g.fillStyle='#f6f4ea';g.beginPath();g.arc(jx,jy,0.8,0,7);g.fill()}}}  // bog cotton stays painted
+  for(const [q] of fields)for(let k2=0;k2<2;k2++){const [a1,b1]=q[k2],[a2,b2]=q[k2+1],L=Math.hypot(a2-a1,b2-b1);for(let t=0;t<1;t+=9/L){const x=a1+(a2-a1)*t,y=b1+(b2-b1)*t;
+    if(x<0||y<0||x>=SW||y>=SH)continue;const k=(y|0)*SW+(x|0);if(isMoor[k]||isWood[k])continue;if(rnd()<0.7)props.oak.push([x/K,y/K,0.6+rnd()*0.5,rnd()])}}
+  for(const [q] of fields){const cx2=(q[0][0]+q[2][0])/2,cy2=(q[0][1]+q[2][1])/2;if(cx2<0||cy2<0||cx2>=SW||cy2>=SH)continue;const k=(cy2|0)*SW+(cx2|0);if(isMoor[k]||isWood[k])continue;
+    const r=rnd();if(r<0.45){const arr=r<0.12?props.cow:props.sheep,n2=2+(rnd()*5|0);for(let i=0;i<n2;i++){const x=cx2+(rnd()-.5)*pw*.5,y=cy2+(rnd()-.5)*ph*.5;if(x>0&&y>0&&x<SW&&y<SH&&!isMoor[(y|0)*SW+(x|0)])arr.push([x/K,y/K,1,rnd()])}}}
+  for(let i=0;i<70;i++){const x=rnd()*SW,y=rnd()*SH;if(isMoor[(y|0)*SW+(x|0)]&&elev(x/K,y/K)<620)props.sheep.push([x/K,y/K,1,rnd()])}
 }
-
 // --- route + simulated GPX times
 const R=D.route.map(c=>[X(c[0]),Y(c[1])]);
 const dist=[0];for(let i=1;i<R.length;i++)dist.push(dist[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]));
@@ -217,12 +197,6 @@ function schedule(){ // real timestamps from the recording (minutes since midnig
 schedule();
 const peaks=D.peaks.map(([n,e,c])=>({n,e:e||Math.round(elev(X(c[0]),Y(c[1]))),x:X(c[0]),y:Y(c[1])})).sort((a,b)=>b.e-a.e);
 
-// --- view
-const cv=$('cv'),cx=cv.getContext('2d'),map=$('map');
-let vw,vh,dpr;function size(){dpr=Math.min(2,devicePixelRatio||1);vw=map.clientWidth;vh=map.clientHeight;cv.width=vw*dpr;cv.height=vh*dpr;drawProf()}
-const ro=new ResizeObserver(size);
-let t=T0,speed=1,playing=!RM,follow=true,cam={x:R[0][0],y:R[0][1],z:0.25},goal={...cam},last=0;
-const fitZ=()=>Math.max(vw/WM,vh/HM)*1.02,folZ=()=>Math.max(vw/1500,fitZ()*1.6);
 function state(tt){ // position, activity
   if(tt<=T[0])return{i:0,f:0,mode:'start'};
   for(const c of camps)if(tt>=c.s&&tt<c.e)return{i:c.i,f:0,mode:'camp',c};
@@ -236,9 +210,9 @@ function posAtD(d){let a=0,b=dist.length-1;while(b-a>1){const m=(a+b)>>1;dist[m]
 // jacket + backpack/hat colours for up to six hikers
 const ALL=[['#ec6a52','#f4c542'],['#3aa7a3','#ec6a52'],['#f4c542','#5a6ad1'],['#7b5bc4','#9fd36a'],['#2f6fb0','#f29bb5'],['#e58a2f','#3b8a6b']];
 let crew=1;try{const v=+localStorage.getItem('knockHikers');if(v>=1&&v<=6)crew=v}catch(e){}
-let hikerCols=ALL.slice(0,crew);
+let hikerCols=ALL.slice(0,crew),redraw=0;
 function setCrew(n){crew=n;hikerCols=ALL.slice(0,n);try{localStorage.setItem('knockHikers',n)}catch(e){}
-  $('crew').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n==n));frame.c=''}
+  $('crew').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n==n));redraw=1}
 $('crew').insertAdjacentHTML('beforeend',[1,2,3,4,5,6].map(n=>`<button class="n" data-n="${n}" aria-pressed="${n==crew}" aria-label="${n} hiker${n>1?'s':''}">${n}</button>`).join(''));
 function hiker(x,y,s,face,walk,ph,cols,g=0,now=0,c=cx,shadow=true){
   // g = grade in walking direction: lean into climbs, lean back on descents, bounce on the flat
@@ -258,80 +232,180 @@ function hiker(x,y,s,face,walk,ph,cols,g=0,now=0,c=cx,shadow=true){
   if(Math.abs(g)>0.15){const sw=walk?Math.sin(ph+1)*2*s:0;c.strokeStyle='#5b4a3a';c.lineWidth=1.3*s;c.beginPath();c.moveTo(3*s,-9*s);c.lineTo(7*s+sw,0.5*s);c.stroke()}
   if(walk&&g>0.18)for(let k=0;k<2;k++){const q=((now/520)+k/2)%1;c.globalAlpha=1-q;c.fillStyle='#7fd0f0';c.beginPath();c.ellipse((-4-q*5)*s,(-20+q*7)*s,0.9*s,1.4*s,0,0,7);c.fill()}
   c.globalAlpha=1;c.restore()}
-function tent(x,y,s,k){const c=cx;c.save();c.translate(x,y);c.scale(s*k,s*k);
-  c.fillStyle='#0003';c.beginPath();c.ellipse(0,1,15,4,0,0,7);c.fill();
-  c.fillStyle='#ef8b3c';c.beginPath();c.moveTo(-14,0);c.lineTo(0,-17);c.lineTo(14,0);c.closePath();c.fill();
-  c.fillStyle='#d96a2c';c.beginPath();c.moveTo(0,-17);c.lineTo(14,0);c.lineTo(4,0);c.closePath();c.fill();
-  c.fillStyle='#5a3726';c.beginPath();c.moveTo(-4,0);c.lineTo(0,-9);c.lineTo(4,0);c.closePath();c.fill();c.restore()}
 const stars=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random()*6]);
-const lbl=(txt,sub,x,y,boxes,pri)=>{cx.font='600 13px Fredoka, sans-serif';const w=cx.measureText(txt).width+(sub?cx.measureText(sub).width+6:0)+26,h=22,bx=x-w/2,by=y-34;
-  for(const b of boxes)if(bx<b[0]+b[2]+4&&bx+w+4>b[0]&&by<b[1]+b[3]+4&&by+h+4>b[1])return;boxes.push([bx,by,w,h]);
-  cx.fillStyle='#fffaf0ee';cx.beginPath();cx.roundRect(bx,by,w,h,11);cx.fill();cx.fillStyle='#6f5f85';cx.beginPath();cx.moveTo(bx+8,by+16);cx.lineTo(bx+13,by+6);cx.lineTo(bx+18,by+16);cx.fill();
-  cx.fillStyle='#2b2a33';cx.fillText(txt,bx+22,by+15.5);if(sub){cx.fillStyle='#7a7684';cx.font='500 12px Fredoka, sans-serif';cx.fillText(sub,bx+w-4-cx.measureText(sub).width,by+15.5)}
-  cx.strokeStyle='#fffaf0';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,by+h);cx.lineTo(x,y-4);cx.stroke()};
-
 // sunset ~22:00 and sunrise ~05:05 in mid-June Ireland, with long twilight
 const [RISE,SET]=D.cfg.sun,asleepAt=h=>h>=23||h<6.4;
 function sky(h){const cl=x=>Math.max(0,Math.min(1,x));let dark=0,warm=0;
   if(h>=SET-0.6)dark=cl((h-SET+0.6)/2);else if(h<RISE+0.4)dark=cl((RISE+0.4-h)/1.8);
   warm=Math.max(0,1-Math.abs(h-SET)/1.1)+Math.max(0,1-Math.abs(h-RISE)/1.1);return[dark,Math.min(1,warm)*(1-dark*0.6)]}
+function build(){
+// ---------- the 3D diorama ----------
+// 1 unit = 10 m; heights exaggerated so the Comeraghs read as proper mountains
+let dmin=1e9;for(const v of dem)if(v<dmin)dmin=v;
+const U=10,EX=2.1,E0=dmin-6,BASE=-14;
+const W3=WM/U,H3=HM/U;
+const hgt=(mx,my)=>(elev(mx,my)-E0)*EX/U;
+const v3=(mx,my,lift=0)=>new THREE.Vector3(mx/U-W3/2,hgt(mx,my)+lift,my/U-H3/2);
+const map=$('map'),cv=$('cv'),labels=$('labels');
+let dpr=Math.min(2,devicePixelRatio||1),vw=1,vh=1;
+const small=innerWidth<700;
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){$('load').textContent='Your browser can’t show the 3D map';throw e}
+renderer.setPixelRatio(dpr);renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,1,1,5000);
+const controls=new THREE.OrbitControls(camera,cv);
+controls.enableDamping=true;controls.dampingFactor=0.08;controls.maxPolarAngle=1.32;controls.minDistance=12;controls.maxDistance=900;controls.enablePan=false;
+const col=c=>new THREE.Color(c);
+// terrain
+const tex=new THREE.CanvasTexture(st);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+const NX=small?200:320,NZ=Math.round(NX*H3/W3);
+{const pos=[],uv=[],idx=[];
+  for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){const mx=i/NX*WM,my=j/NZ*HM;pos.push(mx/U-W3/2,hgt(mx,my),my/U-H3/2);uv.push(i/NX,1-j/NZ)}
+  for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+1,c=a+NX+1,d=c+1;idx.push(a,c,b,b,c,d)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:tex}));m.receiveShadow=true;scene.add(m);
+  // the diorama block: layered soil walls and a wooden base
+  const wall=[],wuv=[],widx=[];
+  const edge=(pts)=>{const o=wall.length/3,rows=16;pts.forEach(([mx,my],k)=>{const top=hgt(mx,my);for(let r=0;r<=rows;r++){const y=top+(BASE-top)*r/rows;wall.push(mx/U-W3/2,y,my/U-H3/2);wuv.push(k/pts.length*12,(y-BASE)/14)}});
+    for(let i=0;i<pts.length-1;i++)for(let r=0;r<rows;r++){const a=o+i*(rows+1)+r,b=a+1,c=a+rows+1,d=c+1;widx.push(a,b,c,b,d,c)}};
+  const ln=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
+  edge(ln(NX,t=>[t*WM,0]));edge(ln(NX,t=>[t*WM,HM]));edge(ln(NZ,t=>[0,t*HM]));edge(ln(NZ,t=>[WM,t*HM]));
+  const sc=document.createElement('canvas');sc.width=64;sc.height=256;const sx=sc.getContext('2d');
+  [['#5b412c',0,70],['#8a6c4b',70,40],['#6a4c33',110,56],['#9b7d57',166,22],['#74563a',188,68]].forEach(([c,y,h])=>{sx.fillStyle=c;sx.fillRect(0,y,64,h)});
+  for(let k=0;k<160;k++){sx.fillStyle=k%3?'#00000018':'#ffffff14';sx.beginPath();sx.arc(Math.random()*64,Math.random()*256,1+Math.random()*2.5,0,7);sx.fill()}
+  const stx=new THREE.CanvasTexture(sc);stx.wrapS=stx.wrapT=THREE.RepeatWrapping;stx.encoding=THREE.sRGBEncoding;
+  const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wall,3));wg.setAttribute('uv',new THREE.Float32BufferAttribute(wuv,2));wg.setIndex(widx);wg.computeVertexNormals();
+  scene.add(new THREE.Mesh(wg,new THREE.MeshLambertMaterial({map:stx,side:THREE.DoubleSide})));
+  const base=new THREE.Mesh(new THREE.BoxGeometry(W3+8,4,H3+8),new THREE.MeshLambertMaterial({color:'#3a2c22'}));base.position.y=BASE-2;base.receiveShadow=true;scene.add(base)}
+// instanced props
+const dummy=new THREE.Object3D();
+function inst(geo,mat,list,place,cast=true){if(!list.length)return null;const m=new THREE.InstancedMesh(geo,mat,list.length);
+  list.forEach((p,i)=>{place(p,dummy);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)});m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m}
+const thin=(arr,f)=>small?arr.filter((_,i)=>i%f==0):arr;
+{const spr=thin(props.spruce,2);
+  const cone=new THREE.ConeGeometry(0.85,3.2,7);cone.translate(0,2.0,0);
+  const m=inst(cone,new THREE.MeshLambertMaterial({color:'#ffffff'}),spr,([mx,my,s,r],o)=>{o.position.copy(v3(mx,my));o.scale.set(s,s*(0.9+r*0.3),s);o.rotation.set(0,r*6,0)});
+  if(m){const cs=['#2f5a3e','#356544','#2b5139','#3b6b47'];spr.forEach((p,i)=>m.setColorAt(i,col(cs[(p[3]*4)|0])))}
+  const trunk=new THREE.CylinderGeometry(0.14,0.18,0.6,5);trunk.translate(0,0.3,0);
+  inst(trunk,new THREE.MeshLambertMaterial({color:'#5a4330'}),spr,([mx,my,s],o)=>{o.position.copy(v3(mx,my));o.scale.set(s,s,s);o.rotation.set(0,0,0)},false);
+  const oaks=props.oak,crown=new THREE.IcosahedronGeometry(1,0);crown.translate(0,1.9,0);
+  const om=inst(crown,new THREE.MeshLambertMaterial({color:'#ffffff',flatShading:true}),oaks,([mx,my,s,r],o)=>{o.position.copy(v3(mx,my));o.scale.set(s,s*0.85,s);o.rotation.set(r,r*5,0)});
+  if(om)oaks.forEach((p,i)=>om.setColorAt(i,col(p[3]<0.5?'#4d7a46':'#5f8f52')));
+  const tr2=new THREE.CylinderGeometry(0.12,0.16,1.2,5);tr2.translate(0,0.6,0);
+  inst(tr2,new THREE.MeshLambertMaterial({color:'#5a4330'}),oaks,([mx,my,s],o)=>{o.position.copy(v3(mx,my));o.scale.set(s,s,s);o.rotation.set(0,0,0)},false);
+  const hth=props.heather.filter((_,i)=>i%(small?4:2)==0),dome=new THREE.SphereGeometry(0.42,6,3,0,Math.PI*2,0,Math.PI/2);
+  const hm=inst(dome,new THREE.MeshLambertMaterial({color:'#ffffff',flatShading:true}),hth,([mx,my,s,r],o)=>{o.position.copy(v3(mx,my,-0.05));o.scale.set(s,s*0.7,s);o.rotation.set(0,r*6,0)},false);
+  if(hm){const cs=['#6f5562','#66573f','#7c6f45','#7d5a6c'];hth.forEach((p,i)=>hm.setColorAt(i,col(cs[(p[3]*4)|0])))}
+  inst(new THREE.DodecahedronGeometry(0.7,0),new THREE.MeshLambertMaterial({color:'#8f8d86',flatShading:true}),props.boulder,([mx,my,s,r],o)=>{o.position.copy(v3(mx,my,0.2*s));o.scale.set(s,s*0.7,s*0.9);o.rotation.set(r*3,r*7,r*2)});
+  const body=new THREE.SphereGeometry(0.42,7,5);body.scale(1.35,0.95,0.95);body.translate(0,0.55,0);
+  const head=new THREE.SphereGeometry(0.2,6,4);head.translate(0.62,0.75,0);
+  const sheepAll=props.sheep;
+  inst(body,new THREE.MeshLambertMaterial({color:'#fbf8ee'}),sheepAll,([mx,my,s,r],o)=>{o.position.copy(v3(mx,my));o.scale.set(1,1,1);o.rotation.set(0,r*6.3,0)});
+  inst(head,new THREE.MeshLambertMaterial({color:'#2f2b2b'}),sheepAll,([mx,my,s,r],o)=>{o.position.copy(v3(mx,my));o.rotation.set(0,r*6.3,0)},false);
+  const cb=new THREE.BoxGeometry(1.4,0.7,0.65);cb.translate(0,0.75,0);
+  const cm=inst(cb,new THREE.MeshLambertMaterial({color:'#ffffff'}),props.cow,([mx,my,s,r],o)=>{o.position.copy(v3(mx,my));o.scale.set(1,1,1);o.rotation.set(0,r*6.3,0)});
+  if(cm)props.cow.forEach((p,i)=>cm.setColorAt(i,col(p[3]<0.6?'#2f2b2b':'#8a5a3c')))}
+// route ribbons: faint for the way ahead, bold and steepness-coloured for the walked part
+function ribbon(w,lift,colr){const pos=[],cs=[],idx=[];R.forEach((p,i)=>{const a=R[Math.max(0,i-1)],b=R[Math.min(R.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L*w*U/2,ny=dx/L*w*U/2;
+  const l=v3(p[0]+nx,p[1]+ny,lift),r=v3(p[0]-nx,p[1]-ny,lift);pos.push(l.x,l.y,l.z,r.x,r.y,r.z);const c=colr(i);cs.push(c.r,c.g,c.b,c.r,c.g,c.b);
+  if(i<R.length-1)idx.push(i*2,i*2+2,i*2+1,i*2+1,i*2+2,i*2+3)});
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));geo.setIndex(idx);
+  const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));scene.add(m);return m}
+const white=col('#fffaf0');
+const ahead=ribbon(0.55,0.45,i=>col(GC[gb(gr[i])]).lerp(white,0.55));
+const casing=ribbon(1.0,0.5,()=>white),walked=ribbon(0.62,0.58,i=>col(GC[gb(gr[i])]));
+// hikers: little low-poly people
+const skin=new THREE.MeshLambertMaterial({color:'#ffd9b8'}),dark=new THREE.MeshLambertMaterial({color:'#3b3340'});
+function makeHiker(cs){const outer=new THREE.Group(),lean=new THREE.Group();outer.add(lean);
+  const mat=c=>new THREE.MeshLambertMaterial({color:c});
+  const legs=[-0.17,0.17].map(x=>{const p=new THREE.Group();p.position.set(x,0.9,0);const m=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.9,0.24),dark);m.position.y=-0.45;p.add(m);lean.add(p);return p});
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(0.36,0.5,3,8),mat(cs[0]));body.position.y=1.45;lean.add(body);
+  const pack=new THREE.Mesh(new THREE.BoxGeometry(0.56,0.72,0.34),mat(cs[1]));pack.position.set(0,1.55,-0.4);lean.add(pack);
+  const roll=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,0.62,8),mat('#5d6a74'));roll.rotation.z=Math.PI/2;roll.position.set(0,2.0,-0.42);lean.add(roll);
+  const headM=new THREE.Mesh(new THREE.SphereGeometry(0.33,12,8),skin);headM.position.y=2.2;lean.add(headM);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.05,14),mat(cs[1]));brim.position.y=2.38;lean.add(brim);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,6,0,Math.PI*2,0,Math.PI/2),mat(cs[1]));crown.position.y=2.38;lean.add(crown);
+  const eyes=[-0.11,0.11].map(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(0.045,6,4),dark);e.position.set(x,2.24,0.3);lean.add(e)});
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,1.7,4),mat('#5b4a3a'));pole.position.set(0.45,0.95,0.35);pole.rotation.x=0.35;lean.add(pole);
+  outer.traverse(o=>{if(o.isMesh)o.castShadow=true});outer.scale.setScalar(1.25);scene.add(outer);
+  return{outer,lean,legs,body,pole}}
+const crewM=ALL.map(makeHiker);
+// tents and stove
+const tentGeo=(()=>{const A=[-1.3,0,-1.1],B=[1.3,0,-1.1],C=[1.3,0,1.1],Dd=[-1.3,0,1.1],R1=[-1.3,1.6,0],R2=[1.3,1.6,0];
+  const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute([A,B,R2,A,R2,R1,Dd,R1,R2,Dd,R2,C,A,R1,Dd,B,C,R2].flat(),3));g2.computeVertexNormals();return g2})();
+const tents=[0,1,2].map(k=>{const grp=new THREE.Group();const m=new THREE.Mesh(tentGeo,new THREE.MeshLambertMaterial({color:k%2?'#ff7a3a':'#ff9a3c',emissive:'#4a1c00',flatShading:true,side:THREE.DoubleSide}));m.castShadow=true;grp.add(m);
+  const door=new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([1.32,0,-0.45,1.32,0,0.45,1.32,0.95,0],3)),new THREE.MeshBasicMaterial({color:'#5a3726',side:THREE.DoubleSide}));grp.add(door);
+  const glow=new THREE.PointLight('#ffd9a0',0,18,2);glow.position.y=0.9;grp.add(glow);grp.userData.glow=glow;grp.visible=false;scene.add(grp);return grp});
+const stove=new THREE.Group();{const s1=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.3,0.42,10),new THREE.MeshLambertMaterial({color:'#8d949b'}));s1.position.y=0.21;stove.add(s1);
+  const fl=new THREE.Mesh(new THREE.SphereGeometry(0.2,8,6),new THREE.MeshBasicMaterial({color:'#6fb7ff'}));fl.position.y=0.55;fl.scale.y=1.4;stove.add(fl);stove.userData.flame=fl;
+  const pl=new THREE.PointLight('#ffcf8a',0,26,2);pl.position.y=1.2;stove.add(pl);stove.userData.light=pl;stove.visible=false;scene.add(stove)}
+// lights, sky, stars
+const hemi=new THREE.HemisphereLight('#e6f2ff','#6b5a3a',0.6);scene.add(hemi);
+const sun=new THREE.DirectionalLight('#fff1d6',0.9);sun.castShadow=true;sun.shadow.mapSize.set(small?1024:2048,small?1024:2048);
+Object.assign(sun.shadow.camera,{left:-W3*0.8,right:W3*0.8,top:W3*0.8,bottom:-W3*0.8,near:10,far:1600});sun.shadow.bias=-0.0008;sun.shadow.normalBias=0.4;scene.add(sun,sun.target);
+const moon=new THREE.DirectionalLight('#9fb4ff',0);moon.position.set(-200,300,150);scene.add(moon);
+const fogc=new THREE.Color();scene.fog=new THREE.Fog('#bfe0f0',700,2200);
+const starG=new THREE.BufferGeometry(),sp3=[];for(let i=0;i<700;i++){const th=Math.random()*Math.PI*2,ph=Math.random()*1.35,r=1800;sp3.push(Math.cos(th)*Math.sin(ph)*r,Math.cos(ph)*r*0.8+150,Math.sin(th)*Math.sin(ph)*r)}
+starG.setAttribute('position',new THREE.Float32BufferAttribute(sp3,3));
+const starM=new THREE.PointsMaterial({color:'#ffffff',size:2.6,sizeAttenuation:false,depthWrite:false,transparent:true,opacity:0,fog:false});scene.add(new THREE.Points(starG,starM));
+const SKY={day:col('#bfe0f0'),gold:col('#f3c39c'),night:col('#141a3a')};
+// labels (HTML, so they stay crisp)
+const peakEls=peaks.map(p=>{const d=document.createElement('div');d.className='pk';d.innerHTML=`<b></b><small></small>`;d.querySelector('b').textContent=p.n;d.querySelector('small').textContent=p.e+' m';labels.appendChild(d);return d});
+const zz=document.createElement('div');zz.className='zz';zz.textContent='z z z';labels.appendChild(zz);
+const proj=new THREE.Vector3();
+function place(el,v,dy=0){proj.copy(v).project(camera);const vis=proj.z<1&&Math.abs(proj.x)<1.1&&Math.abs(proj.y)<1.1;el.style.display=vis?'':'none';if(vis)el.style.transform=`translate(${(proj.x+1)/2*vw}px,${(1-proj.y)/2*vh+dy}px) translate(-50%,-100%)`}
+function size(){vw=map.clientWidth;vh=map.clientHeight;renderer.setSize(vw,vh,false);camera.aspect=vw/vh;camera.updateProjectionMatrix();drawProf()}
+const ro=new ResizeObserver(size);
+
+// ---------- time & animation ----------
+let t=T0,speed=1,playing=!RM,follow=true,last=0,fly=null;
+function hikerPos(s,dNow,i){if(s.mode=='camp')return null;const d=Math.max(0,dNow-i*14*Math.max(1,camera.position.distanceTo(controls.target)/40)),[p,ai]=posAtD(d);return{p,ai,g:gr[ai]}}
 function frame(now){
   const dt=Math.min(0.1,(now-last)/1000||0);last=now;
   const s0=state(t);
-  if(playing){const fast=s0.mode=='camp'?5:1;t+=dt*12*speed*fast;if(t>=T1){t=T1;playing=false;setPlay()}}
-  const s=state(t),[hx,hy]=s.mode=='camp'?s.c.p:posAt(s.i,s.f),dNow=s.mode=='camp'?dist[s.c.i]:dAt(s.i,s.f);
-  if(follow){goal.x=hx;goal.y=hy;goal.z=folZ()}
-  {const hx2=vw/2/goal.z,hy2=vh/2/goal.z;goal.x=hx2*2>WM?WM/2:Math.max(hx2,Math.min(WM-hx2,goal.x));goal.y=hy2*2>HM?HM/2:Math.max(hy2,Math.min(HM-hy2,goal.y))}
-  const k=RM?1:Math.min(1,dt*3);cam.x+=(goal.x-cam.x)*k;cam.y+=(goal.y-cam.y)*k;cam.z+=(goal.z-cam.z)*k;
-  const z=cam.z,ox=vw/2-cam.x*z,oy=vh/2-cam.y*z,sx=m=>m*z;
-  cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#d9c27a';cx.fillRect(0,0,vw,vh);
-  cx.save();cx.translate(ox,oy);cx.scale(z/K,z/K);cx.imageSmoothingQuality='high';cx.drawImage(st,0,0);cx.restore();
-  const scr=p=>[p[0]*z+ox,p[1]*z+oy];
-  // route: whole route faint, walked part bold
-  cx.lineCap='round';cx.lineJoin='round';
-  const rp=R.map(scr);const n=s.mode=='camp'?s.c.i+1:s.i+1,[px,py]=scr([hx,hy]);
-  const runs=(a,b,cb)=>{let i=a;while(i<b-1){const k=gb(gr[i]);let j=i+1;while(j<b-1&&gb(gr[j])==k)j++;cb(i,j,k);i=j}};
-  const seg=(i,j,end)=>{cx.beginPath();cx.moveTo(rp[i][0],rp[i][1]);for(let q=i+1;q<=j;q++)cx.lineTo(rp[q][0],rp[q][1]);if(end)cx.lineTo(end[0],end[1])};
-  // ahead: thin graded dashes; walked: bold graded ribbon with a white casing
-  cx.setLineDash([3,6]);cx.lineWidth=5;cx.strokeStyle='#fffaf0bb';seg(Math.max(0,n-1),rp.length-1);cx.stroke();
-  cx.lineWidth=3;runs(Math.max(0,n-1),rp.length,(i,j,k)=>{cx.strokeStyle=GC[k];seg(i,j);cx.stroke()});cx.setLineDash([]);
-  if(n>1){cx.strokeStyle='#fffaf0';cx.lineWidth=9;seg(0,n-1,[px,py]);cx.stroke();cx.lineWidth=5.5;runs(0,n,(i,j,k)=>{cx.strokeStyle=GC[k];seg(i,j,j>=n-1?[px,py]:null);cx.stroke()})}
-  // uphill chevrons on the steep bits
-  {let acc=0;cx.strokeStyle='#fffaf0';cx.lineWidth=2;for(let i=1;i<rp.length;i++){const dx=rp[i][0]-rp[i-1][0],dy=rp[i][1]-rp[i-1][1],L=Math.hypot(dx,dy);acc+=L;
-    if(Math.abs(gr[i])>0.22&&acc>26){acc=0;const [x,y]=rp[i];if(x<-20||y<-20||x>vw+20||y>vh+20)continue;const sgn=gr[i]>0?1:-1,ux=dx/L*sgn,uy=dy/L*sgn;
-      cx.beginPath();cx.moveTo(x-ux*3-uy*4,y-uy*3+ux*4);cx.lineTo(x+ux*3,y+uy*3);cx.lineTo(x-ux*3+uy*4,y-uy*3-ux*4);cx.stroke()}}}
-  // labels
-  const boxes=[[0,0,Math.min(vw,330),62]];
-  for(const pk of peaks){const [x,y]=scr([pk.x,pk.y]);if(x>-50&&y>-10&&x<vw+50&&y<vh+40)lbl(pk.n,pk.e+' m',x,y,boxes)}
-  // hikers / camp
-  const sc=Math.max(0.85,Math.min(1.35,z*3.2)),h=((t/60)%24+24)%24;
-  let fire=null;const [dark,warm]=sky(h);
-  for(const [k2,c] of camps.entries()){if(t<c.s)continue;const [tx,ty]=scr(c.p);const age=t-c.s,left=c.e-t;
-    if(left>0){const pop=Math.min(1,age/12),fold=Math.min(1,left/12);const nt=Math.ceil(hikerCols.length/2);for(let k=nt-1;k>=0;k--)tent(tx+(16+k*24)*sc,ty+(k%2?-9:0)*sc,sc*(nt>1?0.85:1),Math.min(pop,fold));fire=[tx-6*sc,ty+4*sc]}
-  }
-  if(s.mode=='camp'){const c=s.c,asleep=asleepAt(h),[tx,ty]=scr(c.p);
-    const fl=Math.sin(now/90)*0.5+Math.sin(now/53)*0.5,asleep2=asleepAt(h);
-    if(!asleep){cx.fillStyle='#8d949b';cx.beginPath();cx.roundRect(fire[0]-3*sc,fire[1]-6*sc,6*sc,6*sc,1.5*sc);cx.fill();cx.fillStyle='#5d6a74';cx.fillRect(fire[0]-4*sc,fire[1]-7*sc,8*sc,1.6*sc);
-      cx.fillStyle='#6fb7ff';cx.beginPath();cx.ellipse(fire[0],fire[1]-8*sc,2.4*sc,(1.4+fl*0.4)*sc,0,0,7);cx.fill();
-      cx.strokeStyle='#ffffffaa';cx.lineWidth=1.2*sc;for(let k=0;k<2;k++){const q=((now/1600)+k/2)%1;cx.globalAlpha=1-q;cx.beginPath();cx.moveTo(fire[0]+k*2*sc,fire[1]-10*sc-q*10*sc);cx.quadraticCurveTo(fire[0]+(3+k)*sc,fire[1]-14*sc-q*10*sc,fire[0]+k*sc,fire[1]-18*sc-q*10*sc);cx.stroke()}cx.globalAlpha=1}
-    if(!asleep){const n=hikerCols.length,pos=hikerCols.map((cc,i)=>{const a=Math.PI*(0.55+(n>1?i/(n-1):0.5)*0.9);const rr=18+n*2.5;return[fire[0]+Math.cos(a)*rr*sc,fire[1]+Math.sin(a)*rr*0.65*sc,cc]}).sort((p,q)=>p[1]-q[1]);
-      for(const [x,y,cc] of pos)hiker(x,y,sc,x<fire[0]?1:-1,false,0,cc,0,now)}}
-  else hikerCols.forEach((cc,i)=>{const d=Math.max(0,dNow-i*18),[p,ai]=posAtD(d),[x,y]=scr(p),dir=(R[Math.min(ai+1,R.length-1)][0]-R[ai][0])>=0?1:-1;
-    hiker(x,y,sc,dir,s.mode=='walk'&&playing,t*1.3+i*1.7,cc,gr[ai],now)});
-  // day / night
-  if(warm>0){cx.fillStyle=`rgba(255,140,90,${warm*0.18})`;cx.fillRect(0,0,vw,vh)}
-  if(dark>0){cx.save();const grd=fire?cx.createRadialGradient(fire[0],fire[1],6,fire[0],fire[1],70*sc):null;
-    cx.fillStyle=`rgba(16,20,58,${dark*0.62})`;cx.fillRect(0,0,vw,vh);
-    if(grd){grd.addColorStop(0,`rgba(255,214,150,${dark*0.3})`);grd.addColorStop(1,'rgba(255,190,100,0)');cx.globalCompositeOperation='lighter';cx.fillStyle=grd;cx.fillRect(0,0,vw,vh)}
-    cx.restore();cx.fillStyle='#fff';for(const [a,b,p] of stars){cx.globalAlpha=dark*(0.4+0.4*Math.sin(now/700+p));cx.fillRect(a*vw,b*vh,1.6,1.6)}cx.globalAlpha=1}
-  if(s.mode=='camp'&&asleepAt(h)){const [tx,ty]=scr(s.c.p);cx.font='600 16px Fredoka, sans-serif';cx.fillStyle='#fffaf0';for(let i=0;i<3;i++){const ph=((now/1400)+i/3)%1;cx.globalAlpha=Math.sin(ph*Math.PI);cx.fillText('z',tx+20*sc+ph*26,ty-24*sc-ph*34)}cx.globalAlpha=1}
-  side(s,dNow,h,now,dark,warm);
-  // hud, clock, profile marker
-  const day=Math.floor(t/1440)+1,hh=Math.floor(h),mm=Math.floor((h-hh)*60);
-  const clock=`Day ${day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
-  if(clock!=frame.c){frame.c=clock;$('clock').textContent=clock;
-    let near=peaks.reduce((b,p)=>{const d=Math.hypot(p.x-hx,p.y-hy);return d<b[0]?[d,p]:b},[1e9,null])[1];
-    const what={start:'Setting off from Curraheen',summit:'Taking a breather',end:'Back at Curraheen. What a night!',walk:gr[s.i]>0.22?'Scrambling up':gr[s.i]>0.06?'Climbing':gr[s.i]<-0.22?'Picking their way down':gr[s.i]<-0.06?'Heading down':'Strolling'}[s.mode]||(asleepAt(h)?'Asleep in the tent':h<8?'Brewing up and packing the tent':'Wild camping up by Knockanaffrin');
+  if(playing){const fast=s0.mode=='camp'?8:1;t+=dt*6*speed*fast;if(t>=T1){t=T1;playing=false;setPlay()}}
+  const s=state(t),hp=s.mode=='camp'?s.c.p:posAt(s.i,s.f),dNow=s.mode=='camp'?dist[s.c.i]:dAt(s.i,s.f);
+  const h=((t/60)%24+24)%24,[dk,warm]=sky(h),asleep=asleepAt(h);
+  // walked ribbon grows as they go
+  const n=s.mode=='camp'?s.c.i:s.i;walked.geometry.setDrawRange(0,Math.max(0,n)*6);casing.geometry.setDrawRange(0,Math.max(0,n)*6);
+  // hikers
+  const N=hikerCols.length,camping=s.mode=='camp';
+  const hs=Math.max(1.15,Math.min(5,camera.position.distanceTo(controls.target)/32)),ts=Math.max(1,hs/1.25);
+  crewM.forEach((H,i)=>{const on=i<N&&!(camping&&asleep);H.outer.visible=on;if(!on)return;H.outer.scale.setScalar(hs);
+    if(camping){const c=s.c,a=Math.PI*(0.55+(N>1?i/(N-1):0.5)*0.9),rr=(12+N*3)*ts,cx0=c.p[0]-6,cy0=c.p[1]+4,mx=cx0+Math.cos(a)*rr,my=cy0+Math.sin(a)*rr;
+      H.outer.position.copy(v3(mx,my,-0.5));H.outer.rotation.y=Math.atan2(cx0-mx,cy0-my);H.lean.rotation.x=0;H.legs.forEach(l=>l.rotation.x=-1.3);H.pole.visible=false;return}
+    const q=hikerPos(s,dNow,i),[mx,my]=q.p,b=R[Math.min(q.ai+1,R.length-1)],a=R[q.ai],walk=s.mode=='walk'&&playing;
+    const up=Math.max(0,Math.min(1,q.g/0.3)),dn=Math.max(0,Math.min(1,-q.g/0.3)),ph=t*1.3*(1-up*0.45)+i*1.7;
+    H.outer.position.copy(v3(mx,my,walk?Math.abs(Math.sin(ph))*0.18:0));
+    const yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);H.outer.rotation.y+=((yaw-H.outer.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*8);
+    H.lean.rotation.x=up*0.32-dn*0.2;H.legs.forEach((l,k)=>l.rotation.x=walk?Math.sin(ph+k*Math.PI)*(0.6-up*0.25):0);H.pole.visible=Math.abs(q.g)>0.12});
+  // camp: tents pop up, stove burns while awake
+  tents.forEach(tn=>tn.visible=false);stove.visible=false;
+  for(const c of camps){if(t<c.s||t>=c.e)continue;const pop=Math.min(1,(t-c.s)/12,(c.e-t)/12),nt=Math.ceil(N/2);
+    for(let k=0;k<nt;k++){const tn=tents[k],mx=c.p[0]+(16+k*26)*ts,my=c.p[1]+(k%2?-12:2)*ts;tn.visible=pop>0.02;tn.position.copy(v3(mx,my));tn.scale.setScalar(Math.max(0.01,pop)*ts);tn.rotation.y=-0.9;tn.userData.glow.intensity=dk*(asleep?0.5:0.15)}
+    stove.visible=!asleep;stove.position.copy(v3(c.p[0]-6,c.p[1]+4));stove.scale.setScalar(ts);stove.userData.flame.scale.y=1.2+Math.sin(now/80)*0.25;stove.userData.light.intensity=dk*1.4}
+  // sun arcs from north-east at dawn to north-west at dusk (midsummer Ireland)
+  const df=Math.max(0,Math.min(1,(h-RISE)/(SET-RISE))),az=(50+df*260)*Math.PI/180,alt=Math.max(0.04,Math.sin(df*Math.PI))*1.05;
+  sun.position.set(Math.sin(az)*Math.cos(alt)*800,Math.sin(alt)*800,-Math.cos(az)*Math.cos(alt)*800);sun.intensity=(1-dk)*0.95;
+  sun.color.set('#fff1d6').lerp(col('#ffb27a'),warm*0.8);hemi.intensity=0.16+(1-dk)*0.54;moon.intensity=dk*0.28;
+  fogc.copy(SKY.day).lerp(SKY.gold,warm*0.75).lerp(SKY.night,dk);scene.background=fogc;scene.fog.color.copy(fogc);starM.opacity=Math.max(0,dk-0.3)*1.3;
+  // camera: follow keeps your orbit angle and glides with the hiker
+  const lead=v3(...(s.mode=='camp'?s.c.p:hikerPos(s,dNow,0).p),1.5);
+  if(fly){const k=Math.min(1,dt*2.2);camera.position.lerp(fly.pos,k);controls.target.lerp(fly.tgt,k);if(camera.position.distanceTo(fly.pos)<1)fly=null}
+  else if(follow){const k=RM?1:Math.min(1,dt*12),d=lead.clone().sub(controls.target).multiplyScalar(k);controls.target.add(d);camera.position.add(d)}
+  controls.update();
+  // keep the camera out of the hillside
+  {const gy=hgt((camera.position.x+W3/2)*U,(camera.position.z+H3/2)*U)+5;if(camera.position.y<gy){const off=camera.position.clone().sub(controls.target),L=off.length();off.y+=gy-camera.position.y;off.setLength(L);camera.position.copy(controls.target).add(off)}}
+  renderer.render(scene,camera);
+  peaks.forEach((p,i)=>place(peakEls[i],v3(p.x,p.y,1.5)));
+  if(camping&&asleep){const tn=tents[0];place(zz,tn.position.clone().add(new THREE.Vector3(0,3.2,0)),-Math.sin(now/600)*4);zz.style.opacity=0.6+0.4*Math.sin(now/400)}else zz.style.display='none';
+  side(s,dNow,h,now,dk,warm);
+  // hud, clock
+  const day=Math.floor(t/1440)+1,hh=Math.floor(h),mm=Math.floor((h-hh)*60),clock=`Day ${day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+  if(clock!=frame.c||redraw){frame.c=clock;redraw=0;$('clock').textContent=clock;
+    const near=peaks.reduce((b,p)=>{const d=Math.hypot(p.x-hp[0],p.y-hp[1]);return d<b[0]?[d,p]:b},[1e9,null])[1];
+    const what={start:'Setting off from Curraheen',summit:'Taking a breather',end:'Back at Curraheen. What a night!',walk:gr[s.i]>0.22?'Scrambling up':gr[s.i]>0.06?'Climbing':gr[s.i]<-0.22?'Picking a way down':gr[s.i]<-0.06?'Heading down':'Strolling'}[s.mode]||(asleep?'Asleep in the tent':h<8?'Brewing up and packing the tent':'Wild camping up by Knockanaffrin');
     $('hud').innerHTML=`${what}${s.mode=='walk'?' near '+near.n:''}<small>${(dNow/1000).toFixed(1)} km · ${Math.round(elD(dNow)).toLocaleString()} m high · ↑ ${Math.round(gain[idxD(dNow)]).toLocaleString()} m climbed</small>`;
     $('scrub').value=Math.round((t-T0)/(T1-T0)*1000)}
   requestAnimationFrame(frame)}
@@ -380,21 +454,21 @@ function side(s,dNow,h,now,dark,warm){if(!PW)return;const c=pc;c.setTransform(dp
   const txt=`↑ ${Math.round(gain[idxD(dNow)]).toLocaleString()} m climbed`;c.font='600 14px Fredoka, sans-serif';c.textAlign='left';const w=c.measureText(txt).width+18;
   c.fillStyle='#fffaf0e6';c.beginPath();c.roundRect(8,8,w,26,13);c.fill();c.fillStyle='#2b2a33';c.fillText(txt,17,26)}
 function setPlay(){$('play').textContent=playing?'Pause':'Play';$('play').setAttribute('aria-label',playing?'Pause':'Play')}
-function setCam(f){follow=f;$('follow').setAttribute('aria-pressed',f);$('whole').setAttribute('aria-pressed',!f&&goal.z===fitZ());if(!f){const xs=R.map(p=>p[0]),ys=R.map(p=>p[1]);goal={x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2,z:fitZ()};$('whole').setAttribute('aria-pressed',true)}}
+const overview=()=>({pos:new THREE.Vector3(40,H3*0.95,H3*1.15),tgt:new THREE.Vector3(0,30,10)});
+function setCam(f){follow=f;controls.enablePan=!f;$('follow').setAttribute('aria-pressed',f);$('whole').setAttribute('aria-pressed',!f);
+  if(f){const s=state(t),p=s.mode=='camp'?s.c.p:posAt(s.i,s.f),tg=v3(p[0],p[1],1.5);fly={tgt:tg,pos:tg.clone().add(new THREE.Vector3(16,24,26))}}else fly=overview()}
 function start(){
-  $('load').remove();ro.observe(map);size();cam.z=goal.z=folZ();setPlay();
+  $('load').remove();ro.observe(map);size();setPlay();
+  const p0=v3(R[0][0],R[0][1],1.5);controls.target.copy(p0);camera.position.copy(p0).add(new THREE.Vector3(16,24,26));
+  controls.addEventListener('start',()=>{fly=null});
   $('play').onclick=()=>{if(t>=T1)t=T0;playing=!playing;setPlay()};
   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('[data-s]').forEach(o=>o.setAttribute('aria-pressed',o==b))});
   $('crew').onclick=e=>{const b=e.target.closest('[data-n]');if(b)setCrew(+b.dataset.n)};
   $('follow').onclick=()=>setCam(true);$('whole').onclick=()=>setCam(false);
   $('scrub').oninput=e=>{t=T0+(T1-T0)*e.target.value/1000};
   $('prof').onclick=e=>{const r=$('prof').getBoundingClientRect(),d=(e.clientX-r.left)/r.width*TOT;let i=0;while(i<dist.length-1&&dist[i+1]<d)i++;t=T[i]+0.01;setCam(true)};
-  let drag=null;
-  map.onpointerdown=e=>{drag=[e.clientX,e.clientY,goal.x,goal.y];map.setPointerCapture(e.pointerId);map.style.cursor='grabbing'};
-  map.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.abs(dx)+Math.abs(dy)>3&&follow){follow=false;$('follow').setAttribute('aria-pressed',false)}if(!follow){goal.x=drag[2]-dx/cam.z;goal.y=drag[3]-dy/cam.z;cam.x=goal.x;cam.y=goal.y;$('whole').setAttribute('aria-pressed',false)}};
-  map.onpointerup=()=>{drag=null;map.style.cursor=''};
-  map.addEventListener('wheel',e=>{e.preventDefault();goal.z=Math.max(fitZ()*0.8,Math.min(1.2,goal.z*Math.exp(-e.deltaY*0.0015)));$('whole').setAttribute('aria-pressed',false)},{passive:false});
   requestAnimationFrame(frame)}
+start()}
 }
 }
 </script>

@@ -500,12 +500,18 @@ const focus=new THREE.Vector3((bx0+bx1)/2,30,(bz0+bz1)/2);
    holds still for the night, then swings back to the opening angle by home */
 const SWING=0.6,cam={az:0,el:0,dist:0,look:new THREE.Vector3(),swing:NaN};
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-function swingAt(s){return RM?0:SWING*(s<0.535?1-ease(s/0.535):s<0.775?0:ease((s-0.775)/0.225))}
-function placeCam(sw){if(sw===cam.swing)return;cam.swing=sw;const az=cam.az+sw,el=cam.el,dist=cam.dist;
-  camera.position.set(focus.x+Math.sin(az)*Math.cos(el)*dist,focus.y+Math.sin(el)*dist,focus.z+Math.cos(az)*Math.cos(el)*dist);camera.lookAt(cam.look)}
+function swingAt(s){return RM?0:(cam.port?0.75:1)*SWING*(s<0.535?1-ease(s/0.535):s<0.775?0:ease((s-0.775)/0.225))}
+/* the swing turns camera and aim together about the terrain's own centre (x=0,z=0), so the model spins in place */
+const rotY=(v,a)=>{const x=v.x,z=v.z,c=Math.cos(a),sn=Math.sin(a);v.x=x*c+z*sn;v.z=-x*sn+z*c;return v};
+const aim=new THREE.Vector3();
+function placeCam(sw){if(sw===cam.swing)return;cam.swing=sw;const az=cam.az,el=cam.el,dist=cam.dist;
+  camera.position.set(focus.x+Math.sin(az)*Math.cos(el)*dist,focus.y+Math.sin(el)*dist,focus.z+Math.cos(az)*Math.cos(el)*dist);
+  rotY(camera.position,sw);rotY(aim.copy(cam.look),sw);
+  if(cam.port)camera.position.sub(aim).multiplyScalar(1+0.3*Math.abs(sw)/SWING).add(aim); // narrow screens: ease back while turned so the corners stay in frame
+  camera.lookAt(aim)}
 function frameCam(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
   const port=h>w;camera.fov=port?40:26;
-  cam.az=port?0.3:0.42;cam.el=port?0.82:0.6;cam.dist=port?1900*Math.max(1,0.5/camera.aspect):1300*Math.max(1,1.6/camera.aspect);
+  cam.port=port;cam.az=port?0.3:0.42;cam.el=port?0.82:0.6;cam.dist=port?1900*Math.max(1,0.5/camera.aspect):1300*Math.max(1,1.6/camera.aspect);
   cam.look.copy(focus);if(!port)cam.look.y+=36;else{cam.look.z+=150;cam.look.y-=60} // the model sits low; the sky above holds the copy
   const sw=cam.swing;cam.swing=NaN;placeCam(isNaN(sw)?0:sw);camera.updateProjectionMatrix();need=true}
 

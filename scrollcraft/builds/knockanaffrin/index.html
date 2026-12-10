@@ -464,11 +464,17 @@ const hiker=(()=>{const outer=new THREE.Group(),lean=new THREE.Group();outer.add
   const hr=new THREE.Mesh(new THREE.SphereGeometry(0.275,16,10,0,Math.PI*2,0,Math.PI*0.55),hair);hr.position.y=2.27;hr.rotation.x=-0.35;lean.add(hr);
   outer.traverse(o=>{if(o.isMesh)o.castShadow=true});outer.scale.setScalar(HS);scene.add(outer);return{outer,lean,legs,arms,me:null}})();
 /* the low-poly me: a Meshy model with a walk cycle, swapped in when it arrives */
-if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/me.json',gl=>{
+if(THREE.GLTFLoader)Promise.all([fetch('assets/me.json').then(r=>r.text()),fetch('assets/me-buf.txt').then(r=>r.text())]).then(([js,b64])=>{
+  const enc=new TextEncoder().encode(js),jl=(enc.length+3)&~3,bin=Uint8Array.from(atob(b64.trim()),c=>c.charCodeAt(0)),bl=(bin.length+3)&~3;
+  const glb=new ArrayBuffer(12+8+jl+8+bl),dv=new DataView(glb),u8=new Uint8Array(glb);
+  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,glb.byteLength,true);
+  dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);u8.fill(32,20,20+jl);u8.set(enc,20);
+  dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);u8.set(bin,28+jl);
+  return new Promise((ok,no)=>new THREE.GLTFLoader().parse(glb,'assets/',ok,no))}).then(gl=>{
   const root=gl.scene;root.traverse(o=>{if(o.isMesh){const m=o.material;o.material=new THREE.MeshLambertMaterial({map:m.map||null,color:m.map?'#ffffff':m.color});if(o.material.map)o.material.map.encoding=THREE.sRGBEncoding;o.castShadow=true;o.frustumCulled=false}});
   root.scale.setScalar(2.45/1.78);
   const mixer=new THREE.AnimationMixer(root),act=mixer.clipAction(gl.animations[0]);act.play();mixer.update(0.35);
-  hiker.lean.children.forEach(c=>c.visible=false);hiker.lean.add(root);hiker.me={root,mixer};need=true},undefined,e=>console.warn('figure not loaded; using the simple hiker',e));
+  hiker.lean.children.forEach(c=>c.visible=false);hiker.lean.add(root);hiker.me={root,mixer};need=true}).catch(e=>console.warn('figure not loaded; using the simple hiker',e));
 
 /* the tent: pale yellow-green dome */
 const tent=new THREE.Group();{

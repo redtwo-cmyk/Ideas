@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knockanaffrin overnighter storybook map</title>
-<meta name="claude:search" content="A storybook-style illustrated map of an overnight hike in the Comeragh Mountains in Ireland, drawn on the fly from a timed GPX recording plus open map and terrain data. Three little hikers walk the route at the real pace, wild camp near the summit while the map goes dark, and walk down in the morning. The trail is coloured by steepness and a side-view strip shows the climbing.">
+<meta name="claude:search" content="A storybook-style illustrated map of an overnight hike in the Comeragh Mountains in Ireland, drawn on the fly from a timed GPX recording plus open map and terrain data. Little hikers, as many as you choose, walk the route at the real pace, wild camp near the summit while the map goes dark, and walk down in the morning. The trail is coloured by steepness and a side-view strip shows the climbing.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -34,6 +34,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .grp{display:flex;gap:4px;background:var(--panel);border-radius:24px;padding:3px}
 .grp button{min-height:38px;padding:0 12px;background:transparent}
 .grp button[aria-pressed=true]{background:var(--acc)}
+.grp .lab{align-self:center;padding:0 6px 0 10px;font:500 14px Fredoka,sans-serif;color:var(--soft)}
+.grp button.n{min-width:38px;padding:0 8px}
 input[type=range]{flex:1 1 220px;accent-color:var(--acc);height:44px}
 .clock{font:500 16px Fredoka,sans-serif;white-space:nowrap;min-width:9.5em}
 .prof{position:relative;height:clamp(150px,22vw,200px);background:var(--panel);border-radius:14px;cursor:pointer;overflow:hidden}
@@ -60,6 +62,7 @@ a{color:var(--acc)}
     <button class="main" id="play" aria-label="Pause">Pause</button>
     <div class="grp" role="group" aria-label="Speed"><button data-s="1" aria-pressed="true">1×</button><button data-s="2" aria-pressed="false">2×</button><button data-s="5" aria-pressed="false">5×</button></div>
     <div class="grp" role="group" aria-label="Camera"><button id="follow" aria-pressed="true">Follow</button><button id="whole" aria-pressed="false">Whole map</button></div>
+    <div class="grp" role="group" aria-label="How many hikers" id="crew"><span class="lab">Hikers</span></div>
     <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time">
     <span class="clock" id="clock"></span>
   </div>
@@ -230,7 +233,13 @@ function state(tt){ // position, activity
 const posAt=(i,f)=>{const a=R[i],b=R[Math.min(i+1,R.length-1)];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
 const dAt=(i,f)=>dist[i]+(dist[Math.min(i+1,R.length-1)]-dist[i])*f;
 function posAtD(d){let a=0,b=dist.length-1;while(b-a>1){const m=(a+b)>>1;dist[m]<=d?a=m:b=m}const f=(d-dist[a])/Math.max(1e-6,dist[a+1]-dist[a]);return[posAt(a,Math.min(1,Math.max(0,f))),a]}
-const hikerCols=[['#ec6a52','#f4c542'],['#3aa7a3','#ec6a52'],['#f4c542','#5a6ad1']];
+// jacket + backpack/hat colours for up to six hikers
+const ALL=[['#ec6a52','#f4c542'],['#3aa7a3','#ec6a52'],['#f4c542','#5a6ad1'],['#7b5bc4','#9fd36a'],['#2f6fb0','#f29bb5'],['#e58a2f','#3b8a6b']];
+let crew=3;try{const v=+localStorage.getItem('knockHikers');if(v>=1&&v<=6)crew=v}catch(e){}
+let hikerCols=ALL.slice(0,crew);
+function setCrew(n){crew=n;hikerCols=ALL.slice(0,n);try{localStorage.setItem('knockHikers',n)}catch(e){}
+  $('crew').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n==n));frame.c=''}
+$('crew').insertAdjacentHTML('beforeend',[1,2,3,4,5,6].map(n=>`<button class="n" data-n="${n}" aria-pressed="${n==crew}" aria-label="${n} hiker${n>1?'s':''}">${n}</button>`).join(''));
 function hiker(x,y,s,face,walk,ph,cols,g=0,now=0,c=cx,shadow=true){
   // g = grade in walking direction: lean into climbs, lean back on descents, bounce on the flat
   const up=Math.max(0,Math.min(1,g/0.3)),dn=Math.max(0,Math.min(1,-g/0.3)),flat=Math.abs(g)<0.05;
@@ -298,14 +307,15 @@ function frame(now){
   const sc=Math.max(0.85,Math.min(1.35,z*3.2)),h=((t/60)%24+24)%24;
   let fire=null;const [dark,warm]=sky(h);
   for(const [k2,c] of camps.entries()){if(t<c.s)continue;const [tx,ty]=scr(c.p);const age=t-c.s,left=c.e-t;
-    if(left>0){const pop=Math.min(1,age/12),fold=Math.min(1,left/12);tent(tx+16*sc,ty,sc,Math.min(pop,fold));fire=[tx-6*sc,ty+4*sc]}
+    if(left>0){const pop=Math.min(1,age/12),fold=Math.min(1,left/12);const nt=Math.ceil(hikerCols.length/2);for(let k=nt-1;k>=0;k--)tent(tx+(16+k*24)*sc,ty+(k%2?-9:0)*sc,sc*(nt>1?0.85:1),Math.min(pop,fold));fire=[tx-6*sc,ty+4*sc]}
   }
   if(s.mode=='camp'){const c=s.c,asleep=asleepAt(h),[tx,ty]=scr(c.p);
     const fl=Math.sin(now/90)*0.5+Math.sin(now/53)*0.5,asleep2=asleepAt(h);
     if(!asleep){cx.fillStyle='#8d949b';cx.beginPath();cx.roundRect(fire[0]-3*sc,fire[1]-6*sc,6*sc,6*sc,1.5*sc);cx.fill();cx.fillStyle='#5d6a74';cx.fillRect(fire[0]-4*sc,fire[1]-7*sc,8*sc,1.6*sc);
       cx.fillStyle='#6fb7ff';cx.beginPath();cx.ellipse(fire[0],fire[1]-8*sc,2.4*sc,(1.4+fl*0.4)*sc,0,0,7);cx.fill();
       cx.strokeStyle='#ffffffaa';cx.lineWidth=1.2*sc;for(let k=0;k<2;k++){const q=((now/1600)+k/2)%1;cx.globalAlpha=1-q;cx.beginPath();cx.moveTo(fire[0]+k*2*sc,fire[1]-10*sc-q*10*sc);cx.quadraticCurveTo(fire[0]+(3+k)*sc,fire[1]-14*sc-q*10*sc,fire[0]+k*sc,fire[1]-18*sc-q*10*sc);cx.stroke()}cx.globalAlpha=1}
-    if(!asleep)hikerCols.forEach((cc,i)=>hiker(tx-22*sc+i*13*sc*(i==1?-1:1)+(i==2?6*sc:0),ty+(i==1?14:i==2?-2:6)*sc,sc,i==1?1:-1,false,0,cc))}
+    if(!asleep){const n=hikerCols.length,pos=hikerCols.map((cc,i)=>{const a=Math.PI*(0.55+(n>1?i/(n-1):0.5)*0.9);const rr=18+n*2.5;return[fire[0]+Math.cos(a)*rr*sc,fire[1]+Math.sin(a)*rr*0.65*sc,cc]}).sort((p,q)=>p[1]-q[1]);
+      for(const [x,y,cc] of pos)hiker(x,y,sc,x<fire[0]?1:-1,false,0,cc,0,now)}}
   else hikerCols.forEach((cc,i)=>{const d=Math.max(0,dNow-i*18),[p,ai]=posAtD(d),[x,y]=scr(p),dir=(R[Math.min(ai+1,R.length-1)][0]-R[ai][0])>=0?1:-1;
     hiker(x,y,sc,dir,s.mode=='walk'&&playing,t*1.3+i*1.7,cc,gr[ai],now)});
   // day / night
@@ -360,7 +370,7 @@ function side(s,dNow,h,now,dark,warm){if(!PW)return;const c=pc;c.setTransform(dp
   for(let pass=0;pass<2;pass++){c.lineWidth=pass?2:3.5;c.globalAlpha=pass?0.45:1;let i0=pass?idxD(dNow):0,i1=pass?el.length-1:idxD(dNow)+1;
     for(let i=i0;i<i1;i++){c.strokeStyle=GC[gb(gr[i])];c.beginPath();c.moveTo(px_(dist[i]),py_(el[i]));c.lineTo(px_(dist[Math.min(i+1,el.length-1)]),py_(el[Math.min(i+1,el.length-1)]));c.stroke()}}
   c.globalAlpha=1;
-  if(s.mode=='camp'){const y=py_(el[s.c.i]),asleep=asleepAt(h);c.save();c.translate(xn+8,y);c.fillStyle='#ef8b3c';c.beginPath();c.moveTo(-9,0);c.lineTo(0,-12);c.lineTo(9,0);c.fill();c.fillStyle='#5a3726';c.beginPath();c.moveTo(-2.5,0);c.lineTo(0,-6);c.lineTo(2.5,0);c.fill();c.restore();
+  if(s.mode=='camp'){const y=py_(el[s.c.i]),asleep=asleepAt(h);for(let k=0;k<Math.ceil(hikerCols.length/2);k++){c.save();c.translate(xn+8+k*15,y);c.fillStyle='#ef8b3c';c.beginPath();c.moveTo(-8,0);c.lineTo(0,-11);c.lineTo(8,0);c.fill();c.fillStyle='#5a3726';c.beginPath();c.moveTo(-2.5,0);c.lineTo(0,-6);c.lineTo(2.5,0);c.fill();c.restore()}
     if(!asleep)hikerCols.forEach((cc,i)=>hiker(xn-6-i*9,y,0.75,1,false,0,cc,0,now,c,false))}
   else hikerCols.forEach((cc,i)=>{const d=Math.max(0,dNow-i*TOT/(PW-16)*9),x=px_(d),y=py_(elD(d)),g=gr[idxD(d)];hiker(x,y+1,0.75,-1,s.mode=='walk'&&playing,t*1.3+i*1.7,cc,g,now,c,false)});
   if(warm>0){c.fillStyle=`rgba(255,140,90,${warm*0.2})`;c.fillRect(0,0,PW,PH)}
@@ -375,6 +385,7 @@ function start(){
   $('load').remove();ro.observe(map);size();cam.z=goal.z=folZ();setPlay();
   $('play').onclick=()=>{if(t>=T1)t=T0;playing=!playing;setPlay()};
   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('[data-s]').forEach(o=>o.setAttribute('aria-pressed',o==b))});
+  $('crew').onclick=e=>{const b=e.target.closest('[data-n]');if(b)setCrew(+b.dataset.n)};
   $('follow').onclick=()=>setCam(true);$('whole').onclick=()=>setCam(false);
   $('scrub').oninput=e=>{t=T0+(T1-T0)*e.target.value/1000};
   $('prof').onclick=e=>{const r=$('prof').getBoundingClientRect(),d=(e.clientX-r.left)/r.width*TOT;let i=0;while(i<dist.length-1&&dist[i+1]<d)i++;t=T[i]+0.01;setCam(true)};

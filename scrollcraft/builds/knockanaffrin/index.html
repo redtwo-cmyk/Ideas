@@ -496,12 +496,18 @@ scene.fog=new THREE.Fog('#EEF0EA',2000,6000);
 /* fixed camera, framed on the route */
 let bx0=1e9,bx1=-1e9,bz0=1e9,bz1=-1e9;for(const p of R){const v=v3(p[0],p[1]);bx0=Math.min(bx0,v.x);bx1=Math.max(bx1,v.x);bz0=Math.min(bz0,v.z);bz1=Math.max(bz1,v.z)}
 const focus=new THREE.Vector3((bx0+bx1)/2,30,(bz0+bz1)/2);
+/* the camera orbits with the walk: it opens turned to the right, the model swings anticlockwise through the climb,
+   holds still for the night, then swings back to the opening angle by home */
+const SWING=0.6,cam={az:0,el:0,dist:0,look:new THREE.Vector3(),swing:NaN};
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+function swingAt(s){return RM?0:SWING*(s<0.535?1-ease(s/0.535):s<0.775?0:ease((s-0.775)/0.225))}
+function placeCam(sw){if(sw===cam.swing)return;cam.swing=sw;const az=cam.az+sw,el=cam.el,dist=cam.dist;
+  camera.position.set(focus.x+Math.sin(az)*Math.cos(el)*dist,focus.y+Math.sin(el)*dist,focus.z+Math.cos(az)*Math.cos(el)*dist);camera.lookAt(cam.look)}
 function frameCam(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
   const port=h>w;camera.fov=port?40:26;
-  const az=port?0.3:0.42,el=port?0.82:0.6,dist=port?1900*Math.max(1,0.5/camera.aspect):1300*Math.max(1,1.6/camera.aspect);
-  camera.position.set(focus.x+Math.sin(az)*Math.cos(el)*dist,focus.y+Math.sin(el)*dist,focus.z+Math.cos(az)*Math.cos(el)*dist);
-  const look=focus.clone();if(!port)look.y+=36;else{look.z+=150;look.y-=60} // the model sits low; the sky above holds the copy
-  camera.lookAt(look);camera.updateProjectionMatrix();need=true}
+  cam.az=port?0.3:0.42;cam.el=port?0.82:0.6;cam.dist=port?1900*Math.max(1,0.5/camera.aspect):1300*Math.max(1,1.6/camera.aspect);
+  cam.look.copy(focus);if(!port)cam.look.y+=36;else{cam.look.z+=150;cam.look.y-=60} // the model sits low; the sky above holds the copy
+  const sw=cam.swing;cam.swing=NaN;placeCam(isNaN(sw)?0:sw);camera.updateProjectionMatrix();need=true}
 
 /* labels */
 const lblDefs=[...D.peaks.map(([n,e,c])=>[n,e+' m',X(c[0]),Y(c[1]),4,/South/.test(n)?'L':'']),['Lough Mohra','',X(-7.5709),Y(52.2808),3],['Curraheen','start & finish',X(-7.5513),Y(52.2898),3]];
@@ -539,6 +545,7 @@ function drawRain(dt){rg.clearRect(0,0,rW,rH);const sl=0.22;
 function rainLoop(now){const dt=Math.min(0.05,(now-rLast)/1000);rLast=now;if(rainAmt<=0.01){rainOn=false;rg.clearRect(0,0,rW,rH);return}drawRain(RM?0:dt);if(RM){rainOn=false;return}requestAnimationFrame(rainLoop)}
 function startRain(){if(rainOn)return;rainOn=true;rLast=performance.now();requestAnimationFrame(rainLoop)}
 function update(){
+  placeCam(swingAt(s));
   const t=tOf(s),h=t/60,[i,f]=at(t),d=lerpArr(dist,i,f),climbed=lerpArr(gain,i,f);
   // hiker
   const camping=t>1226&&t<1888,beforeStart=t<T[0];

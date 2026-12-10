@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stirling Range traverse storybook map</title>
-<meta name="claude:search" content="A storybook-style illustrated hiking map of a Stirling Range ridge traverse, drawn on the fly from a GPX track plus open map and terrain data. Three little hikers walk the route, pitch a tent at the chosen campsites and sleep while the map goes dark. Play, scrub through time, pick campsites, follow the hikers or zoom out, and follow along on an elevation profile.">
+<meta name="claude:search" content="A storybook-style illustrated hiking map of a Stirling Range ridge traverse, drawn on the fly from a GPX track plus open map and terrain data. Three little hikers walk the route, pitch a tent at the chosen campsites and sleep while the map goes dark. Play, scrub through time, pick campsites, follow the hikers or zoom out. The trail is coloured by steepness, the hikers lean and puff on climbs, and a side-view landscape strip shows the elevation with a running climb counter.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -36,8 +36,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .grp button[aria-pressed=true]{background:var(--acc)}
 input[type=range]{flex:1 1 220px;accent-color:var(--acc);height:44px}
 .clock{font:500 16px Fredoka,sans-serif;white-space:nowrap;min-width:9.5em}
-.prof{position:relative;height:120px;background:var(--panel);border-radius:14px;cursor:pointer}
-.prof svg{position:absolute;inset:0;width:100%;height:100%}
+.prof{position:relative;height:clamp(150px,22vw,200px);background:var(--panel);border-radius:14px;cursor:pointer;overflow:hidden}
+.prof canvas{position:absolute;inset:0;width:100%;height:100%}
+.grades{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:14px;color:var(--soft)}.grades span{display:flex;align-items:center;gap:6px}.grades i{width:22px;height:6px;border-radius:3px;display:inline-block}
 .campbox{margin-top:22px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips small{font:400 13px Nunito,sans-serif;opacity:.75;margin-left:4px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;margin-top:28px}
 h2{font:600 22px Fredoka,sans-serif;margin:0 0 10px}
@@ -62,7 +63,8 @@ a{color:var(--acc)}
     <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time">
     <span class="clock" id="clock"></span>
   </div>
-  <div class="prof" id="prof"><svg id="psvg"></svg></div>
+  <div class="prof" id="prof"><canvas id="pcv"></canvas></div>
+  <div class="grades" aria-label="Trail colour by steepness"><span><i style="background:#6fbf73"></i>Gentle, under 6%</span><span><i style="background:#e8c33a"></i>Steady, 6–15%</span><span><i style="background:#f08a3c"></i>Steep, 15–25%</span><span><i style="background:#d9423a"></i>Scramble, over 25%</span><span>^ chevrons point uphill</span></div>
   <div class="campbox"><h2>Where did you camp?</h2><p>Your file has no timestamps, so the overnight stops can't be read from it. Tap the campsites you used; the walking times are estimated from the slope.</p><div class="chips" id="camps"></div></div>
   <div class="cols">
     <div><h2>On the map</h2><ul class="key">
@@ -70,7 +72,7 @@ a{color:var(--acc)}
       <li><span class="sw" style="background:#5e8a55"></span>Eucalypt woodland</li>
       <li><span class="sw" style="background:linear-gradient(90deg,#e9c86a 50%,#f1dc4e 50%)"></span>Wheat and canola paddocks outside the park</li>
       <li><span class="sw" style="background:#b4a6c4"></span>Bare rock and cliffs on the high ridge</li>
-      <li><span class="sw" style="background:#ec6a52"></span>The hike; it fills in as they walk</li>
+      <li><span class="sw" style="background:linear-gradient(90deg,#6fbf73,#e8c33a,#f08a3c,#d9423a)"></span>The hike, coloured by steepness; it goes bold as they walk</li>
     </ul></div>
     <div><h2>How it's made</h2>
       <p>Peaks, trails, campsites, streams, woodland and the park boundary come from OpenStreetMap vector tiles. The hills come from open terrain tiles. All of it is painted in your browser when the page loads.</p>
@@ -192,6 +194,12 @@ const dist=[0];for(let i=1;i<R.length;i++)dist.push(dist[i-1]+Math.hypot(R[i][0]
 {const f=D.gpxM/dist[dist.length-1];for(let i=0;i<dist.length;i++)dist[i]*=f}
 const el=D.route.map(c=>c[2]); // elevation straight from the GPX
 const TOT=dist[dist.length-1],lo=Math.min(...el),hi=Math.max(...el),top=el.indexOf(hi);
+// grade over a ~80 m window (signed, in walking direction) and climb so far
+const gr=el.map((e,i)=>{let a=i,b=i;while(a>0&&dist[i]-dist[a]<70)a--;while(b<el.length-1&&dist[b]-dist[i]<70)b++;return (el[b]-el[a])/Math.max(1,dist[b]-dist[a])});
+const gain=[0];for(let i=1;i<el.length;i++)gain.push(gain[i-1]+Math.max(0,el[i]-el[i-1]));
+const GC=['#6fbf73','#e8c33a','#f08a3c','#d9423a'],gb=g=>{g=Math.abs(g);return g<0.06?0:g<0.15?1:g<0.25?2:3};
+const idxD=d=>{let a=0,b=dist.length-1;while(b-a>1){const m=(a+b)>>1;dist[m]<=d?a=m:b=m}return a};
+const elD=d=>{const a=idxD(d),b=Math.min(a+1,el.length-1),f=Math.max(0,Math.min(1,(d-dist[a])/Math.max(1e-6,dist[b]-dist[a])));return el[a]+(el[b]-el[a])*f};
 const CS=D.campsOnRoute;let pick=new Set(['Third Arrow cave','Eucalyptus Col']);
 try{const v=JSON.parse(localStorage.getItem('stirlingCamps'));if(Array.isArray(v))pick=new Set(v)}catch(e){}
 let T,camps,lunch,T0,T1;
@@ -229,17 +237,24 @@ const posAt=(i,f)=>{const a=R[i],b=R[Math.min(i+1,R.length-1)];return[a[0]+(b[0]
 const dAt=(i,f)=>dist[i]+(dist[Math.min(i+1,R.length-1)]-dist[i])*f;
 function posAtD(d){let a=0,b=dist.length-1;while(b-a>1){const m=(a+b)>>1;dist[m]<=d?a=m:b=m}const f=(d-dist[a])/Math.max(1e-6,dist[a+1]-dist[a]);return[posAt(a,Math.min(1,Math.max(0,f))),a]}
 const hikerCols=[['#ec6a52','#f4c542'],['#3aa7a3','#ec6a52'],['#f4c542','#5a6ad1']];
-function hiker(x,y,s,face,walk,ph,cols){
-  const c=cx,bob=walk?Math.abs(Math.sin(ph))*1.6*s:0,leg=walk?Math.sin(ph)*3*s:0;
+function hiker(x,y,s,face,walk,ph,cols,g=0,now=0,c=cx,shadow=true){
+  // g = grade in walking direction: lean into climbs, lean back on descents, bounce on the flat
+  const up=Math.max(0,Math.min(1,g/0.3)),dn=Math.max(0,Math.min(1,-g/0.3)),flat=Math.abs(g)<0.05;
+  if(walk)ph*=1-up*0.45;
+  const bob=walk?Math.abs(Math.sin(ph))*(flat?2.4:1.4)*s:0,leg=walk?Math.sin(ph)*(3-up*1.3)*s:0;
   c.save();c.translate(x,y-bob);c.scale(face,1);
-  c.fillStyle='#0003';c.beginPath();c.ellipse(0,bob+1,6*s,2.2*s,0,0,7);c.fill();
+  if(shadow){c.fillStyle='#0003';c.beginPath();c.ellipse(0,bob+1,6*s,2.2*s,0,0,7);c.fill()}
+  if(walk&&dn>0.5)for(let k=0;k<3;k++){const q=((now/380)+k/3)%1;c.fillStyle='#8a7f73';c.globalAlpha=1-q;c.beginPath();c.arc((-3-q*9-k*2)*s,(-1-Math.sin(q*Math.PI)*4)*s+bob,1*s,0,7);c.fill()}
+  c.globalAlpha=1;c.rotate(up*0.32-dn*0.2);
   c.strokeStyle='#3b3340';c.lineWidth=2.2*s;c.lineCap='round';c.beginPath();c.moveTo(-1.5*s,-5*s);c.lineTo(-1.5*s-leg,0);c.moveTo(1.5*s,-5*s);c.lineTo(1.5*s+leg,0);c.stroke();
   c.fillStyle=cols[1];c.beginPath();c.roundRect(-6.5*s,-13*s,5*s,8*s,2*s);c.fill();
   c.fillStyle=cols[0];c.beginPath();c.roundRect(-3.5*s,-13*s,7.5*s,9*s,3*s);c.fill();
   c.fillStyle='#ffd9b8';c.beginPath();c.arc(0.8*s,-16.5*s,4*s,0,7);c.fill();
   c.fillStyle='#3b3340';c.beginPath();c.arc(2.4*s,-16.8*s,0.7*s,0,7);c.fill();
   c.fillStyle=cols[1];c.beginPath();c.ellipse(0.8*s,-19.3*s,5.2*s,1.4*s,0,0,7);c.fill();c.beginPath();c.arc(0.8*s,-19.5*s,3.4*s,Math.PI,0);c.fill();
-  c.restore()}
+  if(Math.abs(g)>0.15){const sw=walk?Math.sin(ph+1)*2*s:0;c.strokeStyle='#5b4a3a';c.lineWidth=1.3*s;c.beginPath();c.moveTo(3*s,-9*s);c.lineTo(7*s+sw,0.5*s);c.stroke()}
+  if(walk&&g>0.18)for(let k=0;k<2;k++){const q=((now/520)+k/2)%1;c.globalAlpha=1-q;c.fillStyle='#7fd0f0';c.beginPath();c.ellipse((-4-q*5)*s,(-20+q*7)*s,0.9*s,1.4*s,0,0,7);c.fill()}
+  c.globalAlpha=1;c.restore()}
 function tent(x,y,s,k){const c=cx;c.save();c.translate(x,y);c.scale(s*k,s*k);
   c.fillStyle='#0003';c.beginPath();c.ellipse(0,1,15,4,0,0,7);c.fill();
   c.fillStyle='#ef8b3c';c.beginPath();c.moveTo(-14,0);c.lineTo(0,-17);c.lineTo(14,0);c.closePath();c.fill();
@@ -266,15 +281,23 @@ function frame(now){
   const scr=p=>[p[0]*z+ox,p[1]*z+oy];
   // route: whole route faint, walked part bold
   cx.lineCap='round';cx.lineJoin='round';
-  const rp=R.map(scr);const pth=(n)=>{cx.beginPath();for(let i=0;i<n;i++)i?cx.lineTo(rp[i][0],rp[i][1]):cx.moveTo(rp[i][0],rp[i][1])};
-  pth(rp.length);cx.strokeStyle='#fffaf0aa';cx.lineWidth=5;cx.setLineDash([2,7]);cx.stroke();cx.strokeStyle='#ec6a52aa';cx.lineWidth=2.5;cx.stroke();cx.setLineDash([]);
-  const [px,py]=scr([hx,hy]);const n=s.mode=='camp'?s.c.i+1:s.i+1;pth(n);cx.lineTo(px,py);cx.strokeStyle='#fffaf0';cx.lineWidth=8;cx.stroke();cx.strokeStyle='#ec6a52';cx.lineWidth=4.5;cx.stroke();
+  const rp=R.map(scr);const n=s.mode=='camp'?s.c.i+1:s.i+1,[px,py]=scr([hx,hy]);
+  const runs=(a,b,cb)=>{let i=a;while(i<b-1){const k=gb(gr[i]);let j=i+1;while(j<b-1&&gb(gr[j])==k)j++;cb(i,j,k);i=j}};
+  const seg=(i,j,end)=>{cx.beginPath();cx.moveTo(rp[i][0],rp[i][1]);for(let q=i+1;q<=j;q++)cx.lineTo(rp[q][0],rp[q][1]);if(end)cx.lineTo(end[0],end[1])};
+  // ahead: thin graded dashes; walked: bold graded ribbon with a white casing
+  cx.setLineDash([3,6]);cx.lineWidth=5;cx.strokeStyle='#fffaf0bb';seg(Math.max(0,n-1),rp.length-1);cx.stroke();
+  cx.lineWidth=3;runs(Math.max(0,n-1),rp.length,(i,j,k)=>{cx.strokeStyle=GC[k];seg(i,j);cx.stroke()});cx.setLineDash([]);
+  if(n>1){cx.strokeStyle='#fffaf0';cx.lineWidth=9;seg(0,n-1,[px,py]);cx.stroke();cx.lineWidth=5.5;runs(0,n,(i,j,k)=>{cx.strokeStyle=GC[k];seg(i,j,j>=n-1?[px,py]:null);cx.stroke()})}
+  // uphill chevrons on the steep bits
+  {let acc=0;cx.strokeStyle='#fffaf0';cx.lineWidth=2;for(let i=1;i<rp.length;i++){const dx=rp[i][0]-rp[i-1][0],dy=rp[i][1]-rp[i-1][1],L=Math.hypot(dx,dy);acc+=L;
+    if(Math.abs(gr[i])>0.22&&acc>26){acc=0;const [x,y]=rp[i];if(x<-20||y<-20||x>vw+20||y>vh+20)continue;const sgn=gr[i]>0?1:-1,ux=dx/L*sgn,uy=dy/L*sgn;
+      cx.beginPath();cx.moveTo(x-ux*3-uy*4,y-uy*3+ux*4);cx.lineTo(x+ux*3,y+uy*3);cx.lineTo(x-ux*3+uy*4,y-uy*3-ux*4);cx.stroke()}}}
   // labels
   const boxes=[[0,0,Math.min(vw,330),62]];
   for(const pk of peaks){const [x,y]=scr([pk.x,pk.y]);if(x>-50&&y>-10&&x<vw+50&&y<vh+40)lbl(pk.n,pk.e+' m',x,y,boxes)}
   // hikers / camp
   const sc=Math.max(0.85,Math.min(1.35,z*3.2)),h=((t/60)%24+24)%24;
-  let fire=null;
+  let fire=null,dark=0,warm=0;if(h<5)dark=1;else if(h<7){dark=Math.max(0,1-(h-5)/1.6);warm=Math.sin(Math.min(1,(h-5)/2)*Math.PI)}else if(h>=18.5&&h<20.5){dark=(h-18.5)/2;warm=Math.sin((h-18.5)/2*Math.PI)}else if(h>=20.5)dark=1;
   for(const [k2,c] of camps.entries()){if(t<c.s)continue;const [tx,ty]=scr(c.p);const age=t-c.s,left=c.e-t;
     if(left>0){const pop=Math.min(1,age/12),fold=Math.min(1,left/12);tent(tx+16*sc,ty,sc,Math.min(pop,fold));fire=[tx-6*sc,ty+4*sc]}
   }
@@ -285,33 +308,68 @@ function frame(now){
     cx.fillStyle='#ffe07a';cx.beginPath();cx.moveTo(fire[0]-2*sc,fire[1]);cx.quadraticCurveTo(fire[0],fire[1]-(7+fl)*sc,fire[0]+2*sc,fire[1]);cx.fill();
     if(!asleep)hikerCols.forEach((cc,i)=>hiker(tx-22*sc+i*13*sc*(i==1?-1:1)+(i==2?6*sc:0),ty+(i==1?14:i==2?-2:6)*sc,sc,i==1?1:-1,false,0,cc))}
   else hikerCols.forEach((cc,i)=>{const d=Math.max(0,dNow-i*18),[p,ai]=posAtD(d),[x,y]=scr(p),dir=(R[Math.min(ai+1,R.length-1)][0]-R[ai][0])>=0?1:-1;
-    hiker(x,y,sc,dir,s.mode=='walk'&&playing,t*1.3+i*1.7,cc)});
+    hiker(x,y,sc,dir,s.mode=='walk'&&playing,t*1.3+i*1.7,cc,gr[ai],now)});
   // day / night
-  let dark=0,warm=0;if(h<5)dark=1;else if(h<7){dark=Math.max(0,1-(h-5)/1.6);warm=Math.sin(Math.min(1,(h-5)/2)*Math.PI)}else if(h>=18.5&&h<20.5){dark=(h-18.5)/2;warm=Math.sin((h-18.5)/2*Math.PI)}else if(h>=20.5)dark=1;
   if(warm>0){cx.fillStyle=`rgba(255,140,90,${warm*0.18})`;cx.fillRect(0,0,vw,vh)}
   if(dark>0){cx.save();const grd=fire?cx.createRadialGradient(fire[0],fire[1],8,fire[0],fire[1],120*sc):null;
     cx.fillStyle=`rgba(16,20,58,${dark*0.62})`;cx.fillRect(0,0,vw,vh);
     if(grd){grd.addColorStop(0,`rgba(255,190,100,${dark*0.35})`);grd.addColorStop(1,'rgba(255,190,100,0)');cx.globalCompositeOperation='lighter';cx.fillStyle=grd;cx.fillRect(0,0,vw,vh)}
     cx.restore();cx.fillStyle='#fff';for(const [a,b,p] of stars){cx.globalAlpha=dark*(0.4+0.4*Math.sin(now/700+p));cx.fillRect(a*vw,b*vh,1.6,1.6)}cx.globalAlpha=1}
   if(s.mode=='camp'&&(h>=20.5||h<5.5)){const [tx,ty]=scr(s.c.p);cx.font='600 16px Fredoka, sans-serif';cx.fillStyle='#fffaf0';for(let i=0;i<3;i++){const ph=((now/1400)+i/3)%1;cx.globalAlpha=Math.sin(ph*Math.PI);cx.fillText('z',tx+20*sc+ph*26,ty-24*sc-ph*34)}cx.globalAlpha=1}
+  side(s,dNow,h,now,dark,warm);
   // hud, clock, profile marker
   const day=Math.floor(t/1440)+1,hh=Math.floor(h),mm=Math.floor((h-hh)*60);
   const clock=`Day ${day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
   if(clock!=frame.c){frame.c=clock;$('clock').textContent=clock;
     let near=peaks.reduce((b,p)=>{const d=Math.hypot(p.x-hx,p.y-hy);return d<b[0]?[d,p]:b},[1e9,null])[1];
-    const what={start:'Setting off from the eastern trailhead',summit:'Lunch on top of Bluff Knoll',end:'Made it! Down at the Bluff Knoll car park',walk:el[s.i+1]>el[s.i]+0.5?'Climbing':'Walking'}[s.mode]||(h>=20.5||h<5.5?'Asleep in the tent':h<8?'Packing up camp':'Camped at '+(s.c.n||'camp'));
-    $('hud').innerHTML=`${what}${s.mode=='walk'?' near '+near.n:''}<small>${(dNow/1000).toFixed(1)} km walked · ${Math.round(elev(hx,hy))} m up</small>`;
+    const what={start:'Setting off from the eastern trailhead',summit:'Lunch on top of Bluff Knoll',end:'Made it! Down at the Bluff Knoll car park',walk:gr[s.i]>0.22?'Scrambling up':gr[s.i]>0.06?'Climbing':gr[s.i]<-0.22?'Picking their way down':gr[s.i]<-0.06?'Heading down':'Strolling'}[s.mode]||(h>=20.5||h<5.5?'Asleep in the tent':h<8?'Packing up camp':'Camped at '+(s.c.n||'camp'));
+    $('hud').innerHTML=`${what}${s.mode=='walk'?' near '+near.n:''}<small>${(dNow/1000).toFixed(1)} km · ${Math.round(elD(dNow)).toLocaleString()} m high · ↑ ${Math.round(gain[idxD(dNow)]).toLocaleString()} m climbed</small>`;
     $('scrub').value=Math.round((t-T0)/(T1-T0)*1000)}
-  const mk=$('pmk');if(mk){const x=dNow/TOT*pw2;mk.setAttribute('transform',`translate(${x},0)`)}
   requestAnimationFrame(frame)}
-// --- elevation profile
-let pw2=0;
-function drawProf(){const sv=$('psvg'),Wd=sv.clientWidth,Hd=sv.clientHeight;pw2=Wd;if(!Wd)return;
-  const yy=e=>Hd-14-(e-lo+20)/(hi-lo+60)*(Hd-34),step=Math.max(1,Math.floor(R.length/Wd));
-  let d=`M0 ${Hd}`;for(let i=0;i<R.length;i+=step)d+=`L${(dist[i]/TOT*Wd).toFixed(1)} ${yy(el[i]).toFixed(1)}`;d+=`L${Wd} ${yy(el[el.length-1])}L${Wd} ${Hd}Z`;
-  const tents=camps.map((c,i)=>{const x=dist[c.i]/TOT*Wd,y=yy(el[c.i]);return`<path d="M${x-7} ${y-3}L${x} ${y-15}L${x+7} ${y-3}Z" fill="#ef8b3c"/><text x="${x}" y="${Hd-3}" text-anchor="middle" font-size="12" fill="#c6d4c1" font-family="Fredoka">Night ${i+1}</text>`}).join('');
-  const bk=el.indexOf(hi),bx=dist[bk]/TOT*Wd;
-  sv.innerHTML=`<path d="${d}" fill="#a7bf86"/><path d="${d.replace(/^M0 \d+(\.\d+)?L/,'M').replace(/L[\d.]+ [\d.]+Z$/,'')}" fill="none" stroke="#e7f0d6" stroke-width="2"/>${tents}<text x="${Math.min(Wd-60,bx+8)}" y="${yy(hi)+4}" font-size="12" fill="#f4f1e4" font-family="Fredoka">Bluff Knoll</text><g id="pmk"><line y1="6" y2="${Hd}" stroke="#ec6a52" stroke-width="2.5"/><circle cy="8" r="5" fill="#ec6a52" stroke="#fffaf0" stroke-width="2"/></g>`}
+// --- side-view scene: the elevation profile as a little landscape
+const pcv=$('pcv'),pc=pcv.getContext('2d'),pst=document.createElement('canvas');let PW=0,PH=0;
+const px_=d=>8+d/TOT*(PW-16),py_=e=>PH-26-(e-lo)/(hi-lo)*(PH-62);
+function drawProf(){PW=pcv.clientWidth;PH=pcv.clientHeight;if(!PW)return;
+  pcv.width=PW*dpr;pcv.height=PH*dpr;pst.width=PW*dpr;pst.height=PH*dpr;const c=pst.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  let sky=c.createLinearGradient(0,0,0,PH);sky.addColorStop(0,'#bfe3ee');sky.addColorStop(1,'#fbf3dc');c.fillStyle=sky;c.fillRect(0,0,PW,PH);
+  const line=(f)=>{c.beginPath();c.moveTo(0,PH);for(let x=0;x<=PW;x+=2)c.lineTo(x,f(x));c.lineTo(PW,PH);c.closePath()};
+  const dOf=x=>Math.max(0,Math.min(TOT,(x-8)/(PW-16)*TOT));
+  // far range: a soft, shifted echo of the ridge
+  line(x=>PH*0.42-Math.abs(Math.sin(x/97))*PH*0.16-Math.sin(x/41+1)*PH*0.04);c.fillStyle='#d3c9e3';c.fill();
+  line(x=>PH*0.58-Math.abs(Math.sin(x/143+2))*PH*0.14-Math.sin(x/53)*PH*0.03);c.fillStyle='#bfd1bd';c.fill();
+  // the hike's own ground
+  const gy=x=>py_(elD(dOf(x)));
+  const y0=py_(hi),y1=PH,st_=y=>Math.max(0,Math.min(1,(y-y0)/(y1-y0)));
+  let gnd=c.createLinearGradient(0,y0,0,y1);gnd.addColorStop(0,'#b4a6c4');gnd.addColorStop(st_(py_(860)),'#aab39a');gnd.addColorStop(st_(py_(700)),'#9db97f');gnd.addColorStop(1,'#5f7f52');line(gy);c.fillStyle=gnd;c.fill(); // rock fades into heath
+  // heath tufts and trees along the skyline
+  let sd=3;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let x=4;x<PW;x+=5+r()*6){const y=gy(x),e=elD(dOf(x));if(r()<0.5)continue;
+    if(e<480&&r()<0.5){c.fillStyle='#4f7a4b';c.fillRect(x-0.6,y-6,1.2,6);c.beginPath();c.arc(x,y-8,3.6,0,7);c.fill();c.fillStyle='#86b37c';c.beginPath();c.arc(x-1,y-9,1.4,0,7);c.fill()}
+    else{c.fillStyle=e>820?'#8a9a76':'#6f9361';c.beginPath();c.arc(x,y-1,2+r()*1.4,Math.PI,0);c.fill();if(r()<0.25){c.fillStyle=['#e8577a','#f2d04b','#b07cd8'][(r()*3)|0];c.fillRect(x,y-4,1.6,1.6)}}}
+  c.strokeStyle='#ffffffaa';c.lineWidth=1.5;c.beginPath();for(let x=0;x<=PW;x+=2)x?c.lineTo(x,gy(x)):c.moveTo(x,gy(x));c.stroke();
+  // peak names that sit on the route
+  c.font='600 13px Fredoka, sans-serif';c.textAlign='center';const used=[];
+  for(const pk of peaks){let bi=0,bd=1e9;for(let i=0;i<R.length;i+=3){const dd=Math.hypot(R[i][0]-pk.x,R[i][1]-pk.y);if(dd<bd){bd=dd;bi=i}}if(bd>200)continue;
+    const x=px_(dist[bi]),w=c.measureText(pk.n).width;if(used.some(([u,uw])=>Math.abs(u-x)<(w+uw)/2+10))continue;used.push([x,w]);const y=Math.max(14,py_(el[bi])-12);
+    c.fillStyle='#2b2a33cc';c.fillText(pk.n,Math.max(w/2+4,Math.min(PW-w/2-4,x)),y)}
+  // camps
+  c.textAlign='center';c.font='500 13px Fredoka, sans-serif';
+  camps.forEach((cp,i)=>{const x=px_(dist[cp.i]),y=py_(el[cp.i]);c.fillStyle='#ef8b3c';c.beginPath();c.moveTo(x-7,y);c.lineTo(x,y-11);c.lineTo(x+7,y);c.fill();c.fillStyle='#fffaf0';c.fillText('Night '+(i+1),x,PH-7)})}
+function side(s,dNow,h,now,dark,warm){if(!PW)return;const c=pc;c.setTransform(dpr,0,0,dpr,0,0);c.drawImage(pst,0,0,PW,PH);
+  const xn=px_(dNow);
+  // grade-coloured skyline: bold behind them, faint ahead
+  for(let pass=0;pass<2;pass++){c.lineWidth=pass?2:3.5;c.globalAlpha=pass?0.45:1;let i0=pass?idxD(dNow):0,i1=pass?el.length-1:idxD(dNow)+1;
+    for(let i=i0;i<i1;i++){c.strokeStyle=GC[gb(gr[i])];c.beginPath();c.moveTo(px_(dist[i]),py_(el[i]));c.lineTo(px_(dist[Math.min(i+1,el.length-1)]),py_(el[Math.min(i+1,el.length-1)]));c.stroke()}}
+  c.globalAlpha=1;
+  if(s.mode=='camp'){const y=py_(el[s.c.i]),asleep=h>=20.5||h<5.5;c.save();c.translate(xn+8,y);c.fillStyle='#ef8b3c';c.beginPath();c.moveTo(-9,0);c.lineTo(0,-12);c.lineTo(9,0);c.fill();c.fillStyle='#5a3726';c.beginPath();c.moveTo(-2.5,0);c.lineTo(0,-6);c.lineTo(2.5,0);c.fill();c.restore();
+    if(!asleep)hikerCols.forEach((cc,i)=>hiker(xn-6-i*9,y,0.75,1,false,0,cc,0,now,c,false))}
+  else hikerCols.forEach((cc,i)=>{const d=Math.max(0,dNow-i*TOT/(PW-16)*9),x=px_(d),y=py_(elD(d)),g=gr[idxD(d)];hiker(x,y+1,0.75,-1,s.mode=='walk'&&playing,t*1.3+i*1.7,cc,g,now,c,false)});
+  if(warm>0){c.fillStyle=`rgba(255,140,90,${warm*0.2})`;c.fillRect(0,0,PW,PH)}
+  if(dark>0){c.fillStyle=`rgba(16,20,58,${dark*0.55})`;c.fillRect(0,0,PW,PH);c.fillStyle='#fff';for(const [a,b,p] of stars){if(b>0.45)continue;c.globalAlpha=dark*(0.4+0.4*Math.sin(now/700+p));c.fillRect(a*PW,b*PH,1.4,1.4)}c.globalAlpha=1}
+  if(s.mode=='camp'&&(h>=20.5||h<5.5)){c.font='600 13px Fredoka, sans-serif';c.fillStyle='#fffaf0';for(let i=0;i<3;i++){const q=((now/1400)+i/3)%1;c.globalAlpha=Math.sin(q*Math.PI);c.fillText('z',xn+14+q*14,py_(el[s.c.i])-14-q*18)}c.globalAlpha=1}
+  // climb counter
+  const txt=`↑ ${Math.round(gain[idxD(dNow)]).toLocaleString()} m climbed`;c.font='600 14px Fredoka, sans-serif';c.textAlign='left';const w=c.measureText(txt).width+18;
+  c.fillStyle='#fffaf0e6';c.beginPath();c.roundRect(8,8,w,26,13);c.fill();c.fillStyle='#2b2a33';c.fillText(txt,17,26)}
 function setPlay(){$('play').textContent=playing?'Pause':'Play';$('play').setAttribute('aria-label',playing?'Pause':'Play')}
 function setCam(f){follow=f;$('follow').setAttribute('aria-pressed',f);$('whole').setAttribute('aria-pressed',!f&&goal.z===fitZ());if(!f){const xs=R.map(p=>p[0]),ys=R.map(p=>p[1]);goal={x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2,z:fitZ()};$('whole').setAttribute('aria-pressed',true)}}
 function start(){

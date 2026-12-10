@@ -28,6 +28,7 @@ changes only grammar and world will fail it.
 
 | Build | Grammar | Nav treatment | Hero device | Act-sequence shape | Close pattern | Signature move | World | Port |
 |---|---|---|---|---|---|---|---|---|
+| knockanaffrin | Continuous world (hand-built: live WebGL world, not video legs) | Field log (clock, km, metres climbed from the GPX) top right + elevation-profile rail across the whole scroll, waypoints clickable | Paper contour map of the real terrain under mist, title between mist planes; scroll turns paper into painted landscape | 1 fixed world, 11 copy windows, 11.5vh spacer, longest window = night (peak) | Arrival at the start point in the same world; real stats + GPX download in the lead column, held | Scroll is the walk: hiker walks the real GPX at its real timestamps, trail inks behind, photos pinned to the mountain by hairlines | Cut-paper 3D relief model + graded phone photos | 4500 |
 
 *(empty: your first build has nothing to clear, so build whatever the interview
 points at. From the second onwards, this table is the constraint.)*
@@ -41,7 +42,9 @@ reusing: a grammar, a nav treatment, a close pattern, a signature move, an
 act-count-and-length band. The shared columns are what the next build inherits
 as a constraint, so writing them down is the whole point.
 
-Nothing is taken yet.
+- Continuous world built on a live 3D model with a scroll-to-clock track (knockanaffrin).
+- Elevation-profile rail as nav; field-log readout as chrome.
+- Signature: scroll is the walk (GPX-timed figure + inking trail).
 
 ---
 

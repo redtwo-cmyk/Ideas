@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Wheat and the Guns</title>
+<meta name="description" content="A family album: Percy and Evelin, a wheatbelt farm and an anti-aircraft battery, Western Australia.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23F2ECE1'/><text x='16' y='24' font-size='22' text-anchor='middle' font-family='serif' fill='%23141210'>W</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;0,700;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2ECE1; --paper-2:#E9E1D2; --ink:#141210; --ink-soft:#5B5249; --ink-faint:#8C8275; --oxblood:#7A2E22;
+  --display:"Cormorant", "Cormorant Garamond", Georgia, serif;
+  --text:"EB Garamond", Georgia, serif;
+  --fell:"IM Fell English", Georgia, serif;
+  --sc:"IM Fell English SC", Georgia, serif;
+  --gut:clamp(1.1rem, 4vw, 4rem);
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font-family:var(--text);font-size:clamp(1.05rem,.95rem + .35vw,1.3rem);line-height:1.55;
+  background:var(--paper) url(assets/paper.jpg) repeat;background-size:900px;font-variant-numeric:oldstyle-nums;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* faint foxing and edge-wear over everything on paper */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(120% 90% at 50% 50%, transparent 62%, rgba(120,92,52,.10) 100%)}
+img{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:.9;letter-spacing:-.01em;margin:0}
+p{margin:0 0 1em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* running head, like the top of an album page */
+.head{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:baseline;
+  padding:.7rem var(--gut);font-family:var(--sc);font-size:.92rem;letter-spacing:.06em;color:var(--ink-soft);pointer-events:none;
+  transition:opacity .4s}
+.head span{background:var(--paper);padding:.1rem .45rem;border-radius:2px;box-shadow:0 0 0 1px rgba(20,18,16,.05)}
+.head .ch{color:var(--ink)}
+.head.hide{opacity:0}
+
+/* ---------- prints ---------- */
+.pr{position:relative;margin:0}
+.ph{position:relative;overflow:hidden}
+.pr .ph{background:#d9d1c3}
+.ph img,.ph canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.ph img{filter:grayscale(1) sepia(.3) contrast(.94) brightness(1.03);transition:filter .6s}
+.ph.done img{filter:none}
+.ph canvas{opacity:0;transition:opacity .3s}
+.ph.gl canvas{opacity:1}
+.ph.gl img{visibility:hidden}
+.mount{padding:clamp(.45rem,1.1vw,.8rem);background:#FBF8F2;box-shadow:0 1px 1px rgba(40,30,20,.12),0 10px 24px -12px rgba(40,30,20,.35)}
+.pr figcaption{font-family:var(--fell);font-style:italic;color:var(--ink-soft);font-size:.98rem;line-height:1.35;margin-top:.55rem}
+.pr figcaption b{font-style:normal;font-family:var(--sc);font-weight:400;color:var(--ink);letter-spacing:.03em}
+/* photo corners */
+.corners{position:relative}
+.corners::before,.corners::after{content:"";position:absolute;width:1.6rem;height:1.6rem;z-index:3;
+  background:linear-gradient(135deg,#2a2420 0 50%,transparent 50%);opacity:.86}
+.corners::before{top:-.25rem;left:-.25rem}
+.corners::after{bottom:-.25rem;right:-.25rem;transform:rotate(180deg)}
+
+.kicker{font-family:var(--sc);letter-spacing:.08em;color:var(--oxblood);font-size:1rem}
+.lead{font-family:var(--display);font-weight:500;font-size:clamp(1.55rem,1.1rem + 1.6vw,2.6rem);line-height:1.12;max-width:24ch}
+.body{max-width:34ch}
+.chap{display:flex;align-items:baseline;gap:.4em;font-family:var(--display)}
+.chap .n{font-size:clamp(3rem,6vw,6rem);font-weight:500;font-style:italic;color:var(--oxblood)}
+.chap h2{font-size:clamp(3.6rem,11vw,10.5rem);font-weight:600}
+
+section{position:relative;z-index:1}
+.pin{position:relative}
+.pin>.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+
+/* ---------- cover ---------- */
+#cover{height:230vh}
+#cover .stage{display:grid}
+.cv-print{position:absolute;right:max(var(--gut),6vw);bottom:6vh;height:84vh;aspect-ratio:1092/1800}
+.cv-frame{position:absolute;inset:0;overflow:hidden;background:#d9d1c3;box-shadow:0 2px 2px rgba(40,30,20,.12),0 30px 60px -30px rgba(40,30,20,.5)}
+.cv-frame .lyr{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform}
+.cv-frame .lyr .ph{position:absolute;inset:0;background:none}
+.cv-title{position:absolute;left:var(--gut);top:16vh;font-family:var(--display);font-weight:700;font-size:clamp(4.4rem,13.2vw,15rem);line-height:.84;
+  letter-spacing:-.025em;white-space:nowrap;will-change:transform;pointer-events:none;margin:0}
+.cv-title em{font-style:italic;font-weight:500}
+.cv-title .l2{display:block;padding-left:.9em}
+.cv-ink{color:var(--ink);z-index:2}
+.cv-clip{position:absolute;inset:0;overflow:hidden;z-index:2}
+.cv-clip .cv-title{color:#F6F1E7;text-shadow:0 .02em .08em rgba(0,0,0,.25)}
+.cv-meta{position:absolute;left:var(--gut);bottom:9vh;max-width:30ch;z-index:4}
+.cv-meta .lead{font-size:clamp(1.3rem,1rem + 1vw,2rem);margin-top:.6rem}
+
+/* ---------- paddock ---------- */
+#paddock{height:210vh}
+#paddock .stage{display:grid;grid-template-rows:auto 1fr;align-content:start;padding:12vh var(--gut) 6vh}
+.pd-top{display:flex;justify-content:space-between;align-items:end;gap:2rem;flex-wrap:wrap}
+.pd-top .lead{max-width:22ch;margin-bottom:.4em}
+.pd-print{position:relative;margin-top:3vh;height:min(62vh,52vw);overflow:hidden;background:#d9d1c3}
+.pd-print .lyr{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform}
+.pd-print .ph{position:absolute;inset:0}
+.pd-print .ph img,.pd-print .ph canvas{object-position:50% 40%}
+.pd-cap{position:absolute;left:var(--gut);bottom:2.2vh;font-family:var(--fell);font-style:italic;color:var(--ink-soft)}
+
+/* ---------- harvest pan ---------- */
+#harvest{height:340vh}
+#harvest .stage{display:flex;align-items:center}
+.track{display:flex;align-items:center;gap:6vw;padding:0 12vw 0 var(--gut);will-change:transform}
+.track .intro{flex:0 0 auto;width:min(30rem,78vw)}
+.track .intro h3{font-size:clamp(3rem,7vw,6.5rem);margin:.15em 0 .3em}
+.track .pr{flex:0 0 auto}
+.track .pr:nth-child(odd){margin-top:-12vh}
+.track .pr:nth-child(even){margin-top:14vh}
+
+/* ---------- sky writing ---------- */
+#sky{height:260vh}
+#sky .stage{display:grid;place-items:center}
+.sk-print{position:relative;height:88vh;aspect-ratio:1244/1800;max-width:94vw;overflow:hidden;background:#d9d1c3;box-shadow:0 30px 60px -30px rgba(40,30,20,.5)}
+.sk-print .lyr{position:absolute;inset:0;transform-origin:50% 100%}
+.sk-print .ph{position:absolute;inset:0}
+  .sk-words{position:absolute;left:0;right:0;top:21%;text-align:center;font-family:var(--display);font-weight:600;color:var(--ink);
+  font-size:clamp(2.6rem,8.2vh,6.4rem);line-height:.96;letter-spacing:-.01em}
+.sk-words span{display:block;opacity:0;transform:translateY(.4em);transition:opacity .9s,transform .9s}
+.sk-words span.on{opacity:1;transform:none}
+.sk-words i{font-weight:500}
+.sk-flip{position:absolute;inset:0;opacity:0;transition:opacity .35s}
+.sk-flip.on{opacity:1}
+.sk-cap{position:absolute;right:var(--gut);bottom:5vh;max-width:16ch;text-align:right;font-family:var(--fell);font-style:italic;color:var(--ink-soft)}
+
+/* ---------- home: album page ---------- */
+#home{padding:22vh var(--gut) 18vh}
+.album{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(1rem,3vw,3rem) clamp(.8rem,2.5vw,2.6rem);align-items:start;max-width:1500px;margin:0 auto}
+.album .pr{transform:rotate(var(--r,0deg))}
+.a-lead{grid-column:1/7;align-self:center}
+.a-lead h3{font-size:clamp(3rem,8vw,7.5rem);margin-bottom:.3em}
+
+/* ---------- percy & evelin ---------- */
+#pe{padding:26vh var(--gut) 18vh}
+#pe .chap{margin-bottom:8vh}
+.pe-pair{display:grid;grid-template-columns:1fr 1.45fr;gap:clamp(1.5rem,5vw,6rem);align-items:end;max-width:1500px;margin:0 auto}
+.pe-name{font-family:var(--display);font-weight:700;font-size:clamp(4rem,12vw,12rem);line-height:.8;letter-spacing:-.02em;margin-top:.15em}
+.pe-name i{font-weight:500}
+.flip{position:relative}
+.flip .pr+.pr{position:absolute;inset:0;opacity:0;transition:opacity .18s}
+.flip.b .pr+.pr{opacity:1}
+.pe-row{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:clamp(1rem,4vw,4rem);align-items:start;max-width:1500px;margin:16vh auto 0}
+
+/* ---------- the guns ---------- */
+#guns-in{padding:30vh var(--gut) 10vh}
+#guns-in .body{margin-top:1.2rem}
+.notice{font-family:var(--fell);font-style:italic;color:var(--ink-soft);max-width:44ch;margin-top:2.5rem;padding-left:1rem;border-left:2px solid var(--oxblood)}
+#hill{padding:6vh var(--gut) 18vh}
+#hill .pr{max-width:1300px;margin:0 auto}
+#battery{height:460vh}
+#battery .stage{background:#1a1714}
+.bt-img{position:absolute;inset:0}
+.bt-img .ph{position:absolute;inset:0;background:#1a1714}
+.bt-img .ph img,.bt-img .ph canvas{object-fit:contain}
+.bt-b{opacity:0;transition:opacity .5s}
+.bt-b.on{opacity:1}
+.bt-line{position:absolute;left:var(--gut);bottom:7vh;max-width:22ch;font-family:var(--display);font-weight:600;font-size:clamp(2rem,4.4vw,4.2rem);line-height:1;
+  color:#F6F1E7;text-shadow:0 2px 18px rgba(0,0,0,.55);opacity:0;transition:opacity .8s}
+.bt-line.on{opacity:1}
+.bt-line i{font-weight:500}
+.bt-scrim{position:absolute;left:0;right:0;bottom:0;height:45vh;background:linear-gradient(transparent,rgba(14,12,10,.7));pointer-events:none}
+#crew{padding:20vh var(--gut) 16vh}
+.crew-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(1.2rem,4vw,4rem);max-width:1500px;margin:0 auto;align-items:start}
+.crew-grid .wide{grid-column:1/-1}
+
+/* ---------- after ---------- */
+#after{padding:26vh var(--gut) 16vh}
+.after{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(1rem,3vw,3rem);max-width:1500px;margin:8vh auto 0;align-items:start}
+
+/* ---------- close ---------- */
+#close{min-height:100vh;padding:22vh var(--gut) 14vh;display:grid;place-items:center;text-align:center}
+.slots{display:flex;gap:clamp(1rem,4vw,3.5rem);justify-content:center;margin:0 auto 7vh;flex-wrap:wrap}
+.slot{width:clamp(7rem,17vw,13rem);aspect-ratio:3/4;position:relative;border:1px dashed rgba(91,82,73,.35)}
+.slot:nth-child(2){aspect-ratio:4/3;width:clamp(9rem,22vw,17rem);align-self:center}
+.slot::before,.slot::after,.slot i::before,.slot i::after{content:"";position:absolute;width:1.3rem;height:1.3rem;background:linear-gradient(135deg,#2a2420 0 50%,transparent 50%);opacity:.8}
+.slot::before{top:-.2rem;left:-.2rem}.slot::after{bottom:-.2rem;right:-.2rem;transform:rotate(180deg)}
+.slot i::before{top:-.2rem;right:-.2rem;transform:rotate(90deg)}.slot i::after{bottom:-.2rem;left:-.2rem;transform:rotate(-90deg)}
+.close-names{font-family:var(--display);font-weight:700;font-size:clamp(4rem,13vw,13rem);line-height:.82;letter-spacing:-.02em}
+.close-names i{font-weight:500;color:var(--oxblood)}
+.close-sub{font-family:var(--fell);font-style:italic;color:var(--ink-soft);margin-top:2rem;font-size:1.15rem}
+
+/* ---------- narrow screens ---------- */
+@media (max-width:760px){
+  .head span:not(.ch){display:none}
+  .head{justify-content:center}
+  .cv-print{right:50%;transform:translateX(50%);bottom:5vh;height:66vh}
+  .cv-title{top:22vh;font-size:clamp(3.4rem,16.5vw,6rem)}
+  .track .pr{width:68vw !important}
+  .sk-words{font-size:clamp(2rem,9.5vw,3.4rem)}
+  .album .pr,.after .pr{grid-column:1/-1 !important;width:84%;margin-top:0 !important}
+  .album .pr:nth-of-type(even),.after .pr:nth-of-type(even){justify-self:end}
+  .slot{width:24vw}.slot:nth-child(2){width:30vw}
+  .cv-title .l2{padding-left:.35em}
+  .cv-meta{bottom:auto;top:calc(9vh + 2 * .84 * clamp(3.4rem,17vw,6rem) + 1.2rem);max-width:none;right:var(--gut);display:none}
+  #paddock .stage{padding-top:11vh}
+  .pd-print{height:56vh}
+  .track{gap:10vw}
+  .track .pr:nth-child(odd){margin-top:-6vh}.track .pr:nth-child(even){margin-top:8vh}
+  .sk-print{height:80vh}
+  .album{grid-template-columns:repeat(6,1fr)}
+  .a-lead{grid-column:1/-1}
+  .pe-pair,.pe-row,.crew-grid{grid-template-columns:1fr}
+  .pe-row .pr{max-width:80%}
+  .pe-row .pr:nth-child(2){justify-self:end}
+  .after{grid-template-columns:repeat(6,1fr)}
+  .bt-img .ph img,.bt-img .ph canvas{object-fit:cover}
+}
+@media (prefers-reduced-motion:reduce){
+  .sk-words span,.bt-line,.sk-flip,.bt-b,.flip .pr+.pr{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="head" id="head" aria-hidden="true"><span>The Wheat and the Guns</span><span class="ch" id="headCh">A family album</span><span id="headYr">Western Australia</span></div>
+
+<main>
+
+<!-- COVER -->
+<section id="cover" class="pin" data-ch="A family album" data-yr="Western Australia">
+  <div class="stage">
+    <h1 class="sr">The Wheat and the Guns</h1>
+    <div class="cv-print" id="cvPrint">
+      <div class="cv-frame">
+        <div class="lyr" id="cvPlate"><div class="ph" data-f=".45,.27" data-seed="1"><img src="assets/hero-plate.webp" width="1092" height="1800" alt=""></div></div>
+      </div>
+    </div>
+    <p class="cv-title cv-ink" id="cvT1" aria-hidden="true">The Wheat<span class="l2"><em>and</em> the Guns</span></p>
+    <div class="cv-clip" id="cvClip"><p class="cv-title" id="cvT2" aria-hidden="true">The Wheat<span class="l2"><em>and</em> the Guns</span></p></div>
+    <div class="cv-print" style="z-index:3;pointer-events:none">
+      <div class="cv-frame" style="background:none;box-shadow:none">
+        <div class="lyr" id="cvCut"><div class="ph" data-f=".45,.27" data-seed="1"><img src="assets/hero-cut.webp" width="1092" height="1800" alt="Percy as a young man, in tennis whites, sitting on a BSA motorcycle with a racquet across the handlebars"></div></div>
+      </div>
+    </div>
+    <div class="cv-meta">
+      <p class="kicker">A family album</p>
+      <p class="lead">Percy and Evelin. A wheat farm, a gun on a hill, and everyone in between.</p>
+    </div>
+  </div>
+</section>
+
+<!-- I. THE PADDOCK -->
+<section id="paddock" class="pin" data-ch="I · The Paddock" data-yr="the thirties">
+  <div class="stage">
+    <div class="pd-top">
+      <div class="chap"><span class="n">I.</span><h2>The Paddock</h2></div>
+      <p class="lead">Before any of it, there was the wheat.</p>
+    </div>
+    <div class="pd-print" id="pdPrint">
+      <div class="lyr" id="pdBack"><div class="ph" data-f=".62,.22" data-seed="2"><img src="assets/farm-0016.webp" width="1800" height="1355" alt="A team of draught horses pulling a harvester through ripe wheat, seen from inside the crop"></div></div>
+      <div class="lyr" id="pdFront"><div class="ph" data-f=".62,.22" data-seed="2"><img src="assets/wheat-fg.webp" width="1800" height="1355" alt=""></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HARVEST -->
+<section id="harvest" class="pin" data-ch="I · The Paddock" data-yr="harvest">
+  <div class="stage">
+    <div class="track" id="track">
+      <div class="intro">
+        <p class="kicker">Harvest</p>
+        <h3>Horses, a harvester, and a lot of bags.</h3>
+        <p class="body">The crop came off with a team in front and someone up on the seat. Then it went onto the wagon, then the truck.</p>
+      </div>
+      <figure class="pr" style="width:min(30vw,44vh)"><div class="mount"><div class="ph" style="aspect-ratio:1256/1800" data-f=".42,.36"><img src="assets/farm-0012.webp" width="1256" height="1800" loading="lazy" alt="A harvester and horse team at the edge of standing wheat, gum trees behind"></div></div><figcaption>The harvester, with company up top.</figcaption></figure>
+      <figure class="pr" style="width:min(48vw,72vh)"><div class="mount"><div class="ph" style="aspect-ratio:1800/1355" data-f=".72,.18"><img src="assets/farm-0016.webp" width="1800" height="1355" loading="lazy" alt="The horse team seen low through the wheat"></div></div><figcaption>From down in the crop.</figcaption></figure>
+      <figure class="pr" style="width:min(30vw,44vh)"><div class="mount"><div class="ph" style="aspect-ratio:1283/1800" data-f=".5,.45"><img src="assets/farm-0020.webp" width="1283" height="1800" loading="lazy" alt="A wagon stacked with wheat bags behind a horse team, two shadows in the foreground"></div></div><figcaption>The bags. Two shadows: whoever took the photo, and a friend.</figcaption></figure>
+      <figure class="pr" style="width:min(50vw,74vh)"><div class="mount"><div class="ph" style="aspect-ratio:1800/1248" data-f=".45,.4"><img src="assets/farm-0014.webp" width="1800" height="1248" loading="lazy" alt="A 1930s truck loaded high with sheaves in a stubble paddock"></div></div><figcaption>The truck, loaded as high as it would go.</figcaption></figure>
+      <figure class="pr" style="width:min(48vw,72vh)"><div class="mount"><div class="ph" style="aspect-ratio:1800/1376" data-f=".2,.4"><img src="assets/farm-0017.webp" width="1800" height="1376" loading="lazy" alt="A man with a pitchfork beside a stook, the loaded truck beside him and a man on top of the load"></div></div><figcaption>One on the fork, one on the load.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- SKY WRITING -->
+<section id="sky" class="pin" data-ch="I · The Paddock" data-yr="seeding">
+  <div class="stage">
+    <div class="sk-print" id="skPrint">
+      <div class="lyr" id="skPlate"><div class="ph" data-f=".42,.44" data-seed="3"><img src="assets/plough-plate.webp" width="1244" height="1800" alt=""></div></div>
+      <div class="sk-words" id="skWords" aria-hidden="true"><span>A full team,</span><span><i>one man,</i></span><span>the whole day.</span></div>
+      <div class="lyr" id="skCut"><div class="ph" data-f=".42,.44" data-seed="3"><img src="assets/plough-cut.webp" width="1244" height="1800" alt="A man driving a long team of draught horses pulling a disc plough across a bare paddock"></div></div>
+      <div class="sk-flip" id="skFlip"><div class="ph" style="position:absolute;inset:0" data-f=".5,.43" data-seed="4"><img src="assets/farm-0025.webp" width="1242" height="1800" alt="The same team, turning at the end of the run"></div></div>
+    </div>
+    <p class="sr">A full team, one man, the whole day.</p>
+    <p class="sk-cap" id="skCap">And at the end of the run, they turn.</p>
+  </div>
+</section>
+
+<!-- HOME -->
+<section id="home" data-ch="I · The Paddock" data-yr="home">
+  <div class="album">
+    <div class="a-lead">
+      <p class="kicker">Home</p>
+      <h3>Tin, timber, a verandah and a cat.</h3>
+      <p class="body">The house on the farm, and the people and animals in and around it. Who is who, and where exactly, is still being pieced together.</p>
+    </div>
+    <figure class="pr" style="grid-column:7/13;--r:1.2deg"><div class="mount corners"><div class="ph" style="aspect-ratio:1800/1249" data-f=".5,.5"><img src="assets/farm-0022.webp" width="1800" height="1249" loading="lazy" alt="A timber homestead with a hipped iron roof and a deep verandah, seen through a wire fence"></div></div><figcaption>The homestead, through the fence. That's the photographer's shadow, bottom right.</figcaption></figure>
+    <figure class="pr" style="grid-column:2/6;--r:-1.6deg"><div class="mount"><div class="ph" style="aspect-ratio:1048/1800" data-f=".44,.24"><img src="assets/farm-0021.webp" width="1048" height="1800" loading="lazy" alt="A tabby cat sitting on a cushion"></div></div><figcaption>The cat, who knew exactly how good she looked.</figcaption></figure>
+    <figure class="pr" style="grid-column:6/10;--r:.8deg;margin-top:12vh"><div class="mount corners"><div class="ph" style="aspect-ratio:1232/1800" data-f=".5,.14"><img src="assets/farm-0005.webp" width="1232" height="1800" loading="lazy" alt="A boy in a white shirt with his hand on his hip, beside an older woman in a striped jumper"></div></div><figcaption>A boy, hand on hip, and a woman in a striped jumper.</figcaption></figure>
+    <figure class="pr" style="grid-column:10/13;--r:-.6deg;margin-top:4vh"><div class="mount"><div class="ph" style="aspect-ratio:1233/1800" data-f=".44,.14"><img src="assets/farm-0006.webp" width="1233" height="1800" loading="lazy" alt="A young man riding a dark horse bareback in a paddock"></div></div><figcaption>On the horse.</figcaption></figure>
+    <figure class="pr" style="grid-column:1/8;--r:-.5deg"><div class="mount"><div class="ph" style="aspect-ratio:1800/1028" data-f=".45,.5"><img src="assets/farm-0018.webp" width="1800" height="1028" loading="lazy" alt="A small corrugated iron house with a water tank, and a child's tricycle by the wall"></div></div><figcaption>The tin house, the tank, and somebody's tricycle.</figcaption></figure>
+    <figure class="pr" style="grid-column:8/12;--r:1.4deg;margin-top:-6vh"><div class="mount corners"><div class="ph" style="aspect-ratio:1243/1800" data-f=".78,.48"><img src="assets/farm-0026.webp" width="1243" height="1800" loading="lazy" alt="Washing on a line against a timber shed, a man at a tub on a bench"></div></div><figcaption>Wash day.</figcaption></figure>
+    <figure class="pr" style="grid-column:3/7;--r:.6deg"><div class="mount"><div class="ph" style="aspect-ratio:1254/1800" data-f=".48,.17"><img src="assets/granddad-0003.webp" width="1254" height="1800" loading="lazy" alt="A young man in a white shirt and shorts, barefoot, grinning beside a paling fence"></div></div><figcaption>Barefoot by the back fence.</figcaption></figure>
+    <figure class="pr" style="grid-column:7/13;--r:-1deg;margin-top:8vh"><div class="mount"><div class="ph" style="aspect-ratio:1100/1800" data-f=".5,.5"><img src="assets/farm-0028.webp" width="1100" height="1800" loading="lazy" alt="Horses drinking at a farm dam under tall gum trees"></div></div><figcaption>The horses at the dam, done for the day.</figcaption></figure>
+  </div>
+</section>
+
+<!-- II. PERCY & EVELIN -->
+<section id="pe" data-ch="II · Percy & Evelin" data-yr="1939">
+  <div class="chap"><span class="n">II.</span><h2>Percy &amp; Evelin</h2></div>
+  <div class="pe-pair">
+    <div>
+      <figure class="pr"><div class="mount"><div class="ph" style="aspect-ratio:1099/1800" data-f=".47,.12"><img src="assets/granddad-0001.webp" width="1099" height="1800" loading="lazy" alt="Percy in a tweed jacket and tie, astride a motorcycle on a bush track"></div></div><figcaption>Percy, dressed up for the bike.</figcaption></figure>
+      <p class="pe-name">Percy</p>
+    </div>
+    <div>
+      <div class="flip" id="eFlip">
+        <figure class="pr"><div class="mount"><div class="ph" style="aspect-ratio:1800/1115" data-f=".54,.15"><img src="assets/1939-0002.webp" width="1800" height="1115" loading="lazy" alt="Evelin sitting side-on on a motorcycle in front of a white picket fence, smiling at the camera"></div></div></figure>
+        <figure class="pr"><div class="mount"><div class="ph" style="aspect-ratio:1800/1115" data-f=".52,.2"><img src="assets/1939-0003.webp" width="1800" height="1115" loading="lazy" alt="The same moment a second later, the camera stepped back"></div></div></figure>
+      </div>
+      <p class="pr" style="margin-top:.55rem"><span class="pr figcaption" style="font-family:var(--fell);font-style:italic;color:var(--ink-soft)">Evelin, on number 6830. Two frames, a second apart.</span></p>
+      <p class="pe-name" style="text-align:right"><i>&amp;</i> Evelin</p>
+    </div>
+  </div>
+  <div class="pe-row">
+    <figure class="pr" style="--r:-1deg;transform:rotate(var(--r))"><div class="mount corners"><div class="ph" style="aspect-ratio:1045/1800" data-f=".44,.24"><img src="assets/1939-0001.webp" width="1045" height="1800" loading="lazy" alt="A young woman in a peaked army cap holding a swagger stick, in a garden by a picket fence"></div></div><figcaption>Trying on the cap.</figcaption></figure>
+    <figure class="pr" style="margin-top:10vh"><div class="mount"><div class="ph" style="aspect-ratio:1800/1033" data-f=".5,.5"><img src="assets/1939-0007.webp" width="1800" height="1033" loading="lazy" alt="Perth and the Swan River seen from Kings Park"></div></div><figcaption>Perth, from the park. 1939.</figcaption></figure>
+    <figure class="pr" style="--r:1.2deg;transform:rotate(var(--r));margin-top:4vh"><div class="mount"><div class="ph" style="aspect-ratio:1226/1800" data-f=".6,.4"><img src="assets/nanna-0001.webp" width="1226" height="1800" loading="lazy" alt="Nanna in a street, hiding her face behind a hat, while a woman behind her laughs"></div></div><figcaption>Nanna, refusing to be photographed.</figcaption></figure>
+  </div>
+  <div style="max-width:1300px;margin:14vh auto 0">
+    <figure class="pr"><div class="mount"><div class="ph" style="aspect-ratio:1800/1048" data-f=".62,.62"><img src="assets/1939-0009.webp" width="1800" height="1048" loading="lazy" alt="Three men standing beside a large steam locomotive numbered 67"></div></div><figcaption>Engine 67, and three men who wanted to be in the picture with it.</figcaption></figure>
+  </div>
+</section>
+
+<!-- III. THE GUNS -->
+<section id="guns-in" data-ch="III · The Guns" data-yr="the war">
+  <div class="chap"><span class="n">III.</span><h2>The Guns</h2></div>
+  <p class="lead body" style="margin-top:2rem">Then the war, and a heavy anti-aircraft battery on a hill above a town.</p>
+  <p class="notice">Aboriginal and Torres Strait Islander readers are advised that this chapter contains images of people who have died.</p>
+</section>
+
+<section id="hill" data-ch="III · The Guns" data-yr="the war">
+  <figure class="pr"><div class="mount"><div class="ph" style="aspect-ratio:1800/1041" data-f=".42,.4"><img src="assets/army-0002.webp" width="1800" height="1041" loading="lazy" alt="An anti-aircraft gun among saltbush on a hill, a town spread out below"></div></div><figcaption>The gun, and the town it was there to look after.</figcaption></figure>
+</section>
+
+<section id="battery" class="pin" data-ch="III · The Guns" data-yr="the battery">
+  <div class="stage">
+    <div class="bt-img"><div class="ph" data-f=".45,.58" data-seed="5"><img src="assets/army-0004.webp" width="1800" height="1272" alt="The battery: about forty men in uniform and slouch hats, in rows in front of the gun"></div></div>
+    <div class="bt-img bt-b" id="btB"><div class="ph" data-f=".45,.58" data-seed="5"><img src="assets/army-0005.webp" width="1800" height="1278" alt="The same men a moment later, hats off"></div></div>
+    <div class="bt-scrim"></div>
+    <p class="bt-line" id="btL1">They stood still for one photograph.</p>
+    <p class="bt-line" id="btL2"><i>Then the hats came off.</i></p>
+  </div>
+</section>
+
+<section id="crew" data-ch="III · The Guns" data-yr="the war">
+  <div class="crew-grid">
+    <div class="wide">
+      <div class="flip" id="cFlip">
+        <figure class="pr"><div class="mount"><div class="ph" style="aspect-ratio:1800/1278" data-f=".42,.42"><img src="assets/army-0010.webp" width="1800" height="1278" loading="lazy" alt="Gun crew, shirts off, working the 3.7 inch gun on its carriage"></div></div></figure>
+        <figure class="pr"><div class="mount"><div class="ph" style="aspect-ratio:1800/1278" data-f=".42,.42"><img src="assets/army-0011.webp" width="1800" height="1276" loading="lazy" alt="The crew a moment later, the barrel swung up"></div></div></figure>
+      </div>
+      <p class="pr" style="margin-top:.55rem;font-family:var(--fell);font-style:italic;color:var(--ink-soft)">Drill. The barrel swings up between frames.</p>
+    </div>
+    <figure class="pr"><div class="mount"><div class="ph" style="aspect-ratio:1800/994" data-f=".5,.32"><img src="assets/army-0003.webp" width="1800" height="994" loading="lazy" alt="Two soldiers with a long rangefinder on a tripod in a field of wildflowers"></div></div><figcaption>The height finder, among the wildflowers.</figcaption></figure>
+    <figure class="pr" style="margin-top:6vh"><div class="mount corners"><div class="ph" style="aspect-ratio:1043/1800" data-f=".3,.4"><img src="assets/army-0009.webp" width="1043" height="1800" loading="lazy" alt="A soldier in a slouch hat looking through an optical instrument on a tripod"></div></div><figcaption>Eye to the glass.</figcaption></figure>
+    <figure class="pr wide" style="max-width:1100px"><div class="mount"><div class="ph" style="aspect-ratio:1800/1161" data-f=".5,.3"><img src="assets/army-0001.webp" width="1800" height="1161" loading="lazy" alt="Two Australian soldiers with seven Aboriginal men in singlets and shorts, in front of iron sheds"></div></div><figcaption>Two soldiers and seven men whose names we would like to know.</figcaption></figure>
+  </div>
+</section>
+
+<!-- IV. AFTER -->
+<section id="after" data-ch="IV · After" data-yr="the family">
+  <div class="chap"><span class="n">IV.</span><h2>After</h2></div>
+  <p class="lead" style="margin-top:2rem">The people who came before us, and the ones who came after.</p>
+  <div class="after">
+    <figure class="pr" style="grid-column:1/5;--r:-1deg;transform:rotate(var(--r))"><div class="mount corners"><div class="ph" style="aspect-ratio:1207/1800" data-f=".5,.13"><img src="assets/people-0001.webp" width="1207" height="1800" loading="lazy" alt="An older woman in a dark floral dress standing in front of a glossy hedge"></div></div><figcaption>In her good dress.</figcaption></figure>
+    <figure class="pr" style="grid-column:5/9;margin-top:10vh"><div class="mount"><div class="ph" style="aspect-ratio:1209/1800" data-f=".5,.2"><img src="assets/people-0004.webp" width="1209" height="1800" loading="lazy" alt="A smiling girl in a knitted jumper beside a small boy in a cardigan and tie, squinting"></div></div><figcaption>Big sister, little brother, very bright sun.</figcaption></figure>
+    <figure class="pr" style="grid-column:9/13;--r:1.3deg;transform:rotate(var(--r))"><div class="mount"><div class="ph" style="aspect-ratio:1230/1800" data-f=".5,.24"><img src="assets/people-0005.webp" width="1230" height="1800" loading="lazy" alt="A girl in a costume sewn from Vigor flour bags, holding a bag of flour"></div></div><figcaption>A costume made of Vigor flour bags, from East Perth.</figcaption></figure>
+    <figure class="pr" style="grid-column:4/10;margin-top:6vh"><div class="mount corners"><div class="ph" style="aspect-ratio:1336/1800" data-f=".5,.24"><img src="assets/mum-0001.webp" width="1336" height="1800" loading="lazy" alt="A baby in a white lace dress and black shoes, sitting in a studio"></div></div><figcaption>And then, Mum.</figcaption></figure>
+  </div>
+</section>
+
+<!-- CLOSE -->
+<section id="close" data-ch="To be continued" data-yr="the letters">
+  <div>
+    <div class="slots" aria-hidden="true"><div class="slot"><i></i></div><div class="slot"><i></i></div><div class="slot"><i></i></div></div>
+    <p class="close-names">Percy <i>&amp;</i> Evelin</p>
+    <p class="close-sub">The rest of this album is in their letters. Those pages are still to come.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+(() => {
+'use strict';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = t => t * t * (3 - 2 * t);
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+let VH = innerHeight, VW = innerWidth;
+
+/* ===== Signature move: prints develop into colour from their subject outward =====
+   Each .ph holds an <img>. When it comes near the viewport a small WebGL canvas
+   is laid over it: silver print -> colour, along a fibrous front with a dye edge. */
+const VS = `attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}`;
+const FS = `precision mediump float;varying vec2 v;uniform sampler2D T;uniform float P,S,R0;uniform vec2 F,K,O,C;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+17.;a*=.5;}return s;}
+void main(){
+  vec2 u=O+v*C;                       /* object-fit cover/contain mapping into texture uv */
+  if(u.x<0.||u.x>1.||u.y<0.||u.y>1.){gl_FragColor=vec4(0.);return;}
+  vec4 t=texture2D(T,u); float al=t.a; vec3 c=t.rgb;
+  float g=dot(c,vec3(.299,.587,.114));
+  vec3 sil=vec3(g)*vec3(1.06,1.,.88); sil=mix(vec3(g),sil,.6)*.92+.04;   /* warm silver print */
+  vec2 d=(u-F)*K;
+  float r=length(d)+.26*fbm(u*K*6.+S)+.05*fbm(u*K*38.+S);
+  float R=P*(R0+.3)-.12;
+  float m=smoothstep(R,R-.09,r);
+  float e=smoothstep(R-.075,R-.035,r)*smoothstep(R+.005,R-.035,r);
+  vec3 col=mix(sil,c,m);
+  vec3 dye=mix(vec3(dot(c,vec3(.299,.587,.114))),c,1.7)*vec3(1.,.97,.93);
+  col=mix(col,dye,e*.6);
+  gl_FragColor=vec4(col*al,al);
+}`;
+let glOK = !RM;
+try { glOK = glOK && !!document.createElement('canvas').getContext('webgl'); } catch (e) { glOK = false; }
+
+const prints = [];
+class Print {
+  constructor(el) {
+    this.el = el; this.img = el.querySelector('img');
+    const f = (el.dataset.f || '.5,.4').split(',').map(Number); this.F = f;
+    this.seed = +(el.dataset.seed || Math.random() * 50);
+    this.p = 0; this.drawn = -1; this.gl = null; this.manual = el.closest('.pin') !== null || el.closest('.flip') !== null;
+    this.fit = getComputedStyle(this.img).objectFit;
+    prints.push(this);
+  }
+  set(p) { p = clamp(p); if (Math.abs(p - this.p) < 1e-4 && this.drawn >= 0) return; this.p = p; this.draw(); }
+  ensure() {
+    if (this.gl || !glOK || !this.img.complete || !this.img.naturalWidth) return !!this.gl;
+    const cv = document.createElement('canvas'); const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
+    if (!gl) { glOK = false; return false; }
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { glOK = false; return false; }
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this.u = {}; for (const k of ['P', 'S', 'R0', 'F', 'K', 'O', 'C']) this.u[k] = gl.getUniformLocation(pr, k);
+    this.gl = gl; this.cv = cv; this.el.appendChild(cv); this.el.classList.add('gl'); this.size(); this.drawn = -1; this.draw();
+    return true;
+  }
+  drop() { if (!this.gl) return; const x = this.gl.getExtension('WEBGL_lose_context'); x && x.loseContext(); this.cv.remove(); this.gl = null; this.el.classList.remove('gl'); }
+  size() {
+    if (!this.gl) return;
+    const r = this.el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    const iw = this.img.naturalWidth, ih = this.img.naturalHeight;
+    const W = Math.max(2, Math.min(Math.round(r.width * dpr), iw * 1.3)), H = Math.max(2, Math.round(W * r.height / Math.max(1, r.width)));
+    this.cv.width = W; this.cv.height = H; this.gl.viewport(0, 0, W, H);
+    // object-fit mapping: canvas uv -> texture uv
+    const ea = r.width / Math.max(1, r.height), ia = iw / ih; let Cx = 1, Cy = 1;
+    if (this.fit === 'contain') { if (ia > ea) Cy = ia / ea; else Cx = ea / ia; }
+    else { if (ia > ea) Cx = ea / ia; else Cy = ia / ea; }
+    const pos = (getComputedStyle(this.img).objectPosition || '50% 50%').split(' ').map(s => parseFloat(s) / 100);
+    this.O = [(1 - Cx) * (isNaN(pos[0]) ? .5 : pos[0]), (1 - Cy) * (isNaN(pos[1]) ? .5 : pos[1])]; this.C = [Cx, Cy];
+    const K = ia >= 1 ? [ia, 1] : [1, 1 / ia]; this.K = K;
+    const [fx, fy] = this.F; let R0 = 0;
+    for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) R0 = Math.max(R0, Math.hypot((x - fx) * K[0], (y - fy) * K[1]));
+    this.R0 = R0; this.drawn = -1;
+  }
+  draw() {
+    if (!this.gl) { this.el.classList.toggle('done', this.p > .5); return; }
+    if (this.drawn === this.p) return; this.drawn = this.p;
+    const gl = this.gl, u = this.u;
+    gl.uniform1f(u.P, this.p); gl.uniform1f(u.S, this.seed); gl.uniform1f(u.R0, this.R0);
+    gl.uniform2f(u.F, this.F[0], this.F[1]); gl.uniform2f(u.K, this.K[0], this.K[1]);
+    gl.uniform2f(u.O, this.O[0], this.O[1]); gl.uniform2f(u.C, this.C[0], this.C[1]);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+}
+document.querySelectorAll('.ph').forEach(el => new Print(el));
+prints.forEach(p => p.img.addEventListener('load', () => { p.drawn = -1; tick(true); }, { once: true }));
+
+/* lazy GL: contexts only for prints near the screen (browsers cap the count) */
+function manageGL() {
+  for (const p of prints) {
+    const r = p.el.getBoundingClientRect();
+    const near = r.bottom > -VH * .6 && r.top < VH * 1.6 && r.right > -VW * .6 && r.left < VW * 1.6;
+    if (near) { if (!p.gl && p.img.complete && p.img.naturalWidth) p.ensure(); }
+    else if (p.gl) { const far = r.bottom < -VH * 2.5 || r.top > VH * 3.5 || r.right < -VW * 2 || r.left > VW * 3; if (far) p.drop(); }
+  }
+}
+
+/* ===== scroll driver ===== */
+const $ = s => document.querySelector(s);
+const prog = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - VH)); };
+const byEl = new Map(prints.map(p => [p.el, p]));
+const P = sel => byEl.get(document.querySelector(sel));
+const head = $('#head'), headCh = $('#headCh'), headYr = $('#headYr');
+const sections = [...document.querySelectorAll('section[data-ch]')];
+
+// cover
+const cover = $('#cover'), cvPlate = $('#cvPlate'), cvCut = $('#cvCut'), cvT1 = $('#cvT1'), cvT2 = $('#cvT2'), cvClip = $('#cvClip'), cvPrint = $('#cvPrint');
+const cvP = P('#cvPlate .ph'), cvC = P('#cvCut .ph');
+// paddock
+const paddock = $('#paddock'), pdFront = $('#pdFront'), pdBack = $('#pdBack');
+const pdB = P('#pdBack .ph'), pdF = P('#pdFront .ph');
+// harvest
+const harvest = $('#harvest'), track = $('#track');
+const trackPrints = [...track.querySelectorAll('.ph')].map(e => byEl.get(e));
+// sky
+const sky = $('#sky'), skCut = $('#skCut'), skPlate = $('#skPlate'), skWords = [...document.querySelectorAll('#skWords span')], skFlip = $('#skFlip'), skCap = $('#skCap');
+const skP = P('#skPlate .ph'), skC = P('#skCut .ph'), skF = P('#skFlip .ph');
+// battery
+const battery = $('#battery'), btB = $('#btB'), btL1 = $('#btL1'), btL2 = $('#btL2');
+const bA = P('#battery .bt-img .ph'), bB = P('#btB .ph');
+// flips
+const flips = [...document.querySelectorAll('.flip')].map(el => ({ el, ps: [...el.querySelectorAll('.ph')].map(e => byEl.get(e)) }));
+
+function placeClip() {
+  // the paper-coloured copy of the title shows only inside the print
+  const fr = cvPrint.getBoundingClientRect(), st = cover.querySelector('.stage').getBoundingClientRect();
+  cvClip.style.clipPath = `inset(${fr.top - st.top}px ${st.right - fr.right}px ${st.bottom - fr.bottom}px ${fr.left - st.left}px)`;
+}
+
+let lastY = -1, raf = 0;
+function tick(force) {
+  raf = 0;
+  const y = scrollY;
+  if (!force && y === lastY) return; lastY = y;
+
+  // cover: title drifts down behind Percy, plate settles, colour spreads from his face
+  {
+    const p = prog(cover), k = RM ? 0 : 1;
+    const tY = ease(seg(p, 0, 1)) * 14 * k, pS = 1.07 - .07 * ease(seg(p, 0, .9)) * k + (k ? 0 : -.07), cS = 1 + .045 * ease(seg(p, 0, .9)) * k;
+    cvPlate.style.transform = `scale(${RM ? 1 : pS})`;
+    cvCut.style.transform = `scale(${cS})`;
+    cvT1.style.transform = cvT2.style.transform = `translateY(${tY}vh)`;
+    const c = ease(seg(p, .08, .78));
+    cvP.set(c); cvC.set(c);
+    head.classList.toggle('hide', p < .35 && y < VH * .5);
+  }
+  // paddock: the wheat rises in front of the team
+  {
+    const p = prog(paddock), k = RM ? 0 : 1;
+    pdFront.style.transform = `scale(${1 + .06 * ease(seg(p, .05, 1)) * k})`;
+    pdBack.style.transform = `scale(${1.04 - .04 * ease(seg(p, 0, 1)) * k})`;
+    const c = ease(seg(p, .0, .7)); pdB.set(c); pdF.set(c);
+  }
+  // harvest: sideways
+  {
+    const p = prog(harvest);
+    const max = track.scrollWidth - VW;
+    track.style.transform = `translateX(${-max * ease(seg(p, .03, .97)) * (RM ? 1 : 1)}px)`;
+    for (const tp of trackPrints) {
+      const r = tp.el.getBoundingClientRect(), cx = (r.left + r.width / 2) / VW;
+      tp.set(ease(seg(1.05 - cx, 0, .55)));
+    }
+  }
+  // sky writing: words appear behind the team, then the team turns
+  {
+    const p = prog(sky), k = RM ? 0 : 1;
+    skPlate.style.transform = `scale(${1.06 - .06 * ease(p) * k})`;
+    skCut.style.transform = `scale(${1 + .03 * ease(p) * k})`;
+    skWords.forEach((w, i) => w.classList.toggle('on', p > .14 + i * .14));
+    const c = ease(seg(p, .02, .6)); skP.set(c); skC.set(c); skF.set(1);
+    const turn = p > .8; skFlip.classList.toggle('on', turn); skCap.style.opacity = turn ? 1 : 0;
+  }
+  // battery: develops man by man, then the hats come off
+  {
+    const p = prog(battery);
+    bA.set(ease(seg(p, .06, .62))); bB.set(1);
+    btL1.classList.toggle('on', p > .04 && p < .66);
+    btB.classList.toggle('on', p > .7);
+    btL2.classList.toggle('on', p > .76);
+  }
+  // flip pairs: two frames, one moment apart
+  for (const f of flips) {
+    const r = f.el.getBoundingClientRect(), c = (r.top + r.height / 2) / VH;
+    const dev = ease(seg(1.0 - c, 0, .45)); f.ps.forEach(pp => pp.set(dev));
+    f.el.classList.toggle('b', c < .42);
+  }
+  // free prints develop as they rise through the screen
+  for (const pr of prints) {
+    if (pr.manual) continue;
+    const r = pr.el.getBoundingClientRect(); if (r.bottom < -50 || r.top > VH + 50) continue;
+    const c = (r.top + r.height * .45) / VH;
+    pr.set(ease(seg(.95 - c, 0, .5)));
+  }
+  // running head
+  for (let i = sections.length - 1; i >= 0; i--) {
+    if (sections[i].getBoundingClientRect().top < VH * .35) {
+      const s = sections[i]; if (headCh.textContent !== s.dataset.ch) { headCh.textContent = s.dataset.ch; headYr.textContent = s.dataset.yr; }
+      break;
+    }
+  }
+  manageGL();
+}
+const req = () => { if (!raf) raf = requestAnimationFrame(() => tick()); };
+addEventListener('scroll', req, { passive: true });
+addEventListener('resize', () => { VH = innerHeight; VW = innerWidth; placeClip(); prints.forEach(p => { p.fit = getComputedStyle(p.img).objectFit; p.size(); }); tick(true); });
+document.fonts && document.fonts.ready.then(() => { placeClip(); tick(true); });
+placeClip(); tick(true);
+window.__gd = { prints, tick };
+})();
+</script>
+</body>
+</html>

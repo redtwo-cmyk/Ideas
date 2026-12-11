@@ -770,7 +770,7 @@ const CP2={rock:cPart(new THREE.DodecahedronGeometry(1,0),'#ffffff',60),peb:cPar
   const clear=(u,v,m=0)=>((u+0.3)/(4.3+m))**2+((v+0.4)/(2.7+m))**2<1||pathD(u,v)<0.6+m;
   const inD=(u,v)=>Math.abs(u-0.1)/10+Math.abs(v+0.45)/7.2<1;
   const put=(k,u,v,sx,sy,sz,ry,c,rx=0,rz=0,y=0)=>{const m=CP2[k];if(cnt[k]>=m.count+1e9||cnt[k]>=m.instanceMatrix.count)return;const [mx,my]=uvMap(u,v);dummy.position.set(mx-WM/2,y,my-HM/2);dummy.userData.mx=mx;dummy.userData.my=my;dummy.scale.set(sx,sy,sz);dummy.rotation.set(rx,ry,rz);dummy.updateMatrix();
-    m.setMatrixAt(cnt[k],dummy.matrix);m.setColorAt(cnt[k],col(c));m.userData.at=m.userData.at||[];m.userData.at[cnt[k]]=[mx,my,y];cnt[k]++};
+    m.setMatrixAt(cnt[k],dummy.matrix);m.setColorAt(cnt[k],col(c));m.userData.at=m.userData.at||[];m.userData.at[cnt[k]]=[mx,my,y,(elev(mx,my)-BASE)*EX,micro(mx,my)];cnt[k]++};
   const ROCK=['#ADA595','#9E988A','#B7AD98','#918C80','#A89C88'],GRN=['#5F7A4E','#6C8757','#56704A','#7A8F5C','#647D52','#8A9A64'],FLW=['#C8505A','#D9B23C','#9C6FB0','#E7A9B5','#F2E3B3'];
   for(let n=0;n<620;n++){const u=(rnd()*2-1)*10,v=(rnd()*2-1)*7.2-0.45;if(!inD(u,v))continue;
     const r=rnd();
@@ -797,7 +797,7 @@ const CP2={rock:cPart(new THREE.DodecahedronGeometry(1,0),'#ffffff',60),peb:cPar
 let campMicro=-1;
 function placeCamp(){ // settle every camp prop onto the ground as it is drawn now (the fine relief only exists up close)
   if(Math.abs(MICRO-campMicro)<0.02)return;campMicro=MICRO;
-  for(const k in CP2){const m=CP2[k],at=m.userData.at||[];for(let i=0;i<m.count;i++){m.getMatrixAt(i,dummy.matrix);dummy.matrix.decompose(dummy.position,dummy.quaternion,dummy.scale);const [mx,my,y]=at[i];dummy.position.y=hgt(mx,my)+y;dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)}m.instanceMatrix.needsUpdate=true}}
+  for(const k in CP2){const m=CP2[k],at=m.userData.at||[];for(let i=0;i<m.count;i++){m.getMatrixAt(i,dummy.matrix);dummy.matrix.decompose(dummy.position,dummy.quaternion,dummy.scale);const a=at[i];dummy.position.y=a[3]+MICRO*a[4]+a[2];dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)}m.instanceMatrix.needsUpdate=true}}
 
 /* light: the sun crosses the northern sky */
 const hemi=new THREE.HemisphereLight('#EEF6F2','#6B7A5A',0.66);scene.add(hemi);
@@ -979,8 +979,14 @@ function loop(now){const dt=Math.min(0.25,(now-lastT)/1000);lastT=now;const k=RM
   if(campAnim)need=true;
   if(Math.abs(ds)>1e-5||need){s+=Math.abs(ds)<1e-5?ds:ds*k;update();renderer.render(scene,camera);need=false}
   requestAnimationFrame(loop)}
+/* warm-up: draw the camp and the ending once before the page appears, so every shader is compiled
+   and every buffer is on the GPU before the scroll reaches them */
+{const keep=s;for(const v of[.51,.535,.99]){s=v;try{update();renderer.render(scene,camera)}catch(e){console.warn('warm-up',e)}}s=keep;need=true}
 update();renderer.render(scene,camera);requestAnimationFrame(loop);
-window.__st={setS:v=>{s=sT=v;need=true},stateAt,sOfD};
+// once the figures arrive, compile their materials too (they load after the first frame)
+let figWarm=false;const figCheck=setInterval(()=>{if(walkers.every(w=>w.acts.crawl)&&!figWarm){figWarm=true;clearInterval(figCheck);const keep=s;
+  const go=()=>{s=.51;update();renderer.compile(scene,camera);s=keep;need=true};(window.requestIdleCallback||setTimeout)(go)}},500);
+window.__st={setS:v=>{s=sT=v;need=true},stateAt,sOfD,upd:v=>{const t=performance.now();s=v;update();return performance.now()-t}};
 /* the download: inside the Claude viewer it goes through the downloads capability; elsewhere the plain link works */
 let dl=null;try{window.claude&&window.claude.use&&window.claude.use('downloads').then(n=>{dl=n}).catch(()=>{})}catch(e){}
 document.querySelector('.cta').addEventListener('click',async e=>{if(!dl)return;e.preventDefault();

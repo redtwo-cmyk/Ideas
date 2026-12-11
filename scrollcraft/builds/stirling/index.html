@@ -531,7 +531,8 @@ function paint(){
   for(const Ls of D.streams){line(pg,Ls,PK);pg.strokeStyle='#9DBDB4';pg.lineWidth=1.2;pg.stroke()}
   line(pg,D.route.map(c=>[c[0],c[1]]),PK);pg.strokeStyle='#EE7A22';pg.lineWidth=small?2.2:3;pg.setLineDash([7,5]);pg.stroke();pg.setLineDash([]);
   pg.fillStyle='#2C4A3A';pg.font=`500 ${small?13:18}px "Instrument Sans", system-ui, sans-serif`;
-  for(const [n,e,c] of D.peaks){if(!/Bluff Knoll$|Ellen|Pyungoorup|Isongerup Peak|Arrow$|Coyanarup|Moir/.test(n))continue;const [x,y]=P(c,PK);pg.beginPath();pg.moveTo(x,y-5);pg.lineTo(x+5,y+4);pg.lineTo(x-5,y+4);pg.closePath();pg.fill();pg.fillText(n.toUpperCase(),x+9,y+4)}
+  for(const [n,e,c] of D.peaks){if(!/Bluff Knoll$|Ellen|Pyungoorup|Isongerup Peak|Arrow$|Coyanarup|Moir/.test(n))continue;const [x,y]=P(c,PK);pg.save();pg.translate(x,y);pg.rotate(Math.PI); /* the camera looks from the north, so names are set to read from that side */
+    pg.beginPath();pg.moveTo(0,-5);pg.lineTo(5,4);pg.lineTo(-5,4);pg.closePath();pg.fill();pg.fillText(n.toUpperCase(),9,4);pg.restore()}
 }
 
 let world=null;
@@ -945,8 +946,8 @@ function update(){
   const heroMist=Math.max(0,1-s/0.08);$('mistF').style.opacity=(heroMist*0.45).toFixed(3);$('mistB').style.opacity=(heroMist*0.4).toFixed(3);
   if(!RM){$('mistF').style.transform=`translate3d(${(-(s*700)%900).toFixed(1)}px,${(-(s*900)%900).toFixed(1)}px,0)`;$('mistB').style.transform=`translate3d(${((s*260)%1400).toFixed(1)}px,${(-(s*300)%1400).toFixed(1)}px,0)`}
   // the faint topo behind the page drifts with the walk
-  {const sc2=Math.max(innerWidth,innerHeight)*3/PS;topo.style.width=(PS*sc2)+'px';topo.style.height=(PH*sc2)+'px';const fx=(win.cx+WM/2)/WM,fz=(win.cz+HM/2)/HM;
-   topo.style.transform=`translate3d(${(innerWidth/2-fx*PS*sc2*0.7-PS*sc2*0.15).toFixed(1)}px,${(innerHeight/2-fz*PH*sc2*0.7-PH*sc2*0.15).toFixed(1)}px,0)`}
+  {const sc2=Math.max(innerWidth,innerHeight)*3/PS;topo.style.width=(PS*sc2)+'px';topo.style.height=(PH*sc2)+'px';const fx=1-(win.cx+WM/2)/WM,fz=1-(win.cz+HM/2)/HM; // the sheet behind the page is turned to match the 3D view
+   topo.style.transform=`translate3d(${(innerWidth/2-fx*PS*sc2*0.7-PS*sc2*0.15).toFixed(1)}px,${(innerHeight/2-fz*PH*sc2*0.7-PH*sc2*0.15).toFixed(1)}px,0) translate(${(PS*sc2).toFixed(1)}px,${(PH*sc2).toFixed(1)}px) rotate(180deg)`}
   // copy, scrims, pins
   let sl=0,srr=0;
   blocks.forEach((B,k)=>{const o=winOp(B,s);B.el.style.opacity=o.toFixed(3);

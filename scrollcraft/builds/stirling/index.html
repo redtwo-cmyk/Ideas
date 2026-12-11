@@ -598,7 +598,8 @@ if(THREE.GLTFLoader)walkers.forEach(w=>loadFig(w).catch(e=>console.warn('figure 
 function tentOf(c){const t=new THREE.Group(),dm=new THREE.Mesh(new THREE.SphereGeometry(1.1,18,9,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:c,emissive:'#000000'}));dm.scale.set(1.4,0.8,1);dm.castShadow=true;t.add(dm);
   const door=new THREE.Mesh(new THREE.CircleGeometry(0.5,14,0,Math.PI),new THREE.MeshBasicMaterial({color:'#4F5753'}));door.position.set(1.52,0,0);door.rotation.y=Math.PI/2;t.add(door);
   t.userData.dome=dm;t.scale.setScalar(HS*0.9);t.visible=false;block.add(t);return t}
-const tents=[tentOf('#C9D79A'),tentOf('#9FB3B0')];
+const tents=[tentOf('#CBDB8C'),tentOf('#F2A22B')]; // Chris: light green dome. Phil: yellow one-pole tent
+{const dm=tents[1].userData.dome,g=new THREE.ConeGeometry(1.15,1.45,4,1);g.rotateY(Math.PI/4);g.translate(0,0.72,0);dm.geometry=g;dm.scale.set(1.5,1,0.95);}
 const glow=new THREE.PointLight('#FFD39A',0,700,2);block.add(glow);
 {const cp=R[CAMP],h=headAt(DC),pv=[-Math.sin(h),Math.cos(h)];
   [[45,70],[-25,95]].forEach(([u,v],k)=>{const mx=cp[0]+Math.cos(h)*u+pv[0]*v,my=cp[1]+Math.sin(h)*u+pv[1]*v;tents[k].position.copy(v3(mx,my,-1));tents[k].rotation.y=-h+(k?0.5:-0.3)});

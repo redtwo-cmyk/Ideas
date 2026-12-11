@@ -49,6 +49,11 @@ body{margin:0;color:var(--ink);font-family:var(--sc-font-text);overflow-x:clip}
 .mast{position:fixed;z-index:10;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:clamp(14px,2.2vw,28px) var(--sc-gutter);pointer-events:none}
 .mark{pointer-events:auto;font:500 17px/1.1 var(--sc-font-display);font-variation-settings:"SOFT" 100,"opsz" 24;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
 .mark small{display:block;margin-top:4px;font:500 11px/1 var(--sc-font-text);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.mastL{display:flex;flex-direction:column;align-items:flex-start}
+.play{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:7px;margin-top:12px;min-height:30px;padding:0 12px 0 9px;border-radius:999px;border:1px solid color-mix(in oklab,var(--ink) 20%,transparent);font:500 10px/1 var(--sc-font-text);letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);opacity:.85;transition:color 160ms var(--sc-ease-out),border-color 160ms var(--sc-ease-out),opacity 160ms}
+.play svg{width:12px;height:12px}.play .i-pause{display:none}.play[aria-pressed="true"] .i-pause{display:block}.play[aria-pressed="true"] .i-play{display:none}
+@media (hover:hover) and (pointer:fine){.play:hover{color:var(--ink);border-color:color-mix(in oklab,var(--ink) 45%,transparent);opacity:1}}
+.play:focus-visible{outline:2px solid var(--sc-accent);outline-offset:3px}
 .log{display:grid;grid-template-columns:repeat(4,auto);gap:2px 22px;text-align:right;font-variant-numeric:tabular-nums;margin-right:clamp(40px,5vw,84px)}
 .log dt{font:500 10.5px/1 var(--sc-font-text);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);grid-row:1}
 .log dd{margin:0;font:400 clamp(18px,1.6vw,24px)/1.1 var(--sc-font-display);font-variation-settings:"SOFT" 50,"opsz" 36;color:var(--ink);grid-row:2;letter-spacing:-.01em}
@@ -147,7 +152,10 @@ body{margin:0;color:var(--ink);font-family:var(--sc-font-text);overflow-x:clip}
 <div class="scrim scrim--trail" id="scrimR" aria-hidden="true"></div>
 
 <header class="mast">
-  <a class="mark" href="#top">Stirling Range<small>Ridge walk · 3–4 October 2026</small></a>
+  <div class="mastL">
+    <a class="mark" href="#top">Stirling Range<small>Ridge walk · 3–4 October 2026</small></a>
+    <button class="play" id="play" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M5 3.5v9l7.5-4.5z" fill="currentColor"/><path class="i-pause" d="M4.5 3.5h2.4v9H4.5zM9.1 3.5h2.4v9H9.1z" fill="currentColor"/></svg><span id="playL">Play the walk</span></button>
+  </div>
   <dl class="log" aria-label="Field log at this point of the walk">
     <dt>Day</dt><dd id="lgY">1</dd>
     <dt>Time</dt><dd id="lgT">08:01</dd>
@@ -397,6 +405,20 @@ function drawChain(){const r=chainSvg.getBoundingClientRect();chH=r.height||400;
 stopsEl.innerHTML=STOPS.map(([n],k)=>`<li><button type="button" data-k="${k}" aria-label="Walk to: ${n}">${n}</button></li>`).join('');
 stopsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const max=document.documentElement.scrollHeight-innerHeight;scrollTo({top:sOfStop(STOPS[+b.dataset.k])*max,behavior:RM?'auto':'smooth'})});
 drawChain();
+
+/* play: walks the whole page by itself, easing off where there is something to read; any touch, wheel or key hands control back */
+{const btn=$('play'),lab=$('playL');let playing=false,pos=0,last=0;
+  const maxY=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  function set(on,label){playing=on;btn.setAttribute('aria-pressed',String(on));lab.textContent=label}
+  function step(now){if(!playing)return;const dt=Math.max(0,Math.min(0.1,(now-last)/1000));last=now;const m=maxY(),f=pos/m;
+    const reading=blocks.some(B=>winOp(B,f)>0.85),rate=(reading?0.5:1)/88;
+    pos=Math.min(m,pos+rate*m*dt);scrollTo({top:pos,behavior:'instant'});
+    if(pos>=m-1){set(false,'Play again');return}requestAnimationFrame(step)}
+  btn.addEventListener('click',()=>{if(playing){set(false,'Play the walk');return}
+    const m=maxY();pos=scrollY>=m-2?0:scrollY;if(pos==0)scrollTo({top:0,behavior:'instant'});set(true,'Pause');last=performance.now();requestAnimationFrame(step)});
+  const stop=e=>{if(playing&&!(e.target&&e.target.closest&&e.target.closest('#play')))set(false,'Play the walk')};
+  for(const ev of['wheel','touchstart','pointerdown'])addEventListener(ev,stop,{passive:true});
+  addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp',' ','Home','End'].includes(e.key))stop(e)})}
 
 /* ---------------- painting: the land, the class map for props, and the paper sheet ---------------- */
 const TS=small?2048:4096,K=TS/WM,TH=Math.round(HM*K);

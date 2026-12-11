@@ -1,0 +1,57 @@
+{
+  "schema_version": 2,
+  "project_name": "stirling-orangecap",
+  "folder": "20261211_015502_stirling-orangecap_94bc",
+  "root_task_id": "01a262cf-ad58-7126-ac36-0d88cc0e5a28",
+  "created_at": "2026-12-11T01:55:02.003Z",
+  "updated_at": "2026-12-11T01:57:12.871Z",
+  "tasks": [
+    {
+      "task_id": "01a262cf-ad58-7126-ac36-0d88cc0e5a28",
+      "task_type": "image-to-3d",
+      "resource": "image-to-3d",
+      "endpoint": "/openapi/v1/image-to-3d",
+      "stage": "image-to-3d",
+      "parent_task_id": null,
+      "status": null,
+      "files": [],
+      "task_json": null,
+      "operation_id": "2c4ddb22-2baa-4c09-a8ef-eb915b2bfefc",
+      "created_at": "2026-12-11T01:55:13.023Z",
+      "updated_at": "2026-12-11T01:55:13.023Z"
+    },
+    {
+      "task_id": "01a262cf-ad58-7126-ac36-0d88cc0e5a28",
+      "task_type": "image-to-3d",
+      "resource": "image-to-3d",
+      "endpoint": "/openapi/v1/image-to-3d",
+      "stage": "model",
+      "parent_task_id": null,
+      "status": "SUCCEEDED",
+      "files": [
+        "hiker.glb",
+        "thumb.png"
+      ],
+      "task_json": "task_01a262cf-ad58-7126-ac36-0d88cc0e5a28.json",
+      "operation_id": null,
+      "created_at": "2026-12-11T01:56:44.638Z",
+      "updated_at": "2026-12-11T01:57:12.156Z"
+    },
+    {
+      "task_id": "01a262d1-3467-73e1-b119-172e9a020cae",
+      "task_type": "rig",
+      "resource": "rigging",
+      "endpoint": "/openapi/v1/rigging",
+      "stage": "rigging",
+      "parent_task_id": "01a262cf-ad58-7126-ac36-0d88cc0e5a28",
+      "status": "SUCCEEDED",
+      "files": [
+        "walking.glb"
+      ],
+      "task_json": "task_01a262d1-3467-73e1-b119-172e9a020cae.json",
+      "operation_id": "5a6f9658-484d-4fa6-901e-1eb0d1ba8327",
+      "created_at": "2026-12-11T01:56:51.149Z",
+      "updated_at": "2026-12-11T01:57:12.871Z"
+    }
+  ]
+}

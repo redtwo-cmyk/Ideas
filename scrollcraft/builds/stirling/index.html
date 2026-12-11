@@ -55,7 +55,7 @@ body{margin:0;color:var(--ink);font-family:var(--sc-font-text);overflow-x:clip}
 .log dd small{font:500 11px var(--sc-font-text);color:var(--ink-soft);margin-left:3px;letter-spacing:.04em}
 
 .copy{position:fixed;inset:0;z-index:7;pointer-events:none}
-.scrim{position:fixed;top:0;bottom:0;width:min(44rem,48vw);z-index:6;pointer-events:none;opacity:0}
+.scrim{position:fixed;top:0;bottom:0;width:min(44rem,48vw);z-index:6;pointer-events:none;opacity:0;-webkit-mask-image:linear-gradient(180deg,#000 58%,transparent 80%);mask-image:linear-gradient(180deg,#000 58%,transparent 80%)}
 .scrim--lead{left:0;background:linear-gradient(90deg,color-mix(in oklab,var(--sky-b) 90%,transparent) 0%,color-mix(in oklab,var(--sky-b) 66%,transparent) 52%,transparent 100%)}
 .scrim--trail{right:0;background:linear-gradient(270deg,color-mix(in oklab,var(--sky-b) 90%,transparent) 0%,color-mix(in oklab,var(--sky-b) 66%,transparent) 52%,transparent 100%)}
 .b{position:absolute;opacity:0;will-change:opacity,transform;width:min(26rem,32vw)}
@@ -109,6 +109,7 @@ body{margin:0;color:var(--ink);font-family:var(--sc-font-text);overflow-x:clip}
 .chain button[aria-current="true"]{color:var(--ink)}
 @media (hover:hover) and (pointer:fine){.chain button:hover{color:var(--ink)}}
 .spacer{position:relative;z-index:0;height:1700vh}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .load{position:fixed;left:50%;top:44%;translate:-50% -50%;z-index:2;font:italic 400 17px var(--sc-font-display);color:var(--ink-soft);transition:opacity 500ms}
 .ready .load{opacity:0}
 
@@ -123,7 +124,7 @@ body{margin:0;color:var(--ink);font-family:var(--sc-font-text);overflow-x:clip}
   .pair .card{width:min(8.5rem,40vw)}
   .card figcaption{font-size:12px;padding:6px 2px 7px}
   .b p{font-size:15px;margin-top:9px}
-  .scrim--lead,.scrim--trail{left:0;right:0;width:auto;top:auto;height:70vh;bottom:0;background:linear-gradient(0deg,color-mix(in oklab,var(--sky-b) 94%,transparent) 0%,color-mix(in oklab,var(--sky-b) 80%,transparent) 55%,transparent 100%)}
+  .scrim--lead,.scrim--trail{-webkit-mask-image:none;mask-image:none;left:0;right:0;width:auto;top:auto;height:70vh;bottom:0;background:linear-gradient(0deg,color-mix(in oklab,var(--sky-b) 94%,transparent) 0%,color-mix(in oklab,var(--sky-b) 80%,transparent) 55%,transparent 100%)}
   .chain{right:10px;width:30px;top:96px;bottom:30px}
   .chain li button{opacity:0;pointer-events:none}.chain li[data-cur] button{opacity:1}
   .finale-stats{gap:10px 24px}.finale-stats dd{font-size:22px}
@@ -281,6 +282,10 @@ body{margin:0;color:var(--ink);font-family:var(--sc-font-text);overflow-x:clip}
   </section>
 </main>
 
+<ul class="sr" aria-label="More photos from the walk">
+  <li>The trailhead gate with its signs.</li><li>Chris, nearly on top of the ridge.</li><li>A rocky peak among the tors.</li><li>A narrow cleft between rock walls.</li><li>A gap between rock towers.</li><li>The ridge in afternoon light.</li><li>Sun flaring over the ridge.</li><li>The ridge in silhouette at dusk.</li>
+  <li>Bluff Knoll under a mackerel sky.</li><li>A cairn with Bluff Knoll beyond.</li><li>Chris pointing at Bluff Knoll.</li><li>Phil standing on a rock.</li><li>The cliffs of Bluff Knoll.</li><li>Phil behind a grass tuft near the top.</li>
+</ul>
 <nav class="chain" aria-label="Points along the walk">
   <svg id="chainSvg" aria-hidden="true"></svg>
   <ol id="stops"></ol>
@@ -599,6 +604,40 @@ const glow=new THREE.PointLight('#FFD39A',0,700,2);block.add(glow);
   [[45,70],[-25,95]].forEach(([u,v],k)=>{const mx=cp[0]+Math.cos(h)*u+pv[0]*v,my=cp[1]+Math.sin(h)*u+pv[1]*v;tents[k].position.copy(v3(mx,my,-1));tents[k].rotation.y=-h+(k?0.5:-0.3)});
   glow.position.copy(v3(cp[0]+pv[0]*80,cp[1]+pv[1]*80,40))}
 
+
+/* prints on the table: more photos drop beside the model as you pass where they were taken, and pile up in two corners */
+const TBL=[['t01',.35,'The gate, and the rules.'],['t02',10.9,'Me, nearly on top.'],['t03',12.1,'Tors everywhere you look.'],['t04',12.95,'Through the cleft.'],['t05',13.45,'Squeezing between towers.'],['t06',13.95,'The ridge, still going.'],['t07',14.4,'Sun dropping off the ridge.'],['t08','s.472','Dusk at the col.'],
+  ['t09',15.6,'The Bluff, under a mackerel sky.'],['t10',16.9,'A cairn, and the Bluff beyond.'],['t11',17.6,'That one. We go up that.'],['t12',19.1,'Phil, king of the rock.'],['t13',20.3,'The cliffs of the Bluff.'],['t14',21.55,'Phil, nearly there.']];
+const table=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShadowMaterial({opacity:0.16}));table.rotation.x=-Math.PI/2;table.receiveShadow=true;table.scale.set(9000,9000,1);scene.add(table);
+const prints=TBL.map(([f,w,cap],k)=>{const s0=typeof w=='string'?+w.slice(1):sOfD(kmD(w));
+  const g=new THREE.Group(),back=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:'#FBFBF6'}));back.castShadow=true;back.receiveShadow=true;g.add(back);
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true}));face.rotation.x=-Math.PI/2;g.add(face);
+  g.visible=false;scene.add(g);
+  const P2={g,back,face,s0,side:k%2,yaw:(hash(k,3)-0.5)*0.5,ready:false,ar:1.25};
+  const im2=new Image();im2.onload=()=>{document.fonts.load('italic 30px Fraunces').catch(()=>{}).then(()=>{const pw=im2.width,ph=im2.height,b=Math.round(pw*0.05),cb=Math.round(pw*0.16),c=mk(pw+b*2,ph+b+cb),x=c.getContext('2d');
+    x.fillStyle='#FBFBF6';x.fillRect(0,0,c.width,c.height);x.drawImage(im2,b,b);x.fillStyle='#3B4A40';x.font=`italic 400 ${Math.round(pw*0.052)}px Fraunces, Georgia, serif`;x.fillText(cap,b*1.2,ph+b+cb*0.58);
+    const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();face.material.map=t;face.material.needsUpdate=true;P2.ar=c.height/c.width;P2.ready=true;need=true})};
+  im2.src=`assets/${f}.webp`;return P2});
+const bounce=p=>{p=clamp(p);return p<0.72?(p/0.72)**2:1-0.06*Math.sin((p-0.72)/0.28*Math.PI)};
+function placePrints(win,ax,fade,floorY,nt){const pt=port(),pv=[-ax.y,ax.x];
+  const cw2=win.F*(pt?0.5:0.42);
+  table.position.set(win.cx,floorY,win.cz);table.visible=fade>0.01;
+  prints.forEach((P2,k)=>{const on=P2.ready&&s>=P2.s0&&fade>0.01;
+    // how many later prints on the same side have landed on top of this one
+    let above=0,pushT=1e9;for(const Q of prints)if(Q!==P2&&Q.side==P2.side&&Q.s0>P2.s0&&s>=Q.s0){above++;if(above==3)pushT=Q.s0}
+    const gone=clamp((s-pushT)/0.008);
+    P2.g.visible=on&&gone<1;if(!P2.g.visible)return;
+    const p=clamp((s-P2.s0)/0.011),sd=P2.side?1:-1;
+    let u,v;if(pt){u=win.F*1.32+above*20;v=sd*win.B*0.36}else{u=sd*win.F*0.9;v=win.B*0.9}
+    u+=sd*above*cw2*0.08;v-=above*cw2*0.05;
+    const x=win.cx+ax.x*u+pv[0]*v,z=win.cz+ax.y*u+pv[1]*v;
+    const w2=cw2,h2=cw2*P2.ar,lift=(1-bounce(p))*w2*1.2+(3-above)*5+2+gone*w2*0.3;
+    P2.back.scale.set(w2,3,h2);P2.face.scale.set(w2,h2,1);P2.face.position.y=1.6;
+    P2.g.position.set(x+sd*gone*w2*0.8,floorY+lift,z);
+    const camYaw=Math.atan2(camera.position.x-x,camera.position.z-z);
+    P2.g.rotation.set((1-p)*0.55,camYaw+P2.yaw+(1-p)*sd*0.7,0,'YXZ');
+    const o=fade*(1-gone);P2.face.material.opacity=o;P2.back.material.transparent=o<1;P2.back.material.opacity=o;
+    P2.face.material.color.setScalar(1-0.5*nt)})}
 /* light: the sun crosses the northern sky */
 const hemi=new THREE.HemisphereLight('#EEF6F2','#6B7A5A',0.66);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#FFF4E0',0.9);sun.castShadow=true;sun.shadow.mapSize.set(small?1024:2048,small?1024:2048);sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.6;scene.add(sun,sun.target);
@@ -695,6 +734,7 @@ function update(){
   sun.color.set('#FFF4E0').lerp(col('#FFB27A'),Math.min(1,warm));sun.intensity=(0.3+0.7*Math.min(1,elv*2.2))*(1-nt);
   hemi.intensity=0.66-0.42*nt;hemi.color.set('#EEF6F2').lerp(col('#5B6AA6'),nt);hemi.groundColor.set('#6B7A5A').lerp(col('#1B2033'),nt);moon.intensity=0.5*nt;
   glow.intensity=nt*2.2*(pitch>0&&strike>0?1:0);tents.forEach(tn=>tn.userData.dome.material.emissive.set('#000').lerp(col('#7A5A1C'),nt*0.9));
+  placePrints(win,ax2,(1-heroK)*(1-ease(peakK*1.6))*(1-ease(finK*1.6))*ease((relief-0.85)/0.15),(win.bE-BASE)*EX*block.scale.y-0.5,nt);
   // mist: the hero's front and back planes
   const heroMist=Math.max(0,1-s/0.08);$('mistF').style.opacity=(heroMist*0.45).toFixed(3);$('mistB').style.opacity=(heroMist*0.4).toFixed(3);
   if(!RM){$('mistF').style.transform=`translate3d(${(-(s*700)%900).toFixed(1)}px,${(-(s*900)%900).toFixed(1)}px,0)`;$('mistB').style.transform=`translate3d(${((s*260)%1400).toFixed(1)}px,${(-(s*300)%1400).toFixed(1)}px,0)`}
@@ -707,7 +747,7 @@ function update(){
     const mid=B.hero?0:(B.fin?1:(s-B.a)/(B.b-B.a));B.el.style.transform=`translateY(${((0.5-clamp(mid))*3).toFixed(2)}vh)`;
     B.el.style.pointerEvents=o>0.5?'auto':'none';B.el.style.visibility=o<0.002?'hidden':'visible';
     if(B.side=='L')sl=Math.max(sl,o);else if(B.side=='R')srr=Math.max(srr,o);else sl=Math.max(sl,o*0.6);
-    if(pinPts[k]){const gEl=$('pin'+k);gEl.setAttribute('opacity',(o*0.95).toFixed(3));if(o>0.01){const card=B.el.querySelector('.card');const r=card.getBoundingClientRect();const pp=pinPts[k];const [x,y]=scr(tmpV.set(pp.mx-WM/2,(hgt(pp.mx,pp.my)+8)*block.scale.y,pp.my-HM/2));
+    if(pinPts[k]){const gEl=$('pin'+k),pq=pinPts[k],ddx=pq.mx-WM/2-win.cx,ddz=pq.my-HM/2-win.cz,uu=ddx*ax2.x+ddz*ax2.y,vv=-ddx*ax2.y+ddz*ax2.x,inside=Math.abs(uu)/(uu>0?win.F:win.Bk)+Math.abs(vv)/win.B<1;gEl.setAttribute('opacity',(o*0.95*(inside?1:0)).toFixed(3));if(o>0.01){const card=B.el.querySelector('.card');const r=card.getBoundingClientRect();const pp=pinPts[k];const [x,y]=scr(tmpV.set(pp.mx-WM/2,(hgt(pp.mx,pp.my)+8)*block.scale.y,pp.my-HM/2));
       const narrow=innerWidth<760,axp=narrow?r.left+r.width/2:(B.side=='L'?r.right:r.left),ayp=narrow?r.top:r.top+r.height*0.4;
       const ln=gEl.querySelector('line');ln.setAttribute('x1',axp);ln.setAttribute('y1',ayp);ln.setAttribute('x2',x);ln.setAttribute('y2',y);const c=gEl.querySelector('circle');c.setAttribute('cx',x);c.setAttribute('cy',y)}}});
   $('scrimL').style.opacity=(sl*0.95).toFixed(3);$('scrimR').style.opacity=(srr*0.95).toFixed(3);

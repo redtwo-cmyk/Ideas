@@ -29,6 +29,7 @@ changes only grammar and world will fail it.
 | Build | Grammar | Nav treatment | Hero device | Act-sequence shape | Close pattern | Signature move | World | Port |
 |---|---|---|---|---|---|---|---|---|
 | knockanaffrin | Continuous world (hand-built: live WebGL world, not video legs) | Field log (clock, km, metres climbed from the GPX) top right + elevation-profile rail across the whole scroll, waypoints clickable | Paper contour map of the real terrain under mist, title between mist planes; scroll turns paper into painted landscape | 1 fixed world, 11 copy windows, 11.5vh spacer, longest window = night (peak) | Arrival at the start point in the same world; real stats + GPX download in the lead column, held | Scroll is the walk: hiker walks the real GPX at its real timestamps, trail inks behind, photos pinned to the mountain by hairlines | Cut-paper 3D relief model + graded phone photos | 4500 |
+| stirling | Continuous world, moving aperture (live WebGL: a diamond window travels the real terrain instead of a fixed table model) | Vertical surveyor's chain down the right edge (km ticks, ridge profile beside it, moon at camp, stops clickable) + 4-cell field log (day, time, km, m) | Flat contour sheet of the whole range; the diamond, already painted, lifts out of a hole in the sheet into 3D | Two legs mirrored around a short night hinge; peak = Bluff Knoll summit (largest copy span), window stretches back over the ridge; 17vh spacer | The diamond grows to hold the whole route, walked line drawn wide; real stats + GPX download, held | Two rigged walkers (Chris, Phil) keep pace and swap the lead while the ground slides through a diamond whose cut-paper walls are recomputed every frame | Cut-paper diamond of real terrain, fine shader contours, graded phone photos | 4500 |
 
 *(empty: your first build has nothing to clear, so build whatever the interview
 points at. From the second onwards, this table is the constraint.)*
@@ -45,6 +46,9 @@ as a constraint, so writing them down is the whole point.
 - Continuous world built on a live 3D model with a scroll-to-clock track (knockanaffrin).
 - Elevation-profile rail as nav; field-log readout as chrome.
 - Signature: scroll is the walk (GPX-timed figure + inking trail).
+- Moving-aperture world: a clipped diamond window that travels the terrain, walls rebuilt per frame (stirling).
+- Vertical km chain as nav (stirling).
+- Hero: block lifting out of a hole in a flat contour sheet (stirling).
 
 ---
 

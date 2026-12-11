@@ -60,6 +60,12 @@ body{margin:0;color:var(--ink);font-family:var(--sc-font-text);overflow-x:clip}
 .log dd small{font:500 11px var(--sc-font-text);color:var(--ink-soft);margin-left:3px;letter-spacing:.04em}
 
 .copy{position:fixed;inset:0;z-index:7;pointer-events:none}
+.fin{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;opacity:0;overflow:visible}
+.fin path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fin-c{stroke:#16301F;stroke-width:8.5px}
+.fin-r{stroke:#F26A1B;stroke-width:4.2px}
+.fin-dot{fill:#16301F}.fin-in{fill:#FFF3E2}
+.fin-t{font:700 11px/1 var(--sc-font-text);letter-spacing:.12em;text-transform:uppercase;fill:#16301F;paint-order:stroke;stroke:#F6F7F0;stroke-width:4px;stroke-linejoin:round}
 .scrim{position:fixed;top:0;bottom:0;width:min(44rem,48vw);z-index:6;pointer-events:none;opacity:0;-webkit-mask-image:linear-gradient(180deg,#000 58%,transparent 80%);mask-image:linear-gradient(180deg,#000 58%,transparent 80%)}
 .scrim--lead{left:0;background:linear-gradient(90deg,color-mix(in oklab,var(--sky-b) 90%,transparent) 0%,color-mix(in oklab,var(--sky-b) 66%,transparent) 52%,transparent 100%)}
 .scrim--trail{right:0;background:linear-gradient(270deg,color-mix(in oklab,var(--sky-b) 90%,transparent) 0%,color-mix(in oklab,var(--sky-b) 66%,transparent) 52%,transparent 100%)}
@@ -144,7 +150,12 @@ body{margin:0;color:var(--ink);font-family:var(--sc-font-text);overflow-x:clip}
 .spacer{position:relative;z-index:0;height:1700vh}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .load{position:fixed;left:50%;top:44%;translate:-50% -50%;z-index:2;font:italic 400 17px var(--sc-font-display);color:var(--ink-soft);transition:opacity 500ms}
-.ready .load{opacity:0}
+.load p{margin:0 0 12px;text-align:center}
+.load .bar{display:block;width:180px;height:2px;margin:0 auto;background:rgba(44,74,58,.15);overflow:hidden;border-radius:2px}
+.load .bar i{display:block;height:100%;background:#EE7A22;transform:scaleX(.04);transform-origin:0 50%;transition:transform 300ms}
+.load small{display:block;margin-top:12px;text-align:center;font:500 11px/1.4 var(--sc-font-text);letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity 600ms}
+.load.slow small{opacity:1}
+.ready .load{opacity:0;pointer-events:none}
 
 @media (max-width:760px){
   .log{gap:2px 12px;margin-right:0}.log dd{font-size:16px}.log dt{font-size:9.5px}
@@ -162,6 +173,10 @@ body{margin:0;color:var(--ink);font-family:var(--sc-font-text);overflow-x:clip}
   .chain li button{opacity:0;pointer-events:none}.chain li[data-cur] button{opacity:1}
   .finale-stats{gap:10px 24px}.finale-stats dd{font-size:22px}
   .who{margin-top:12px}
+  .b[data-w=finale] .when{margin-bottom:8px}.b[data-w=finale] h2{font-size:1.4rem}
+  .b[data-w=finale] .finale-stats{margin-top:12px;gap:8px 22px}.b[data-w=finale] .finale-stats dd{font-size:19px}
+  .b[data-w=finale] .ctas{margin-top:16px;gap:8px;flex-wrap:nowrap}.b[data-w=finale] .cta{min-height:44px;padding:0 14px;font-size:13.5px;gap:7px;white-space:nowrap}
+  .b[data-w=finale] .signoff{margin-top:10px!important;font-size:16px!important}
 }
 @media (prefers-reduced-motion:reduce){#cv{transition:none}}
 </style>
@@ -172,7 +187,8 @@ body{margin:0;color:var(--ink);font-family:var(--sc-font-text);overflow-x:clip}
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="mist mist--back" id="mistB" aria-hidden="true"></div>
 <div class="world" aria-hidden="true"><canvas id="cv"></canvas></div>
-<p class="load" aria-hidden="true">Cutting out the range…</p>
+<svg class="fin" id="fin" aria-hidden="true"><path class="fin-c" id="finC"/><path class="fin-r" id="finR"/><g id="finS"><circle r="9" class="fin-dot"/><circle r="3.5" class="fin-in"/></g><g id="finE"><circle r="9" class="fin-dot"/><circle r="3.5" class="fin-in"/></g><text id="finSt" class="fin-t">Start · the gate</text><text id="finEt" class="fin-t">Finish · car park</text></svg>
+<div class="load" role="status" aria-live="polite"><p id="loadMsg">Fetching the terrain…</p><span class="bar"><i id="loadBar"></i></span><small>Slow connection. It is still coming.</small></div>
 <div id="labels" aria-hidden="true"></div>
 <div class="mist" id="mistF" aria-hidden="true"></div>
 <svg id="pins" aria-hidden="true"></svg>
@@ -386,8 +402,15 @@ function mistTile(seed,alpha){const N=512,c=document.createElement('canvas');c.w
 $('mistF').style.backgroundImage=`url(${mistTile(3,0.32)})`;$('mistF').style.backgroundSize='900px 900px';
 $('mistB').style.backgroundImage=`url(${mistTile(9,0.45)})`;$('mistB').style.backgroundSize='1400px 1400px';
 
-const demP=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src='assets/dem.png'});
-Promise.all([fetch('world.json').then(r=>r.json()),demP]).then(([D,im])=>init(D,im)).catch(e=>{console.error(e);document.querySelector('.load').textContent='The map could not load.'});
+const loadEl=document.querySelector('.load'),setLoad=(t,p)=>{if(t)$('loadMsg').textContent=t;if(p!=null)$('loadBar').style.transform=`scaleX(${Math.max(.04,p)})`};
+const slowT=setTimeout(()=>loadEl.classList.add('slow'),9000);
+// fetch with byte progress where the server gives a length; falls back to a plain blob
+function fetchP(url,onp){return fetch(url).then(r=>{if(!r.ok)throw new Error(url+' '+r.status);const n=+r.headers.get('content-length')||0;if(!r.body||!n||!r.body.getReader)return r.blob();
+  const rd=r.body.getReader(),ch=[];let got=0;const pump=()=>rd.read().then(({done,value})=>{if(done)return new Blob(ch);ch.push(value);got+=value.length;onp(Math.min(1,got/n));return pump()});return pump()})}
+let pW=0,pD=0;const loadP=()=>setLoad(null,.06+.74*(pW*.23+pD*.77));
+const demP=fetchP('assets/dem.png',p=>{pD=p;loadP()}).then(b=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(b)}));
+const worldP=fetchP('world.json',p=>{pW=p;loadP()}).then(b=>b.text()).then(JSON.parse);
+Promise.all([worldP,demP]).then(([D,im])=>{setLoad('Cutting out the range…',.85);init(D,im)}).catch(e=>{console.error(e);clearTimeout(slowT);loadEl.classList.remove('slow');setLoad('The map could not load. Try refreshing.',0)});
 
 function init(D,im){
 const [W,S,E,N]=D.bbox,[GW,GH]=D.grid;
@@ -485,7 +508,7 @@ drawChain();
 const TS=small?2048:4096,K=TS/WM,TH=Math.round(HM*K);
 const PS=small?2048:3072,PK=PS/WM,PH=Math.round(HM*PK);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-const land=mk(TS,TH),paper=mk(PS,PH);
+const land=mk(TS,TH),paper=mk(PS,PH),paperC=mk(PS,PH);
 const cls=new Uint8Array(TS*TH); // 0 farm 1 bush 2 heath 3 rock 4 wood 5 fence 6 track
 const P=(c,k)=>[X(c[0])*k,Y(c[1])*k];
 const poly=(ctx,rings,k)=>{ctx.beginPath();for(const r of rings){r.forEach((c,i)=>{const [x,y]=P(c,k);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath()}};
@@ -532,6 +555,7 @@ function paint(){
   pg.putImageData(pim,0,0);
   pg.lineCap='round';pg.lineJoin='round';
   for(const Ls of D.streams){line(pg,Ls,PK);pg.strokeStyle='#9DBDB4';pg.lineWidth=1.2;pg.stroke()}
+  paperC.getContext('2d').drawImage(paper,0,0); // finale sheet: contours and streams only
   line(pg,D.route.map(c=>[c[0],c[1]]),PK);pg.strokeStyle='#EE7A22';pg.lineWidth=small?2.2:3;pg.setLineDash([7,5]);pg.stroke();pg.setLineDash([]);
   pg.fillStyle='#2C4A3A';pg.font=`500 ${small?13:18}px "Instrument Sans", system-ui, sans-serif`;
   for(const [n,e,c] of D.peaks){if(!/Bluff Knoll$|Ellen|Pyungoorup|Isongerup Peak|Arrow$|Coyanarup|Moir/.test(n))continue;const [x,y]=P(c,PK);pg.save();pg.translate(x,y);pg.rotate(Math.PI); /* the camera looks from the north, so names are set to read from that side */
@@ -550,16 +574,18 @@ const hgt=(mx,my)=>(elev(mx,my)-BASE)*EX+(MICRO>0?MICRO*micro(mx,my):0);
 const v3=(mx,my,lift=0)=>new THREE.Vector3(mx-WM/2,hgt(mx,my)+lift,my-HM/2);
 const cv=$('cv');
 let renderer;try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){document.querySelector('.load').textContent='This browser cannot show the 3D model.';throw e}
-const dpr=Math.min(small?2:1.75,devicePixelRatio||1);
-renderer.setPixelRatio(dpr);renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(0x000000,0);
+/* resolution adapts to the device: start modest on phones, step down while frames are slow, back up when there is room */
+const DPR0=Math.min(small?1.6:1.75,devicePixelRatio||1),QL=[1,.84,.7,.58];let qLv=0,qSlow=0,qFast=0,qHold=0;
+const curDpr=()=>Math.max(.75,DPR0*QL[qLv]);
+renderer.setPixelRatio(curDpr());renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=small?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;renderer.setClearColor(0x000000,0);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(30,1,20,90000);
 const col=c=>new THREE.Color(c);
 const block=new THREE.Group();scene.add(block);
 
 /* the diamond: every surface inside it is clipped in its shader against the same shape */
-const CLIP={uC:{value:new THREE.Vector2()},uAx:{value:new THREE.Vector2(1,0)},uF:{value:800},uBk:{value:800},uB:{value:500},uM:{value:0},uWH:{value:new THREE.Vector2(WM/2,HM/2)}};
-const CLIPG=`uniform vec2 uC,uAx,uWH;uniform float uF,uBk,uB,uM;varying vec2 vClip;
+const CLIP={uC:{value:new THREE.Vector2()},uAx:{value:new THREE.Vector2(1,0)},uF:{value:800},uBk:{value:800},uB:{value:500},uM:{value:0},uFE:{value:1700},uWH:{value:new THREE.Vector2(WM/2,HM/2)}};
+const CLIPG=`uniform vec2 uC,uAx,uWH;uniform float uF,uBk,uB,uM,uFE;varying vec2 vClip;
 float dia(vec2 p){if(abs(p.x)>uWH.x||abs(p.y)>uWH.y)return 9.0;vec2 d=p-uC;float u=dot(d,uAx),v=dot(d,vec2(-uAx.y,uAx.x));float a=abs(u)/(u>0.?uF:uBk),b=abs(v)/uB;return mix(a+b,max(a,b),uM);}
 `;
 function clipify(mat,mode,x={}){
@@ -579,6 +605,7 @@ const depthClip=()=>clipify(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBA
 /* terrain: a grid that follows the window, snapped to the ground so nothing swims */
 const tex=new THREE.CanvasTexture(land);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
 const ptex=new THREE.CanvasTexture(paper);ptex.encoding=THREE.sRGBEncoding;ptex.anisotropy=tex.anisotropy;
+const ctex=new THREE.CanvasTexture(paperC);ctex.encoding=THREE.sRGBEncoding;ctex.anisotropy=tex.anisotropy;
 const GN=small?171:231;
 const tGeo=new THREE.BufferGeometry();
 const tPos=new Float32Array(GN*GN*3),tNor=new Float32Array(GN*GN*3),tUv=new Float32Array(GN*GN*2),hbuf=new Float32Array(GN*GN);
@@ -587,12 +614,13 @@ tGeo.setAttribute('position',new THREE.BufferAttribute(tPos,3));tGeo.setAttribut
 const NOISE=`float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 `;
-const CAMPU={uCampK:{value:0},uCampC:{value:new THREE.Vector2()},uPath:{value:Array.from({length:12},()=>new THREE.Vector2())}};
-const tMat=clipify(new THREE.MeshLambertMaterial({map:tex}),1,{key:'t',uniforms:CAMPU,vdecl:'varying float vE;\n',vmain:`vE=position.y/${EX.toFixed(3)}+${BASE.toFixed(1)};`,fdecl:'varying float vE;uniform float uCampK;uniform vec2 uCampC;uniform vec2 uPath[12];\n'+NOISE+`
+const CAMPU={uPaperK:{value:0},uPaperT:{value:null},uCampK:{value:0},uCampC:{value:new THREE.Vector2()},uPath:{value:Array.from({length:12},()=>new THREE.Vector2())}};
+const tMat=clipify(new THREE.MeshLambertMaterial({map:tex}),1,{key:'t',uniforms:CAMPU,vdecl:'varying float vE;\n',vmain:`vE=position.y/${EX.toFixed(3)}+${BASE.toFixed(1)};`,fdecl:'varying float vE;uniform float uPaperK;uniform sampler2D uPaperT;uniform float uCampK;uniform vec2 uCampC;uniform vec2 uPath[12];\n'+NOISE+`
 float segD(vec2 p,vec2 a,vec2 b){vec2 ab=b-a;float t=clamp(dot(p-a,ab)/max(dot(ab,ab),1e-4),0.,1.);return length(p-a-ab*t);}
 `,
   fpatch:f=>f.replace('#include <map_fragment>',`#include <map_fragment>
   diffuseColor.rgb*=0.95+0.1*vn(vClip/6.0)+0.04*vn(vClip/1.7);
+  if(uPaperK>0.001){vec3 pc=texture2D(uPaperT,vUv).rgb;pc=1.0-(1.0-pc)*1.7;diffuseColor.rgb=mix(diffuseColor.rgb,clamp(pc*1.03,0.0,1.0),uPaperK);float eg=min(min(vUv.x,1.0-vUv.x),min(vUv.y,1.0-vUv.y));diffuseColor.a*=mix(1.0,smoothstep(0.0,0.07,eg),uPaperK);}
   if(uCampK>0.001){
     float g1=vn(vClip*2.3),g2=vn(vClip*7.0),g3=vn(vClip*19.0);
     vec3 heath=mix(vec3(0.40,0.48,0.32),vec3(0.52,0.56,0.38),g1)*(0.82+0.24*g2);
@@ -608,7 +636,8 @@ float segD(vec2 p,vec2 a,vec2 b){vec2 ab=b-a;float t=clamp(dot(p-a,ab)/max(dot(a
    float f3=abs(fract(vE/0.5+0.5)-0.5)*0.5;float l3=(1.0-smoothstep(0.0,w*1.1,f3))*(1.0-smoothstep(0.05,0.14,w));
    float f4=abs(fract(vE/2.5+0.5)-0.5)*2.5;float l4=(1.0-smoothstep(0.0,w*1.4,f4))*(1.0-smoothstep(0.2,0.6,w));
    diffuseColor.rgb*=1.0-0.11*l1-0.16*l2-0.07*l3*(1.0-l4)-0.12*l4;}`).replace('#include <dithering_fragment>',`#include <dithering_fragment>
-  {vec2 e=uWH-abs(vClip);float m=min(e.x,e.y);gl_FragColor.a*=1.0-uM*(1.0-smoothstep(0.0,1700.0,m-150.0+400.0*vn(vClip/900.0)));}`)});
+  if(uPaperK>0.001){vec3 base=vec3(0.949,0.961,0.925),pc=LinearTosRGB(texture2D(uPaperT,vUv)).rgb;pc=clamp(base-(vec3(0.953,0.965,0.929)-pc)*1.45,0.0,1.0);gl_FragColor.rgb=mix(gl_FragColor.rgb,pc,uPaperK);}
+  {vec2 e=uWH-abs(vClip);float m=min(e.x,e.y);gl_FragColor.a*=1.0-uM*(1.0-smoothstep(0.0,uFE,m-uFE*0.09+uFE*0.24*vn(vClip/900.0)));}`)});
 const terrain=new THREE.Mesh(tGeo,tMat);terrain.receiveShadow=true;terrain.castShadow=true;terrain.customDepthMaterial=depthClip();terrain.frustumCulled=false;block.add(terrain);
 let gridKey='';
 function buildGrid(cx,cz,half){ // cx,cz world; half = half side the grid must cover
@@ -720,7 +749,7 @@ const uvRot=(du,dv)=>{const dx=CAX[0]*du+CPV[0]*dv,dz=CAX[1]*du+CPV[1]*dv;return
 const nrm=(a,b)=>{const L=Math.hypot(a,b);return[a/L,b/L]};
 const PATHI=[...Array.from({length:6},(_,k)=>CAMP-12+k),...Array.from({length:6},(_,k)=>CAMP+1+k)];
 const pathUV=PATHI.map(i=>uvOf(R[i][0],R[i][1]));
-PATHI.forEach((i,k)=>CAMPU.uPath.value[k].set(R[i][0]-WM/2,R[i][1]-HM/2));CAMPU.uCampC.value.set(CC[0]-WM/2,CC[1]-HM/2);CAMPC=CC;
+PATHI.forEach((i,k)=>CAMPU.uPath.value[k].set(R[i][0]-WM/2,R[i][1]-HM/2));CAMPU.uCampC.value.set(CC[0]-WM/2,CC[1]-HM/2);CAMPU.uPaperT.value=ctex;CAMPC=CC;
 // the plan (metres): tents behind, a stove each in front, the path off to the right
 const LAY=[{tent:[-2.8,-1.6],door:nrm(0.6,1),at:[-2.4,0.9],face:nrm(0.45,1)},{tent:[2.2,-2.6],door:nrm(-0.5,1),at:[1.6,0.6],face:nrm(-0.45,1)}];
 LAY.forEach(L=>{L.stove=[L.at[0]+L.face[0]*0.55,L.at[1]+L.face[1]*0.55];L.crawl=[L.tent[0]+L.door[0]*3.05,L.tent[1]+L.door[1]*3.05]});
@@ -769,7 +798,8 @@ const CP2={rock:cPart(new THREE.DodecahedronGeometry(1,0),'#ffffff',60),peb:cPar
   const pathD=(u,v)=>{let m=1e9;for(let k=0;k<11;k++){if(k==5)continue;const [a0,a1]=pathUV[k],[b0,b1]=pathUV[k+1],ab0=b0-a0,ab1=b1-a1,t=clamp(((u-a0)*ab0+(v-a1)*ab1)/Math.max(1e-4,ab0*ab0+ab1*ab1));m=Math.min(m,Math.hypot(u-a0-ab0*t,v-a1-ab1*t))}return m};
   const clear=(u,v,m=0)=>((u+0.3)/(4.3+m))**2+((v+0.4)/(2.7+m))**2<1||pathD(u,v)<0.6+m;
   const inD=(u,v)=>Math.abs(u-0.1)/10+Math.abs(v+0.45)/7.2<1;
-  const put=(k,u,v,sx,sy,sz,ry,c,rx=0,rz=0,y=0)=>{const m=CP2[k];if(cnt[k]>=m.count+1e9||cnt[k]>=m.instanceMatrix.count)return;const [mx,my]=uvMap(u,v);dummy.position.set(mx-WM/2,y,my-HM/2);dummy.userData.mx=mx;dummy.userData.my=my;dummy.scale.set(sx,sy,sz);dummy.rotation.set(rx,ry,rz);dummy.updateMatrix();
+  const THIN=small?{flower:2,peb:2,blade:3}:{},thn={};
+  const put=(k,u,v,sx,sy,sz,ry,c,rx=0,rz=0,y=0)=>{const m=CP2[k];if(THIN[k]){thn[k]=(thn[k]||0)+1;if(k==='blade'?thn[k]%3===0:thn[k]%THIN[k]===0)return}if(cnt[k]>=m.count+1e9||cnt[k]>=m.instanceMatrix.count)return;const [mx,my]=uvMap(u,v);dummy.position.set(mx-WM/2,y,my-HM/2);dummy.userData.mx=mx;dummy.userData.my=my;dummy.scale.set(sx,sy,sz);dummy.rotation.set(rx,ry,rz);dummy.updateMatrix();
     m.setMatrixAt(cnt[k],dummy.matrix);m.setColorAt(cnt[k],col(c));m.userData.at=m.userData.at||[];m.userData.at[cnt[k]]=[mx,my,y,(elev(mx,my)-BASE)*EX,micro(mx,my)];cnt[k]++};
   const ROCK=['#ADA595','#9E988A','#B7AD98','#918C80','#A89C88'],GRN=['#5F7A4E','#6C8757','#56704A','#7A8F5C','#647D52','#8A9A64'],FLW=['#C8505A','#D9B23C','#9C6FB0','#E7A9B5','#F2E3B3'];
   for(let n=0;n<620;n++){const u=(rnd()*2-1)*10,v=(rnd()*2-1)*7.2-0.45;if(!inD(u,v))continue;
@@ -829,17 +859,18 @@ const lerpPose=(a,b,f)=>{const o={};for(const k in a)o[k]=a[k]+(b[k]-a[k])*f;ret
 /* the end: the diamond lets go and the whole range fills the page. find the closest camera that still sees nothing but map */
 let fpCache=null;const fpRay=new THREE.Vector3();
 function fullPose(){const key=innerWidth+'x'+innerHeight;if(fpCache&&fpCache.key==key)return fpCache.p;
-  const pt=port(),h0=finWin.h,ax=[Math.cos(h0),Math.sin(h0)],el=pt?1.12:1.0;let o;if(pt){const a=h0+Math.PI+0.32;o=[Math.cos(a),Math.sin(a)]}else o=[-ax[1],ax[0]];
-  const nar=innerWidth<760,X0=pt||nar?-0.86:-0.28,X1=pt||nar?0.7:0.7,Y0=pt?0.0:-0.72,Y1=pt?0.72:0.7;
-  let tx=finWin.cx,tz=finWin.cz;const ty=(430-BASE)*EX,cam=camera.clone(),q=new THREE.Vector3();
-  const at=d=>[tx+o[0]*Math.cos(el)*d,ty+Math.sin(el)*d,tz+o[1]*Math.cos(el)*d];
-  const box=d=>{const [x0,y0,z0]=at(d);cam.position.set(x0,y0,z0);cam.lookAt(tx,ty,tz);cam.updateMatrixWorld();let a=1e9,b=-1e9,c=1e9,e=-1e9;
-    for(let i=0;i<NR;i+=4){q.set(R[i][0]-WM/2,RL[i],R[i][1]-HM/2).project(cam);a=Math.min(a,q.x);b=Math.max(b,q.x);c=Math.min(c,q.y);e=Math.max(e,q.y)}return[a,b,c,e]};
-  let lo=1000;for(let it=0;it<3;it++){let l2=600,hi=60000;for(let i=0;i<30;i++){const m=(l2+hi)/2,[a,b,c,e]=box(m);(b-a<=X1-X0&&e-c<=Y1-Y0)?hi=m:l2=m}lo=hi;
-    // slide the target so the route sits in its part of the page
-    const [a,b,c,e]=box(lo),dxn=(X0+X1)/2-(a+b)/2,dyn=(Y0+Y1)/2-(c+e)/2,vf=Math.tan(camera.fov*Math.PI/360)*lo,hf=vf*camera.aspect,rt=[o[1],-o[0]];
-    tx+=(-rt[0]*dxn*hf)+(o[0]*dyn*vf/Math.sin(el));tz+=(-rt[1]*dxn*hf)+(o[1]*dyn*vf/Math.sin(el))}
-  const [px,py,pz]=at(lo),p={tx,ty,tz,px,py,pz,dist:lo};fpCache={key,p};return p}
+  // top-down map: north up on wide screens; on tall screens the ridge runs up the page, west (the finish) at the top
+  const pt=innerHeight>innerWidth*1.05,el=1.5,o=pt?[1,0]:[0,1];
+  const asp=innerWidth/innerHeight,t=Math.tan(camera.fov*Math.PI/360);
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<NR;i+=2){const x=R[i][0]-WM/2,z=R[i][1]-HM/2;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
+  const RX=pt?z1-z0:x1-x0,RY=pt?x1-x0:z1-z0;                        // route extent along screen x and y
+  // the box on screen the route must fit (fractions): clear of the masthead, the elevation strip and the copy
+  const [ax0,ax1,ay0,ay1]=pt?[0.07,0.83,0.12,0.56]:[0.04,0.8,0.18,0.96];
+  const d=Math.max(RX/((ax1-ax0)*2*t*asp),RY/((ay1-ay0)*2*t))*1.03;
+  const oX=((ax0+ax1)/2-0.5)*2*t*asp*d,oY=((ay0+ay1)/2-0.5)*2*t*d,cx=(x0+x1)/2,cz=(z0+z1)/2;
+  // screen right/down in world: wide = (+x,+z); tall (camera east, looking west) = (-z,+x)
+  const tx=pt?cx-oY:cx-oX,tz=pt?cz+oX:cz-oY;
+  const ty=0,p={tx,ty,tz,px:tx+o[0]*Math.cos(el)*d,py:ty+Math.sin(el)*d,pz:tz+o[1]*Math.cos(el)*d,dist:d};fpCache={key,p};return p}
 
 /* the walkers swap the lead every few kilometres */
 const SWAPS=[1800,4600,7400,10600,13300,17200,20000,23600].map(v=>v*D.gpxM/25322);
@@ -863,11 +894,12 @@ let campAnim=false,s=0,sT=0,need=true,lastLog='',frameDt=0,winNow=null;
 const maxS=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
 function onScroll(){sT=clamp(scrollY/maxS())}
 addEventListener('scroll',onScroll,{passive:true});onScroll();s=sT;
-function frame(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=port()?44:30;
-  if(port())camera.setViewOffset(w,h,0,h*0.17,w,h);else camera.setViewOffset(w,h,w*0.055,h*0.03,w,h);camera.updateProjectionMatrix();need=true}
+function frame(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(curDpr());renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=port()?44:30;
+  VOFF=port()?[0,h*0.17]:[w*0.055,h*0.03];offK=-1;fpCache=null;applyOff(0);need=true}
+let VOFF=[0,0],offK=-1;function applyOff(k){if(Math.abs(k-offK)<1e-4)return;offK=k;const w=innerWidth,h=innerHeight;camera.setViewOffset(w,h,VOFF[0]*(1-k),VOFF[1]*(1-k),w,h);camera.updateProjectionMatrix()}
 addEventListener('resize',()=>{frame();paintStars();drawChain();onScroll();need=true});
 frame();
-document.documentElement.classList.add('ready');document.body.classList.add('ready');
+setLoad(null,1);clearTimeout(slowT);document.documentElement.classList.add('ready');document.body.classList.add('ready');
 const ax2=new THREE.Vector2(),C2=new THREE.Vector2(),sunVec=new THREE.Vector3(),tmpV=new THREE.Vector3();
 function campPose(wk,k,f,sc){const A=ACT[k],Ly=LAY[k],D=wk.durs;
   const wT=1-ease((f-A.drink[0])/.02),wD=ease((f-A.drink[0])/.02)*(1-ease((f-A.walk[0])/.012)),wW=ease((f-A.walk[0])/.012)*(1-ease((f-A.crawl[0])/.008)),wC=ease((f-A.crawl[0])/.008);
@@ -878,6 +910,15 @@ function campPose(wk,k,f,sc){const A=ACT[k],Ly=LAY[k],D=wk.durs;
   let pu=u,pv=v,vis=f<A.crawl[0]+(A.crawl[1]-A.crawl[0])*0.7,mug=wD>0.5;
   if(f>=0.875){ws={tend:[1,0]};pu=Ly.at[0];pv=Ly.at[1];ang=uvRot(1,-0.15);vis=true;mug=false}
   const [mx,my]=uvMap(pu,pv,sc);return{mx,my,ang,ws,vis,mug}}
+const finEl=document.getElementById('fin'),finC=document.getElementById('finC'),finR=document.getElementById('finR'),finS=document.getElementById('finS'),finE=document.getElementById('finE'),finSt=document.getElementById('finSt'),finEt=document.getElementById('finEt'),fv=new THREE.Vector3();
+let finOn=false;
+function finP(i){const r=R[i];fv.set(r[0]-WM/2,hgt(r[0],r[1])*block.scale.y+2,r[1]-HM/2).project(camera);return[(fv.x*0.5+0.5)*innerWidth,(0.5-fv.y*0.5)*innerHeight]}
+function drawFin(m){const k=clamp((m-0.55)/0.4);if(k<=0){if(finOn){finEl.style.opacity=0;finOn=false}return}finOn=true;
+  camera.updateMatrixWorld();let d='';for(let i=0;i<NR;i+=2){const [x,y]=finP(i);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}const [ex,ey]=finP(NR-1);d+='L'+ex.toFixed(1)+' '+ey.toFixed(1);
+  finC.setAttribute('d',d);finR.setAttribute('d',d);const [sx,sy]=finP(0);
+  finS.setAttribute('transform','translate('+sx.toFixed(1)+' '+sy.toFixed(1)+')');finE.setAttribute('transform','translate('+ex.toFixed(1)+' '+ey.toFixed(1)+')');
+  const lab=(t,x,y)=>{const right=x<innerWidth*0.6;t.setAttribute('x',(x+(right?16:-16)).toFixed(1));t.setAttribute('y',(y+4).toFixed(1));t.setAttribute('text-anchor',right?'start':'end')};
+  lab(finSt,sx,sy);lab(finEt,ex,ey);finEl.style.opacity=k.toFixed(3)}
 function update(){
   const st=stateAt(s),{D:Dd,t}=st,h=t/60;
   // window
@@ -885,7 +926,7 @@ function update(){
   const nf=st.night!=null?st.night:-1,zk=nf<0?0:ease(nf/.14)*(1-ease((nf-.86)/.14)); // zoom into camp
   let win=walkWin(Dd);win=mixWin(win,peakWin,peakK);win=mixWin(win,finWin,finK);if(zk>0)win=campMix(win,campWin(),zk);
   if(morph>0){const g=Math.exp(Math.log(7)*morph);win=Object.assign({},win,{F:win.F*g,Bk:win.Bk*g,B:win.B*g})}
-  winNow=win;CLIP.uM.value=morph;
+  winNow=win;CLIP.uM.value=morph;CLIP.uFE.value=1700-1320*morph;CAMPU.uPaperK.value=ease(morph/0.8);
   ax2.set(Math.cos(win.h),Math.sin(win.h));C2.set(win.cx,win.cz);
   CLIP.uC.value.copy(C2);CLIP.uAx.value.copy(ax2);CLIP.uF.value=win.F;CLIP.uBk.value=win.Bk;CLIP.uB.value=win.B;
   const R2=Math.max(win.F,win.Bk,win.B),capH=Math.max(WM,HM)/2+60,gh=Math.min(R2*1.04+Math.min(40,R2*0.15+1),capH);
@@ -894,11 +935,11 @@ function update(){
   walls.visible=morph<0.3;wMat.opacity=1-ease(morph/0.3);wMat.depthWrite=morph<0.01;tMat.transparent=morph>0;if(walls.visible)buildWalls(C2,ax2,win.F,win.Bk,win.B,sp,win.bE);
   PSH=clamp((R2-70)/260);buildProps(C2,ax2,win.F,win.Bk,win.B,R2<2200&&R2>70);
   campG.visible=win.F<90;CAMPU.uCampK.value=clamp((70-win.F)/45);if(campG.visible)placeCamp();
-  block.scale.y=Math.max(0.002,relief);
+  block.scale.y=Math.max(0.002,relief*(1-0.93*morph));
   // camera
   let pose=poseOf(win,peakK*0.12+finK*0.25-zk*(port()?0.2:0.17),zk);
   if(heroK>0){const hp=poseOf(finWin,0.42),st0=walkWin(0),m=port()?0.93:0.72,fz=port()?0.42:0.5;const tx=hp.tx+(st0.cx-hp.tx)*m,tz=hp.tz+(st0.cz-hp.tz)*m;hp.px=tx+(hp.px-hp.tx)*fz;hp.py=hp.ty+(hp.py-hp.ty)*fz;hp.pz=tz+(hp.pz-hp.tz)*fz;hp.tx=tx;hp.tz=tz;pose=lerpPose(pose,hp,heroK)}
-  if(morph>0)pose=lerpPose(pose,fullPose(),morph);
+  if(morph>0)pose=lerpPose(pose,fullPose(),morph);applyOff(morph);
   camera.position.set(pose.px,pose.py,pose.pz);camera.lookAt(pose.tx,pose.ty,pose.tz);{const nn=clamp(pose.dist*0.008,0.04,20);if(Math.abs(nn-camera.near)>1e-4){camera.near=nn;camera.updateProjectionMatrix()}}
   sheetMat.opacity=1-ease((s-.03)/.04);sheet.visible=sheetMat.opacity>0.003;
   // walkers
@@ -914,7 +955,7 @@ function update(){
     if(cw>0){const c=campPose(wk,k,nf,sc);px+=(c.mx-px)*cw;py+=(c.my-py)*cw;ang=lerpA(ang,c.ang,cw);
       ws={};for(const a in c.ws)ws[a]=[c.ws[a][0]*cw,c.ws[a][1]];if(!c.ws.walk)ws.walk=[1-cw,wk.walkT];else ws.walk[0]+=1-cw;
       if(cw>0.5){vis=c.vis;mug=c.mug}}
-    wk.g.visible=vis;wk.g.scale.setScalar(sc);wk.g.position.copy(v3(px,py,0));wk.g.rotation.y=ang;poseFig(wk,ws);if(wk.mug)wk.mug.visible=mug&&vis;
+    wk.g.visible=vis&&morph<0.5;wk.g.scale.setScalar(sc);wk.g.position.copy(v3(px,py,0));wk.g.rotation.y=ang;poseFig(wk,ws);if(wk.mug)wk.mug.visible=mug&&vis;
     wk.prev=d;wk.mx=px;wk.my=py});
   // tents
   const pitch=clamp((t-T[CAMP]-2)/8),strike=clamp((T[CAMP+1]-2-t)/8);
@@ -932,11 +973,11 @@ function update(){
     lamps[k].position.copy(v3(mx,my,0.35*sc));lamps[k].distance=4*sc;lamps[k].intensity=Lo*1.5;
     tn.userData.dome.material.emissive.set(k?'#F2A22B':'#CBDB8C').multiplyScalar(Lo*0.5);tn.userData.door.emissive.set('#FFB45E').multiplyScalar(Lo*0.9)});
   // trail
-  const [ri,rf]=idxOfD(Dd);const n=ri+(rf>0?1:0);walked.geometry.setDrawRange(0,Math.max(0,n)*6);wide.geometry.setDrawRange(0,Math.max(0,n)*6);{const wk2=clamp((R2-1500)/2500);wide.material.opacity=wk2*0.9;wide.visible=wk2>0.01}walked.visible=casing.visible=ahead.visible=win.F>120;casing.geometry.setDrawRange(0,Math.max(0,n)*6);
+  const [ri,rf]=idxOfD(Dd);const n=ri+(rf>0?1:0);walked.geometry.setDrawRange(0,Math.max(0,n)*6);wide.geometry.setDrawRange(0,Math.max(0,n)*6);{const wk2=clamp((R2-1500)/2500);wide.material.opacity=wk2*0.9;wide.visible=wk2>0.01}walked.visible=casing.visible=ahead.visible=win.F>120&&morph<0.5;if(morph>=0.5)wide.visible=false;casing.geometry.setDrawRange(0,Math.max(0,n)*6);
   // sky + light
-  const K2=skyAt(h),ds=document.documentElement.style;ds.setProperty('--sky-t',toHex(K2.top));ds.setProperty('--sky-b',toHex(K2.bot));ds.setProperty('--night',K2.night.toFixed(3));
+  const K2=skyAt(h),ds=document.documentElement.style;ds.setProperty('--sky-t',toHex(morph>0?mixc(K2.top,K2.bot,morph):K2.top));ds.setProperty('--sky-b',toHex(K2.bot));ds.setProperty('--night',K2.night.toFixed(3));
   const nt=K2.night,dark=nt>0.5;
-  ds.setProperty('--ink',dark?'#F1F4EC':'#1D3A2C');ds.setProperty('--ink-soft',dark?'#C3D0CB':'#557060');ds.setProperty('--topo',(heroK>0.5?0:(0.2-0.15*nt)).toFixed(3));
+  ds.setProperty('--ink',dark?'#F1F4EC':'#1D3A2C');ds.setProperty('--ink-soft',dark?'#C3D0CB':'#557060');ds.setProperty('--topo',(heroK>0.5?0:(0.2-0.15*nt)*(1-morph)).toFixed(3));drawFin(morph);
   const hh=((h%24)+24)%24,elv=Math.max(0,Math.sin(Math.PI*(hh-5.87)/(18.27-5.87)))*0.98,az=(12.1-hh)/6.2*1.78;
   sunVec.set(Math.sin(az)*Math.cos(elv),Math.max(0.1,Math.sin(elv)),-Math.cos(az)*Math.cos(elv)).normalize();
   const Ds=Math.min(6000,60+R2*7),tgt=tmpV.set(win.cx,R2<300?hgt(win.cx+WM/2,win.cz+HM/2):300,win.cz);sun.target.position.copy(tgt);sun.position.copy(tgt).addScaledVector(sunVec,Ds);
@@ -971,13 +1012,20 @@ function update(){
   // labels (only what is inside the diamond)
   const inWin=(mx,my,m=0.9)=>{const dx=mx-WM/2-win.cx,dz=my-HM/2-win.cz,u=dx*ax2.x+dz*ax2.y,v=-dx*ax2.y+dz*ax2.x;return Math.abs(u)/(u>0?win.F:win.Bk)+Math.abs(v)/win.B<m};
   const showL=relief>0.9&&heroK<0.2&&win.F>250;
-  lblDefs.forEach((Ld,i)=>{const wideV=finK>0.5||peakK>0.5,ok=showL&&inWin(Ld[2],Ld[3],wideV?0.97:0.86)&&(!wideV||(innerWidth<760&&finK>0.5?/^(Bluff Knoll|She-Oak Col|The gate)$/:/^(Bluff Knoll|Ellen Peak|Third Arrow|Isongerup Peak|She-Oak Col|The gate|Car park)$/).test(Ld[0]));lblEls[i].classList.toggle('on',ok);if(ok){const [x,y]=scr(v3(Ld[2],Ld[3],Ld[4]));lblEls[i].style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}});
+  lblDefs.forEach((Ld,i)=>{const wideV=finK>0.5||peakK>0.5,ok=showL&&inWin(Ld[2],Ld[3],wideV?0.97:0.86)&&(!wideV||(CLIP.uM.value>0.6?(innerWidth<760?/^(Bluff Knoll|She-Oak Col)$/:/^(Bluff Knoll|Ellen Peak|Third Arrow|Isongerup Peak|She-Oak Col)$/):innerWidth<760&&finK>0.5?/^(Bluff Knoll|She-Oak Col|The gate)$/:/^(Bluff Knoll|Ellen Peak|Third Arrow|Isongerup Peak|She-Oak Col|The gate|Car park)$/).test(Ld[0]));lblEls[i].classList.toggle('on',ok);if(ok){const [x,y]=scr(v3(Ld[2],Ld[3],Ld[4]));lblEls[i].style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}});
   walkers.forEach((wk,k)=>{const ok=wk.g.visible&&relief>0.95&&peakK<0.5&&finK<0.5&&(s<.2||(s>.785&&s<.79)||(zk>0.9&&nf>0.13&&nf<0.6));whoEls[k].classList.toggle('on',ok);if(ok){const [x,y]=scr(tmpV.set(wk.mx-WM/2,hgt(wk.mx,wk.my)+wk.g.scale.x*2.05,wk.my-HM/2));whoEls[k].style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}});
 }
-let lastT=performance.now();
+let lastT=performance.now(),lastBusy=false;
 function loop(now){const dt=Math.min(0.25,(now-lastT)/1000);lastT=now;const k=RM?1:1-Math.exp(-dt*6),ds=sT-s;frameDt=dt;
   if(campAnim)need=true;
-  if(Math.abs(ds)>1e-5||need){s+=Math.abs(ds)<1e-5?ds:ds*k;update();renderer.render(scene,camera);need=false}
+  const busy=Math.abs(ds)>1e-5||need;
+  if(busy){s+=Math.abs(ds)<1e-5?ds:ds*k;update();renderer.render(scene,camera);need=false}
+  // only judge frames that are part of continuous rendering, not the first after a pause
+  if(busy&&lastBusy&&!document.hidden&&now>qHold){
+    if(dt>1/38){qSlow++;qFast=0}else if(dt<1/57){qFast++;qSlow=Math.max(0,qSlow-1)}else{qSlow=Math.max(0,qSlow-1);qFast=0}
+    if(qSlow>24&&qLv<QL.length-1){qLv++;qSlow=qFast=0;qHold=now+1500;frame()}
+    else if(qFast>240&&qLv>0){qLv--;qSlow=qFast=0;qHold=now+4000;frame()}}
+  lastBusy=busy;
   requestAnimationFrame(loop)}
 /* warm-up: draw the camp and the ending once before the page appears, so every shader is compiled
    and every buffer is on the GPU before the scroll reaches them */
@@ -986,7 +1034,7 @@ update();renderer.render(scene,camera);requestAnimationFrame(loop);
 // once the figures arrive, compile their materials too (they load after the first frame)
 let figWarm=false;const figCheck=setInterval(()=>{if(walkers.every(w=>w.acts.crawl)&&!figWarm){figWarm=true;clearInterval(figCheck);const keep=s;
   const go=()=>{s=.51;update();renderer.compile(scene,camera);s=keep;need=true};(window.requestIdleCallback||setTimeout)(go)}},500);
-window.__st={setS:v=>{s=sT=v;need=true},stateAt,sOfD,upd:v=>{const t=performance.now();s=v;update();return performance.now()-t}};
+window.__st={q:()=>[qLv,curDpr()],setS:v=>{s=sT=v;need=true},stateAt,sOfD,upd:v=>{const t=performance.now();s=v;update();return performance.now()-t}};
 /* the download: inside the Claude viewer it goes through the downloads capability; elsewhere the plain link works */
 let dl=null;try{window.claude&&window.claude.use&&window.claude.use('downloads').then(n=>{dl=n}).catch(()=>{})}catch(e){}
 document.querySelector('.cta').addEventListener('click',async e=>{if(!dl)return;e.preventDefault();

@@ -4,7 +4,7 @@
   "folder": "20261211_015502_stirling-blackcap_2c7c",
   "root_task_id": "01a262cf-ad66-7057-8100-d7372bef5480",
   "created_at": "2026-12-11T01:55:02.375Z",
-  "updated_at": "2026-12-11T01:57:14.792Z",
+  "updated_at": "2026-12-11T06:27:23.631Z",
   "tasks": [
     {
       "task_id": "01a262cf-ad66-7057-8100-d7372bef5480",
@@ -52,6 +52,54 @@
       "operation_id": "aeab3798-91d1-4fdb-8eb5-1b4e9e05fbe9",
       "created_at": "2026-12-11T01:56:51.551Z",
       "updated_at": "2026-12-11T01:57:14.792Z"
+    },
+    {
+      "task_id": "01a263c8-b481-74a4-8972-46505a965d07",
+      "task_type": "animate",
+      "resource": "animate",
+      "endpoint": "/openapi/v1/animations",
+      "stage": "anim274",
+      "parent_task_id": "01a262d1-3492-7541-9e6a-5604c0228e0f",
+      "status": "SUCCEEDED",
+      "files": [
+        "anim274.glb"
+      ],
+      "task_json": "task_01a263c8-b481-74a4-8972-46505a965d07.json",
+      "operation_id": "d9f39b44-3f6b-4b05-8a32-2a181d0fef7d",
+      "created_at": "2026-12-11T06:27:07.719Z",
+      "updated_at": "2026-12-11T06:27:21.116Z"
+    },
+    {
+      "task_id": "01a263c8-b747-772a-ae01-091a11c4abaf",
+      "task_type": "animate",
+      "resource": "animate",
+      "endpoint": "/openapi/v1/animations",
+      "stage": "anim343",
+      "parent_task_id": "01a262d1-3492-7541-9e6a-5604c0228e0f",
+      "status": "SUCCEEDED",
+      "files": [
+        "anim343.glb"
+      ],
+      "task_json": "task_01a263c8-b747-772a-ae01-091a11c4abaf.json",
+      "operation_id": "035fa237-3ea1-4ac1-a364-decd7c6a833e",
+      "created_at": "2026-12-11T06:27:08.416Z",
+      "updated_at": "2026-12-11T06:27:22.336Z"
+    },
+    {
+      "task_id": "01a263c8-ba15-7751-9105-17f5011ca133",
+      "task_type": "animate",
+      "resource": "animate",
+      "endpoint": "/openapi/v1/animations",
+      "stage": "anim340",
+      "parent_task_id": "01a262d1-3492-7541-9e6a-5604c0228e0f",
+      "status": "SUCCEEDED",
+      "files": [
+        "anim340.glb"
+      ],
+      "task_json": "task_01a263c8-ba15-7751-9105-17f5011ca133.json",
+      "operation_id": "9739eb25-34e9-478f-8384-44da40602400",
+      "created_at": "2026-12-11T06:27:09.083Z",
+      "updated_at": "2026-12-11T06:27:23.631Z"
     }
   ]
 }

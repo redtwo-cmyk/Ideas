@@ -102,18 +102,18 @@ body{margin:0;color:var(--ink);font-family:var(--text);background:var(--bg-b);ov
     <p>Out of the car at the Curraheen trailhead, phone recording in my pocket, the whole ridge of Knockanaffrin laid out ahead.</p>
     <p class="cap">The first look at what I'd signed up for.</p>
   </section>
-  <section class="b" data-w="0.27 0.35">
+  <section class="b" data-w="0.27 0.452">
     <span class="when">18:40 · the climb</span>
     <h2>Heather, bog, and a ridge that kept looking closer than it was.</h2>
     <p class="cap">Up the stony line towards the tops.</p>
   </section>
-  <section class="b" data-w="0.35 0.44">
+  <section class="b" data-w="0.452 0.513">
     <span class="when">19:56 · Knockanaffrin South Top</span>
     <h2>Then the ground fell away.</h2>
     <p>Lough Mohra in its hollow far below, and the whole plain beyond, stitched into fields as far as the haze.</p>
     <p class="cap">Lough Mohra, from the edge.</p>
   </section>
-  <section class="b" data-w="0.44 0.535">
+  <section class="b" data-w="0.513 0.562">
     <span class="when">20:24 · Knockanaffrin, 755 m</span>
     <h2>Into the cloud. Tent up between the tors.</h2>
     <p class="cap">Home for the night.</p>
@@ -169,9 +169,9 @@ async function fetchP(url,onp){const r=await fetch(url);if(!r.ok)throw new Error
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp(Math.min(1,got/n))}
   const b=new Uint8Array(got);let o=0;for(const p of parts){b.set(p,o);o+=p.length}return new TextDecoder().decode(b)}
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.decoding='async';i.onload=()=>res(i);i.onerror=rej;i.src=src});
-const IMGS=['doll-a','doll-b','doll-s','p3','p5','p6','p10','p11','p12','p13','sofa'];
+const IMGS=['doll-a','doll-b','doll-s','sofa'].concat(['h4361','h4367','h4368','h4373','h4378','h4380','h4389','h4392','h4396','h4398','h4401','h4402','hstove','h4406','h4409']);
 Promise.all([fetchP('world.json',p=>setLoad(null,p*0.8)).then(JSON.parse),Promise.all(IMGS.map(n=>loadImg('assets/'+n+'.webp')))])
-  .then(([D,ims])=>{setLoad('Popping up the mountain…',0.9);const I={};IMGS.forEach((n,k)=>I[n]=ims[k]);requestAnimationFrame(()=>init(D,I))})
+  .then(([D,ims])=>{setLoad('Popping up the mountain…',0.9);const I={};IMGS.forEach((n,k)=>I[n]=ims[k]);Promise.race([document.fonts?document.fonts.load('italic 400 30px Fraunces'):0,new Promise(r=>setTimeout(r,1500))]).catch(()=>0).then(()=>requestAnimationFrame(()=>init(D,I)))})
   .catch(e=>{console.error(e);setLoad('The card could not load. Try refreshing.',0)});
 
 function init(D,I){
@@ -198,7 +198,8 @@ const CLB=[0];{let ref=EL[0],acc=0;for(let i=1;i<NR;i++){if(EL[i]>ref+6){acc+=EL
 
 /* ------------ scroll: state of the walk ------------ */
 const OPEN0=.105,OPEN1=.19,W1=.19,NIGHT0=.535,NIGHT1=.78,W2=.95,CLOSE0=.952;
-const nightClock=f=>f<.2?lerp(T[CAMP],22.6*60,f/.2):f<.8?lerp(22.6*60,28.4*60,(f-.2)/.6):lerp(28.4*60,T[CAMP+1],(f-.8)/.2);
+// the evening at camp gets the most room (the photos were taken then), the dark hours pass quicker
+const NE=.6,NM=.85,nightClock=f=>f<NE?lerp(T[CAMP],22.6*60,f/NE):f<NM?lerp(22.6*60,28.4*60,(f-NE)/(NM-NE)):lerp(28.4*60,T[CAMP+1],(f-NM)/(1-NM));
 function stateAt(s){
   if(s<OPEN0)return{d:0,t:lerp(16.83*60,T[0]-6,clamp(s/OPEN0))};
   if(s<W1)return{d:0,t:T[0]};
@@ -316,11 +317,23 @@ function updRain(k,now){rain.visible=k>.01;rainClouds.forEach(m=>{const u=m.user
   rainGeo.attributes.position.needsUpdate=true;need=true}
 ['#D96B5B','#E8A04E','#EBD072','#8DB57A','#6F9AC0'].forEach((c,k)=>{const m=new THREE.Mesh(new THREE.RingGeometry(6.6-k*.42,7-k*.42,64,1,0,Math.PI),new THREE.MeshStandardMaterial({color:c,roughness:1,transparent:true,opacity:0}));m.position.z=k*.006;rainbow.add(m)});
 
-/* photos on the slider: paper prints with a white border */
-function printTex(img){const c=document.createElement('canvas'),w=700,h=Math.round(w*img.height/img.width),b=22;c.width=w+2*b;c.height=h+2*b;const g=c.getContext('2d');g.fillStyle='#FBFAF5';g.fillRect(0,0,c.width,c.height);g.drawImage(img,b,b,w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return[t,c.width/c.height]}
-const PH=[['p3',.19,.27,-7.6,9.2],['p5',.27,.35,7.6,9.2],['p6',.35,.44,-6.4,12.4],['p10',.44,.535,7.4,9.2],['p11',.78,.845,-7.6,9.2],['p12',.845,.905,7.6,9.2],['p13',.905,.955,-7.4,10]].map(([n,a,b,x,w],k)=>{
-  const [t,asp]=printTex(I[n]),h=w/asp,m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.9}));m.castShadow=m.receiveShadow=true;
-  m.position.set(x,0,.02+k*.004);m.rotation.z=(k%2?1:-1)*.035;PL.add(m);return{m,a,b,h,yLo:7.4-h/2,yHi:9.8+h/2}});
+/* photos on the slider: paper prints with a white border and the time written on it.
+   Each one rises where it was taken: its camera time is found on the GPX clock, and that point on the walk gives its place in the scroll. */
+function printTex(img,label){const c=document.createElement('canvas'),w=700,h=Math.round(w*img.height/img.width),b=22,bb=74;c.width=w+2*b;c.height=h+b+bb;const g=c.getContext('2d');g.fillStyle='#FBFAF5';g.fillRect(0,0,c.width,c.height);g.drawImage(img,b,b,w,h);
+  g.fillStyle='#3A4038';g.font='italic 400 40px Fraunces, Georgia, serif';g.textBaseline='middle';g.fillText(label,b+6,h+b+bb/2);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return[t,c.width/c.height]}
+const hm=x=>{const [a,b,c]=x.split(':').map(Number);return a*60+b+(c||0)/60};
+// camera times (EXIF, Irish summer time). The stove has no time of its own: it sits between the tent and dinner.
+const SHOTS=[['h4361','17:27:18',"17:27 · the start, Curraheen"],['h4367','17:37:27',"17:37 · the ford"],['h4368','17:43:07',"17:43 · the Boolas Loop"],['h4373','18:05:04',"18:05 · the pointed rock"],['h4378','18:22:05',"18:22"],['h4380','18:31:38',"18:31 · the path up"],
+  ['h4389','19:04:34',"19:04"],['h4392','19:17:53',"19:17 · along the top"],['h4396','19:46:46',"19:46 · the lough below"],['h4398','19:57:08',"19:57"],['h4401','20:42:43',"20:42 · home for the night"],['h4402','21:00:27',"21:00"],['hstove','21:15:00',"brew on"],['h4406','21:30:57',"21:30 · dinner"],['h4409','33:15:11',"09:15 · a rainbow in the mist"]];
+const sOfTime=t=>{if(t<=T[CAMP]){let i=0;while(i<CAMP&&T[i+1]<=t)i++;const d=lerp(dist[i],dist[i+1],clamp((t-T[i])/((T[i+1]-T[i])||1)));return W1+d/DC*(NIGHT0-W1)}
+  if(t<T[CAMP+1]){const f=t<22.6*60?(t-T[CAMP])/(22.6*60-T[CAMP])*NE:NE+(t-22.6*60)/(5.8*60)*(NM-NE);return NIGHT0+f*(NIGHT1-NIGHT0)}
+  let i=CAMP+1;while(i<NR-1&&T[i+1]<=t)i++;const d=lerp(dist[i],dist[i+1],clamp((t-T[i])/((T[i+1]-T[i])||1)));return NIGHT1+(d-dist[CAMP+1])/(DEND-dist[CAMP+1])*(W2-NIGHT1)};
+let lastA=-1;
+const PH=SHOTS.map(([n,tm,label],k)=>{const a=Math.max(sOfTime(hm(tm)),lastA+.018);lastA=a;const b=a+.054;
+  const [t,asp]=printTex(I[n],label),port=asp<1,w=port?6.4:9.2,h=w/asp,x=(k%2?1:-1)*(port?7.8:8.0);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.9}));m.castShadow=m.receiveShadow=true;
+  m.position.set(x,0,.02+k*.004);m.rotation.z=(k%2?1:-1)*.035;PL.add(m);return{m,a,b,h,yLo:7.2-h/2,yHi:20.5-h/2}});
+window.__kcPhotos=PH.map((p,k)=>[SHOTS[k][0],+p.a.toFixed(3)]);
 
 /* ------------ the paper doll on the ridge edge ------------ */
 const dollTex={};['a','b','s'].forEach(k=>{const t=new THREE.Texture(I['doll-'+k]);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;t.needsUpdate=true;dollTex[k]=t});
@@ -456,7 +469,7 @@ function update(){
   const rk2=ease((s-RAIN0)/.02)*(1-ease((s-RAIN1+.012)/.02));sunG.visible=K.night<.6&&K.fog<.95&&rk2<.3;
   clouds.forEach((m,k)=>{const f=Math.max(K.fog,rk2*.9);m.material.opacity=ease((f-.18)/.5)*.8;m.position.x=(m.userData.side?1:-1)*(3+(1-f)*8)+(RM?0:Math.sin(performance.now()/4000+k)*.5);m.visible=f>.19});
   // photos slide up from behind the ridge, and back down
-  PH.forEach(p=>{const k=ease((s-p.a)/.03)*(1-ease((s-(p.b-.025))/.03));p.m.position.y=lerp(p.yLo,p.yHi,k);p.m.visible=k>.001&&open>.5});
+  PH.forEach(p=>{const k=ease((s-p.a)/.015)*(1-ease((s-(p.b-.015))/.015));p.m.position.y=lerp(p.yLo,p.yHi,k);p.m.visible=k>.001&&open>.5});
   // rainbow for the walk out
   rainbow.children.forEach(m=>m.material.opacity=ease((s-.9)/.025)*(1-ease((s-.952)/.012))*.92);rainbow.visible=s>.9&&s<.966;
   updRain(rk2,performance.now());

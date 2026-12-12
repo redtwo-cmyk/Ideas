@@ -156,6 +156,7 @@ body{margin:0;color:var(--ink);font-family:var(--text);background:var(--bg-b);ov
 <div class="spacer" aria-hidden="true"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -295,7 +296,8 @@ const sunG=new THREE.Group();back.add(sunG);sunG.position.z=.04;
 const sunM=new THREE.Mesh(new THREE.CircleGeometry(1.5,40),paper('#F2C46B',{emissive:col('#F2B24F'),emissiveIntensity:.35}));sunG.add(sunM);
 const sunI=new THREE.Mesh(new THREE.CircleGeometry(1.05,40),paper('#F8DC92',{emissive:col('#F8D27A'),emissiveIntensity:.4}));sunI.position.z=.03;sunG.add(sunI);
 const moon=new THREE.Group();back.add(moon);moon.position.set(9.5,17.6,.04);
-{const sh=new THREE.Shape();sh.absarc(0,0,1.1,0,Math.PI*2,false);const hole=new THREE.Path();hole.absarc(.55,.3,1.0,0,Math.PI*2,true);sh.holes.push(hole);const m=new THREE.Mesh(new THREE.ShapeGeometry(sh,32),new THREE.MeshBasicMaterial({color:'#F4EED8',transparent:true,opacity:0}));moon.add(m);moon.userData.m=m}
+{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#F4EED8';g.beginPath();g.arc(128,128,120,0,7);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(176,100,108,0,7);g.fill();
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(2.3,2.3),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0,depthWrite:false}));moon.add(m);moon.userData.m=m}
 const NS=110,stars=new THREE.InstancedMesh(new THREE.CircleGeometry(.07,8),new THREE.MeshBasicMaterial({color:'#FFF4D6',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),NS);
 {const dm=new THREE.Object3D();let r=5;const rn=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<NS;i++){dm.position.set(-14.5+rn()*29,6+rn()*14.6,.05);dm.scale.setScalar(.5+rn()*rn()*2.2);dm.updateMatrix();stars.setMatrixAt(i,dm.matrix);stars.setColorAt(i,col('#ffffff'))}}
 back.add(stars);
@@ -332,7 +334,7 @@ const mcx=clamp((rx0+rx1)/2,MWm/2+30,WM-MWm/2-30),mcy=clamp((ry0+ry1)/2,MHm/2+10
 const BAND=50,STEP=.045;
 const band=e=>{const t=(e-150)/BAND;return Math.floor(t)+ease((t-Math.floor(t)-.9)/.1)};
 const mapG=new THREE.Group();mapG.position.set(0,TH+.06,MZ);card.add(mapG);
-const mBase=new THREE.Mesh(new THREE.BoxGeometry(MW+.5,.06,MH+.5),paper('#FBFAF5'));mBase.position.y=-.03;mBase.castShadow=mBase.receiveShadow=true;mapG.add(mBase);
+const mBase=new THREE.Mesh(new THREE.BoxGeometry(MW+.5,.06,MH+.5),paper('#FBFAF5'));mBase.position.y=-.036;mBase.castShadow=mBase.receiveShadow=true;mapG.add(mBase);
 const toMap=(mx,my)=>[(mx-mcx)*MSC,(my-mcy)*MSC];
 const BC=['#A7BB7E','#98B072','#8BA569','#7F9B62','#86966A','#8F8F6E','#988873','#A08478','#A27F80','#9C7D86','#A99A92','#B8AEA4','#C6BFB6','#D3CEC6'];
 {const cw2=1024,chh=Math.round(1024*MH/MW),c=document.createElement('canvas');c.width=cw2;c.height=chh;const g=c.getContext('2d'),im=g.createImageData(cw2,chh);
@@ -367,6 +369,18 @@ const armL=limb(-.33,1.38),armR=limb(.33,1.38);[armL,armR].forEach(a=>{box(.15,.
 {const h=new THREE.Mesh(new THREE.SphereGeometry(.21,16,12),skin);h.position.y=1.64;h.castShadow=true;me.add(h);
  const cap=new THREE.Mesh(new THREE.SphereGeometry(.22,16,8,0,Math.PI*2,0,Math.PI/2),orange);cap.position.y=1.68;me.add(cap);box(.3,.03,.22,orange,0,1.69,.22)}
 me.scale.setScalar(.78);
+// the rigged figure from the Stirling site (orange cap); the paper-box me above stays as a fallback
+const fig={mixer:null,act:null,dur:1};
+if(THREE.GLTFLoader)Promise.all([fetch('assets/chris.json').then(r=>r.text()),fetch('assets/chris-buf.txt').then(r=>r.text())]).then(([js,b64])=>{
+  const enc=new TextEncoder().encode(js),jl=(enc.length+3)&~3,bin=Uint8Array.from(atob(b64.trim()),c=>c.charCodeAt(0)),bl=(bin.length+3)&~3;
+  const glb=new ArrayBuffer(12+8+jl+8+bl),dv=new DataView(glb),u8=new Uint8Array(glb);
+  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,glb.byteLength,true);
+  dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);u8.fill(32,20,20+jl);u8.set(enc,20);
+  dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);u8.set(bin,28+jl);
+  return new Promise((ok,no)=>new THREE.GLTFLoader().parse(glb,'assets/',ok,no))}).then(gl=>{
+  const root=gl.scene;root.traverse(o=>{if(o.isMesh){const m=o.material;o.material=new THREE.MeshStandardMaterial({map:m.map||null,color:m.map?'#ffffff':m.color,roughness:.9});if(o.material.map)o.material.map.encoding=THREE.sRGBEncoding;o.castShadow=true;o.frustumCulled=false}});
+  const mixer=new THREE.AnimationMixer(root),act=mixer.clipAction(gl.animations[0]);act.play();mixer.update(0);
+  me.children.forEach(c=>c.visible=false);me.add(root);Object.assign(fig,{mixer,act,dur:gl.animations[0].duration||1});need=true}).catch(e=>console.warn('figure not loaded',e));
 
 /* ------------ light ------------ */
 const hemi=new THREE.HemisphereLight('#F4F6F2','#7E7C6C',.8);scene.add(hemi);
@@ -433,7 +447,7 @@ function update(){
   // rainbow for the walk out
   rainbow.children.forEach(m=>m.material.opacity=ease((s-.9)/.025)*(1-ease((s-.952)/.012))*.92);rainbow.visible=s>.9&&s<.966;
   // the paper doll walks the ridge edge
-  const nf=st.night,inTent=false,standing=nf!=null||s<W1+.004||s>W2;
+  const nf=st.night,inTent=nf!=null,standing=nf!=null||s<W1+.004||s>W2;
   const dx=nf!=null?tentX-1.6:PX(st.d);
   let frameK='a';if(standing)frameK='s';else frameK=Math.floor(st.d/220)%2?'b':'a';
   if(dollMat.map!==dollTex[frameK]){dollMat.map=dollTex[frameK];doll.customDepthMaterial.map=dollTex[frameK];dollMat.needsUpdate=true;doll.customDepthMaterial.needsUpdate=true}
@@ -441,7 +455,7 @@ function update(){
   doll.position.set(dx,ridgeY(dx)+DH/2-.12+bob,.025);doll.rotation.z=standing?0:-.06;
   const pop=ease((s-OPEN1+.01)/.02)*(1-ease((s-CLOSE0+.004)/.012));doll.scale.set(1,Math.max(.001,pop),1);doll.visible=pop>.01&&!inTent;
   // the tent pops up on arrival and glows at night
-  const tp=ease((s-.505)/.022)*(1-ease((s-.86)/.02));tentG.scale.set(1,Math.max(.001,tp),1);tentG.visible=tp>.01;
+  const tp=ease((s-.513)/.02)*(1-ease((s-.86)/.02));tentG.scale.set(1,Math.max(.001,tp),1);tentG.visible=tp>.01;
   const glow=(nf!=null?ease((nf-.12)/.1)*(1-ease((nf-.9)/.08)):0)*K.night+(nf!=null?ease((nf-.05)/.1)*.4*(1-ease((nf-.9)/.08)):0);
   tentMat.emissiveIntensity=glow*.42;tentG.userData.door.emissiveIntensity=glow*1.5;tentLight.intensity=glow*1.6;
   mTent.visible=s>.5&&s<.87;mTent.material.emissiveIntensity=glow*1.2;
@@ -450,6 +464,7 @@ function update(){
   me.position.set(x,mapH(mx,my)+.02,z);
   const a2=Math.min(NR-1,i+4),b2=Math.max(0,i-4);if(!standing)me.rotation.y=Math.atan2(R[a2][0]-R[b2][0],R[a2][1]-R[b2][1]);
   const ph=standing||RM?0:Math.sin(st.d/220*Math.PI),sw=.55*ph;legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=-sw*.8;armR.rotation.x=sw*.8;
+  if(fig.mixer){const cyc=2.4/MSC;fig.act.time=standing||RM?0:((st.d/cyc)%1)*fig.dur;fig.mixer.update(0)}
   me.visible=open>.9&&!inTent;
   walked.geometry.setDrawRange(0,Math.max(0,i)*6+(f>0?6:0));walked.visible=st.d>0;
   // copy and log

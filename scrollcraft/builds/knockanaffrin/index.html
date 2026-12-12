@@ -303,6 +303,17 @@ const NS=110,stars=new THREE.InstancedMesh(new THREE.CircleGeometry(.07,8),new T
 back.add(stars);
 // a paper rainbow for the walk out
 const rainbow=new THREE.Group();rainbow.position.set(-6,8.5,.05);back.add(rainbow);
+// morning rain: grey vellum clouds float in over the card and rain onto it
+const RAIN0=.795,RAIN1=.9;
+const rainClouds=[[-6.5,11.2,9.5,11],[3.8,12.2,11.2,12],[10,10.6,8.4,9]].map(([x,y,z,w],k)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(cloudShape(w,2.6),12),new THREE.MeshStandardMaterial({color:'#8D979D',roughness:1,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,map:GR}));m.position.set(x,y,z);m.userData={x,y,z,w,k};card.add(m);return m});
+const ND=1300,rainPos=new Float32Array(ND*6),rainSeed=[];{let r=11;const rn=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<ND;i++)rainSeed.push([i%3,rn()-.5,rn()-.5,rn(),.75+rn()*.5])}
+const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:'#5E7486',transparent:true,opacity:0,depthWrite:false}));rain.frustumCulled=false;card.add(rain);
+function updRain(k,now){rain.visible=k>.01;rainClouds.forEach(m=>{const u=m.userData;m.visible=k>.01;m.material.opacity=k*.92;m.position.x=u.x+(1-k)*(u.k%2?14:-14)+(RM?0:Math.sin(now/5000+u.k)*.4);m.position.y=u.y+(1-k)*1.5});
+  if(!rain.visible)return;rain.material.opacity=ease((k-.35)/.5)*.9;
+  for(let i=0;i<ND;i++){const [c,ux,uz,ph,sp]=rainSeed[i],m=rainClouds[c],u=m.userData,top=m.position.y-.35,len=top-TH,f=RM?ph:(ph+now/1000*sp*.9)%1,x=m.position.x+ux*u.w*.85,z=u.z+uz*1.6,y=top-f*len;
+    rainPos.set([x,y,z,x-.06,Math.max(TH,y-.8),z],i*6)}
+  rainGeo.attributes.position.needsUpdate=true;need=true}
 ['#D96B5B','#E8A04E','#EBD072','#8DB57A','#6F9AC0'].forEach((c,k)=>{const m=new THREE.Mesh(new THREE.RingGeometry(6.6-k*.42,7-k*.42,64,1,0,Math.PI),new THREE.MeshStandardMaterial({color:c,roughness:1,transparent:true,opacity:0}));m.position.z=k*.006;rainbow.add(m)});
 
 /* photos on the slider: paper prints with a white border */
@@ -428,24 +439,27 @@ function update(){
   P=mixP(P,P_END,ease((s-.955)/.04));P=portFix(P);
   camera.position.set(...P[0]);camera.lookAt(...P[1]);
   // light and sky
-  sun.intensity=K.sI;sun.color.copy(K.sC);hemi.intensity=K.hI*.72;skyMat.color.copy(K.sky);
+  const wet=ease((s-RAIN0)/.02)*(1-ease((s-RAIN1+.012)/.02));sun.intensity=K.sI*(1-.55*wet);sun.color.copy(K.sC);hemi.intensity=K.hI*.72;skyMat.color.copy(K.sky);
   const evening=h<26;const sp=evening?[lerp(-16,-38,clamp((h-16.5)/5)),lerp(32,7,clamp((h-16.5)/5)),lerp(30,16,clamp((h-16.5)/5))]:[lerp(38,18,clamp((h-28.4)/5)),lerp(7,30,clamp((h-28.4)/5)),lerp(16,30,clamp((h-28.4)/5))];
   if(K.night>.6){sp[0]=22;sp[1]=26;sp[2]=24}
   sun.position.set(...sp);
-  const ds=document.documentElement.style;ds.setProperty('--bg-t','#'+K.bgT.getHexString());ds.setProperty('--bg-b','#'+K.bgB.getHexString());
+  const ds=document.documentElement.style;if(wet>0){K.bgT.lerp(col('#B4BCC0'),wet*.7);K.bgB.lerp(col('#CDD3D4'),wet*.6);K.sky.lerp(col('#B9C2C4'),wet*.6);skyMat.color.copy(K.sky)}
+  ds.setProperty('--bg-t','#'+K.bgT.getHexString());ds.setProperty('--bg-b','#'+K.bgB.getHexString());
   document.body.classList.toggle('night',K.night>.5);
   // sun and moon discs on the back panel
   if(evening){sunG.position.x=lerp(-8.5,-11.5,clamp((h-16.5)/4));sunG.position.y=lerp(18,6.5,clamp((h-16.5)/4))}else{sunG.position.x=lerp(11.5,9,clamp((h-28.6)/4));sunG.position.y=lerp(6.5,17.5,clamp((h-28.6)/4))}
-  sunG.visible=K.night<.6&&K.fog<.95;
+  
   moon.userData.m.material.opacity=ease((K.night-.4)/.5);
   stars.material.opacity=ease((K.night-.35)/.55);
   if(stars.material.opacity>0){const now=performance.now()/1000,c=new THREE.Color();for(let i=0;i<NS;i++){const v=RM?.85:.55+.45*Math.sin(now*(1.3+i%7*.37)+i*2.1);c.setRGB(v,v,v*.95);stars.setColorAt(i,c)}stars.instanceColor.needsUpdate=true;need=true}
   // fog: vellum clouds slide in from the sides
-  clouds.forEach((m,k)=>{const f=K.fog;m.material.opacity=ease((f-.18)/.5)*.8;m.position.x=(m.userData.side?1:-1)*(3+(1-f)*8)+(RM?0:Math.sin(performance.now()/4000+k)*.5);m.visible=f>.19});
+  const rk2=ease((s-RAIN0)/.02)*(1-ease((s-RAIN1+.012)/.02));sunG.visible=K.night<.6&&K.fog<.95&&rk2<.3;
+  clouds.forEach((m,k)=>{const f=Math.max(K.fog,rk2*.9);m.material.opacity=ease((f-.18)/.5)*.8;m.position.x=(m.userData.side?1:-1)*(3+(1-f)*8)+(RM?0:Math.sin(performance.now()/4000+k)*.5);m.visible=f>.19});
   // photos slide up from behind the ridge, and back down
   PH.forEach(p=>{const k=ease((s-p.a)/.03)*(1-ease((s-(p.b-.025))/.03));p.m.position.y=lerp(p.yLo,p.yHi,k);p.m.visible=k>.001&&open>.5});
   // rainbow for the walk out
   rainbow.children.forEach(m=>m.material.opacity=ease((s-.9)/.025)*(1-ease((s-.952)/.012))*.92);rainbow.visible=s>.9&&s<.966;
+  updRain(rk2,performance.now());
   // the paper doll walks the ridge edge
   const nf=st.night,inTent=nf!=null,standing=nf!=null||s<W1+.004||s>W2;
   const dx=nf!=null?tentX-1.6:PX(st.d);

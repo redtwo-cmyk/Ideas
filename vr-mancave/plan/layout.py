@@ -12,12 +12,12 @@ R(0.3,0.2,3.9,0.4,"posters, track maps, flags",at=(0.4,1.2,"start"))
 R(4.8,0.2,1.2,0.6,"trophy"); R(6.3,0.2,1.2,0.6,"trophy")
 R(9,0.3,5.5,2.2,"kitchenette / bar (backdrop)")
 R(9.5,5,4.2,1.2,"stairs ↑ west → mezzanine","stairs")
-R(0.1,7,0.4,5,"","wall"); R(0.12,8.0,0.18,3.0,"TV 3.0 m wide + media unit","tv",at=(1.0,7.5,"start"))
+R(0.1,7,0.4,5,"","wall"); R(0.12,8.0,0.18,3.0,"TV 3.0–5.0 m (Size button) + media unit","tv",at=(1.0,7.5,"start"))
 R(0.35,8.4,0.5,2.2,"","small")
 R(0.1,12.6,0.2,1.2,"wheel plaque","small",at=(0.5,13.3,"start"))
 R(1.5,7,5,5,"","rug")
-R(2.9,9.0,1.6,0.9,"coffee table"); R(5.3,8.2,1.0,2.6,"sofa",at=(5.8,8.0,"middle")); R(2.6,6.3,1.0,1.0,"armchair")
-R(5.5,11.4,0.5,0.5,"lamp","small",at=(5.75,11.25,"middle"))
+R(2.0,9.05,1.2,0.9,"coffee table"); R(3.8,8.2,1.0,2.6,"sofa",at=(4.3,8.0,"middle")); R(1.6,6.3,1.0,1.0,"armchair")
+R(4.0,11.4,0.5,0.5,"lamp","small",at=(4.25,11.25,"middle"))
 R(9,8,6,3,"CAR PLINTH 6×3 · car 4.9 m","car")
 R(23.6,6.2,0.4,3.6,"helmet wall ~25","small",at=(23.4,8.1,"end"))
 R(22.6,5.3,0.8,0.8,"suit case","small",at=(22.4,5.8,"end"))
@@ -52,8 +52,8 @@ out.append(f'<polyline points="0,{5*S} 0,{D*S} {W*S},{D*S} {W*S},{11*S}" fill="n
 # start + seat points
 def dot(x,z,c,l):
     out.append(f'<circle cx="{x*S}" cy="{z*S}" r="9" fill="{c}" stroke="#fff" stroke-width="2"/><text x="{x*S+14}" y="{z*S+5}" fill="#fff" font-size="14">{l}</text>')
-dot(12,16,"#2ecc71","start (wide-shot view)"); dot(5.8,9.5,"#f1c40f","")
-out.append(f'<text x="{5.8*S}" y="{12.6*S}" fill="#f1c40f" font-size="14" text-anchor="middle">● seat point, faces TV (west)</text>')
+dot(12,16,"#2ecc71","start (wide-shot view)"); dot(4.3,9.5,"#f1c40f","")
+out.append(f'<text x="{4.3*S}" y="{12.6*S}" fill="#f1c40f" font-size="14" text-anchor="middle">● seat point, faces TV (west)</text>')
 # sight lines of the 3 concept shots
 out.append(f'<line x1="{12*S}" y1="{16*S}" x2="{12*S}" y2="{12.5*S}" stroke="#2ecc71" stroke-width="2" marker-end="url(#a)"/>')
 # labels for walls

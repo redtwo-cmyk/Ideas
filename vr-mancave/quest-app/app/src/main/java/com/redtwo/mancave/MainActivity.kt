@@ -38,6 +38,7 @@ import com.meta.spatial.toolkit.Panel
 import com.meta.spatial.toolkit.PanelRegistration
 import com.meta.spatial.toolkit.DpDisplayOptions
 import com.meta.spatial.toolkit.QuadShapeOptions
+import com.meta.spatial.toolkit.Scale
 import com.meta.spatial.toolkit.SupportsLocomotion
 import com.meta.spatial.toolkit.Transform
 import com.meta.spatial.toolkit.UIPanelSettings
@@ -106,14 +107,37 @@ class MainActivity : AppSystemActivity() {
     eastYaw = if (probe.x > 0f) 90f else -90f
     buildRoom()
     // TV on the west wall (faces east, towards the sofa). Plan point x 0.14, z 9.5, centre 1.9 m high.
-    Entity.create(listOf(Panel(R.id.tv_panel), Transform(Pose(p(0.16f, 1.9f, 9.5f), Quaternion(0f, eastYaw, 0f)))))
+    tvEntity = Entity.create(listOf(Panel(R.id.tv_panel), Transform(Pose(p(0.16f, 1.9f, 9.5f), Quaternion(0f, eastYaw, 0f)))))
+    tvSize = getPreferences(MODE_PRIVATE).getInt("tvSize", 0).coerceIn(0, TV_SIZES.size - 1)
+    applyTvSize()
     // Keyboard floats between the sofa and the coffee table, facing the seat.
-    Entity.create(listOf(Panel(R.id.keyboard_panel), Transform(Pose(p(4.85f, 0.95f, 9.5f), Quaternion(0f, eastYaw, 0f)))))
+    Entity.create(listOf(Panel(R.id.keyboard_panel), Transform(Pose(p(3.55f, 0.95f, 9.5f), Quaternion(0f, eastYaw, 0f)))))
     goEntrance()
+  }
+
+  // TV size: the toolbar's Size button cycles through these widths (metres). Remembered between visits.
+  private var tvEntity: Entity? = null
+  private var tvSize = 0
+  @Volatile private var tvSizePending = false
+
+  private fun applyTvSize() {
+    val e = tvEntity ?: return
+    val f = TV_SIZES[tvSize] / TV_W
+    val hgt = TV_H * f
+    e.setComponents(listOf(
+        Scale(Vector3(f, f, f)),
+        Transform(Pose(p(0.16f, 0.62f + hgt / 2f, 9.5f), Quaternion(0f, eastYaw, 0f))),   // bottom edge stays just above the media unit
+    ))
   }
 
   override fun onSceneTick() {
     super.onSceneTick()
+    if (tvSizePending) {
+      tvSizePending = false
+      tvSize = (tvSize + 1) % TV_SIZES.size
+      getPreferences(MODE_PRIVATE).edit().putInt("tvSize", tvSize).apply()
+      applyTvSize()
+    }
     // B = jump to the sofa seat (facing the TV). Y = jump back to the entrance.
     for (e in Query.where { has(Controller.id) }.eval()) {
       val c = e.getComponent<Controller>()
@@ -125,7 +149,7 @@ class MainActivity : AppSystemActivity() {
   }
 
   private var eastYaw = 90f
-  private fun goSofa() { val s = p(5.8f, 0f, 9.5f); scene.setViewOrigin(s.x, 0f, s.z, eastYaw) }       // faces west (-X): same turn as a panel facing east
+  private fun goSofa() { val s = p(4.3f, 0f, 9.5f); scene.setViewOrigin(s.x, 0f, s.z, eastYaw) }       // faces west (-X): same turn as a panel facing east
   private fun goEntrance() { val s = p(12f, 0f, 16f); scene.setViewOrigin(s.x, 0f, s.z) }               // faces north (+Z)
 
   // ---------------------------------------------------------------- room blockout
@@ -221,13 +245,13 @@ class MainActivity : AppSystemActivity() {
     pb(0.12f, 0f, 8.4f, 0.6f, 0.5f, 10.6f, panel)               // media cabinet
     pb(0.12f, 0.02f, 8.0f, 0.16f, 0.05f, 11f, red)              // LED under the wall panel
     pb(1.5f, 0f, 7f, 6.5f, 0.01f, 12f, mat(0.1f, 0.1f, 0.1f))   // rug
-    pb(2.9f, 0f, 9.05f, 4.5f, 0.42f, 9.95f, timber)             // live-edge coffee table
-    pb(5.3f, 0f, 8.2f, 6.3f, 0.45f, 10.8f, leather)             // sofa seat
-    pb(6.0f, 0.45f, 8.2f, 6.3f, 0.95f, 10.8f, leather)          // sofa back (east side)
-    pb(5.3f, 0.45f, 8.2f, 6.0f, 0.65f, 8.45f, leather); pb(5.3f, 0.45f, 10.55f, 6.0f, 0.65f, 10.8f, leather)
-    pb(2.6f, 0f, 6.3f, 3.6f, 0.45f, 7.3f, leather)              // armchair
-    pb(2.6f, 0.45f, 6.3f, 3.6f, 0.9f, 6.55f, leather)
-    pb(5.7f, 0f, 11.6f, 5.8f, 1.5f, 11.7f, steel); pb(5.5f, 1.5f, 11.4f, 6.0f, 1.8f, 11.9f, warm) // floor lamp
+    pb(2.0f, 0f, 9.05f, 3.2f, 0.42f, 9.95f, timber)             // live-edge coffee table
+    pb(3.8f, 0f, 8.2f, 4.8f, 0.45f, 10.8f, leather)             // sofa seat (≈4 m from the TV)
+    pb(4.5f, 0.45f, 8.2f, 4.8f, 0.95f, 10.8f, leather)          // sofa back (east side)
+    pb(3.8f, 0.45f, 8.2f, 4.5f, 0.65f, 8.45f, leather); pb(3.8f, 0.45f, 10.55f, 4.5f, 0.65f, 10.8f, leather)
+    pb(1.6f, 0f, 6.3f, 2.6f, 0.45f, 7.3f, leather)              // armchair
+    pb(1.6f, 0.45f, 6.3f, 2.6f, 0.9f, 6.55f, leather)
+    pb(4.2f, 0f, 11.6f, 4.3f, 1.5f, 11.7f, steel); pb(4.0f, 1.5f, 11.4f, 4.5f, 1.8f, 11.9f, warm) // floor lamp
     // lounge soffit (timber, with downlights) under the west windows
     pb(0f, 4.0f, 5f, 7f, 4.4f, 14f, timber)
     for (z in listOf(6.5f, 9.5f, 12.5f)) for (x in listOf(2f, 5f)) pb(x - 0.08f, 3.98f, z - 0.08f, x + 0.08f, 4.0f, z + 0.08f, warm)
@@ -326,6 +350,7 @@ class MainActivity : AppSystemActivity() {
     bar.addView(btn("Kayo") { web.loadUrl(KAYO) })
     bar.addView(btn("Sign in") { web.loadUrl("https://kayosports.com.au/login") })
     bar.addView(btn("YouTube") { web.loadUrl("https://m.youtube.com/") })
+    bar.addView(btn("Size") { tvSizePending = true })
     bar.addView(url, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
     bar.addView(btn("Go") { web.loadUrl(fix(url.text.toString())) })
 
@@ -483,6 +508,7 @@ class MainActivity : AppSystemActivity() {
   companion object {
     const val TV_W = 3.0f
     const val TV_H = 1.78f
+    val TV_SIZES = floatArrayOf(3.0f, 3.6f, 4.2f, 5.0f)
     const val KAYO = "https://kayosports.com.au/"
   }
 }

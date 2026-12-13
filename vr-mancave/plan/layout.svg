@@ -40,10 +40,10 @@
 <rect x="14.0" y="336.0" width="20.0" height="88.0" fill="#55555a" stroke="#ffffff40"/>
 <rect x="4.0" y="504.0" width="8.0" height="48.0" fill="#55555a" stroke="#ffffff40"/>
 <rect x="60.0" y="280" width="200" height="200" fill="#26262a" stroke="#ffffff40"/>
-<rect x="116.0" y="360.0" width="64.0" height="36.0" fill="#3a3a3e" stroke="#ffffff40"/>
-<rect x="212.0" y="328.0" width="40.0" height="104.0" fill="#3a3a3e" stroke="#ffffff40"/>
-<rect x="104.0" y="252.0" width="40.0" height="40.0" fill="#3a3a3e" stroke="#ffffff40"/>
-<rect x="220.0" y="456.0" width="20.0" height="20.0" fill="#55555a" stroke="#ffffff40"/>
+<rect x="80.0" y="362.0" width="48.0" height="36.0" fill="#3a3a3e" stroke="#ffffff40"/>
+<rect x="152.0" y="328.0" width="40.0" height="104.0" fill="#3a3a3e" stroke="#ffffff40"/>
+<rect x="64.0" y="252.0" width="40.0" height="40.0" fill="#3a3a3e" stroke="#ffffff40"/>
+<rect x="160.0" y="456.0" width="20.0" height="20.0" fill="#55555a" stroke="#ffffff40"/>
 <rect x="360" y="320" width="240" height="120" fill="#b3241b" stroke="#ffffff40"/>
 <rect x="944.0" y="248.0" width="16.0" height="144.0" fill="#55555a" stroke="#ffffff40"/>
 <rect x="904.0" y="212.0" width="32.0" height="32.0" fill="#55555a" stroke="#ffffff40"/>
@@ -58,12 +58,12 @@
 <text x="276.0" y="25.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">trophy</text>
 <text x="470.0" y="61.00000000000001" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">kitchenette / bar (backdrop)</text>
 <text x="464.0" y="229.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">stairs ↑ west → mezzanine</text>
-<text x="40.0" y="305.0" fill="#fff" font-size="13" text-anchor="start" paint-order="stroke" stroke="#1d1d20" stroke-width="4">TV 3.0 m wide + media unit</text>
+<text x="40.0" y="305.0" fill="#fff" font-size="13" text-anchor="start" paint-order="stroke" stroke="#1d1d20" stroke-width="4">TV 3.0–5.0 m (Size button) + media unit</text>
 <text x="20.0" y="537.0" fill="#fff" font-size="13" text-anchor="start" paint-order="stroke" stroke="#1d1d20" stroke-width="4">wheel plaque</text>
-<text x="148.0" y="383.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">coffee table</text>
-<text x="232.0" y="325.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">sofa</text>
-<text x="124.0" y="277.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">armchair</text>
-<text x="230.0" y="455.0" fill="#fff" font-size="13" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">lamp</text>
+<text x="104.0" y="385.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">coffee table</text>
+<text x="172.0" y="325.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">sofa</text>
+<text x="84.0" y="277.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">armchair</text>
+<text x="170.0" y="455.0" fill="#fff" font-size="13" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">lamp</text>
 <text x="480.0" y="385.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">CAR PLINTH 6×3 · car 4.9 m</text>
 <text x="936.0" y="329.0" fill="#fff" font-size="13" text-anchor="end" paint-order="stroke" stroke="#1d1d20" stroke-width="4">helmet wall ~25</text>
 <text x="896.0" y="237.0" fill="#fff" font-size="13" text-anchor="end" paint-order="stroke" stroke="#1d1d20" stroke-width="4">suit case</text>
@@ -84,8 +84,8 @@
 <line x1="536.0" y1="200" x2="536.0" y2="248.0" stroke="#ffffff50"/>
 <polyline points="0,200 0,720 960,720 960,440" fill="none" stroke="#ff3020" stroke-width="3"/>
 <circle cx="480" cy="640" r="9" fill="#2ecc71" stroke="#fff" stroke-width="2"/><text x="494" y="645" fill="#fff" font-size="14">start (wide-shot view)</text>
-<circle cx="232.0" cy="380.0" r="9" fill="#f1c40f" stroke="#fff" stroke-width="2"/><text x="246.0" y="385.0" fill="#fff" font-size="14"></text>
-<text x="232.0" y="504.0" fill="#f1c40f" font-size="14" text-anchor="middle">● seat point, faces TV (west)</text>
+<circle cx="172.0" cy="380.0" r="9" fill="#f1c40f" stroke="#fff" stroke-width="2"/><text x="186.0" y="385.0" fill="#fff" font-size="14"></text>
+<text x="172.0" y="504.0" fill="#f1c40f" font-size="14" text-anchor="middle">● seat point, faces TV (west)</text>
 <line x1="480" y1="640" x2="480" y2="500.0" stroke="#2ecc71" stroke-width="2" marker-end="url(#a)"/>
 <text x="-12" y="360.0" fill="#111" font-size="15" text-anchor="middle" transform="rotate(-90 -12 360.0)">WEST – high steel windows above 5 m</text>
 <text x="976" y="360.0" fill="#111" font-size="15" text-anchor="middle" transform="rotate(90 976 360.0)">EAST – timber slats, helmet wall</text>

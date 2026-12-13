@@ -11,7 +11,7 @@ on a TV inside VR before building the rest.
   wall, race suit case, sim rig, red LED strips. All placeholder boxes.
 - You start at the entrance (south, facing north). **B** = jump to the sofa seat facing the TV,
   **Y** = back to the entrance.
-- TV (3.0 m wide) on the west wall with a toolbar: Back, Reload, Kayo, Sign in, YouTube, address bar.
+- TV on the west wall with a toolbar: Back, Reload, Kayo, Sign in, YouTube, Size (3.0 / 3.6 / 4.2 / 5.0 m, remembered), address bar.
 - Location permission (Kayo's Australia check) and DRM (Widevine) permission are granted to the TV.
 - In-VR keyboard floating in front of the sofa: tap a field on the TV (or the address bar), then type. "Next" jumps to the next field, Enter submits.
 - Fullscreen: the player's fullscreen button fills the whole TV with the video; "Exit fullscreen" (top right) returns.

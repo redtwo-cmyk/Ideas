@@ -1,0 +1,4 @@
+blender/bake/
+blender/renders/*.exr
+blender/tex/*.jpg
+blender/__pycache__/

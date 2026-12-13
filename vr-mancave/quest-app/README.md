@@ -8,14 +8,17 @@ on a TV inside VR before building the rest.
 - Meshy props in place: sofa, armchair, coffee table, floor lamp, speakers, wheel on the plaque, bar stools,
   plants, 16 trophies, race suit, sim rig, 25 helmets (9 designs). Compressed copies in `app/src/main/assets/models/`.
 - The race car on the plinth is the Meshy model (`app/src/main/assets/models/car.glb`, 60k tris, 2K PBR).
-- Phase 1 blockout at real scale, laid out per `../PLAN.md` (24 × 18 m, 9 m to trusses): mezzanine
-  (north + east) with glass balustrade and upstairs office backdrop, stairs, kitchenette, lounge with
-  timber soffit, TV wall (west), wheel plaque, posters, trophy cabinets, car on lit plinth, helmet
-  wall, race suit case, sim rig, red LED strips. All placeholder boxes.
-- Lighting (v0.10): dark evening ambient; ~45 real-time lamps (theatre spots on the car, soffit and
-  mezzanine downlights, helmet-wall washers, cabinet and shelf lights, red LED points, cool sim-screen
-  light) plus additive glow pools/halos for the LED strips and downlights. **A** cycles the light level
-  (0.5× / 1× / 1.8× / 3×, remembered). Floor and walls are tiled so each tile picks its nearest 4 lamps.
+- The building (v0.11) is modelled, lit and light-baked in Blender (`../blender/build_room.py`, run with the
+  `bpy` module): timber slat walls, dark lounge feature wall, steel-framed windows, trusses, mezzanine with
+  timber-board soffit, office upstairs, steel stairs, kitchenette, honeycomb helmet wall, plinth and sim
+  platform with LED undersides, red LED runs, ~60 downlights, original posters / track maps / prints.
+  Exported as `room-*.glb` (baked light in the textures). The floor is glossy and slightly see-through over a
+  mirrored, blurred copy of the room (`room-mirror.glb`) and car (`car-mirror.glb`) for floor reflections.
+  Glass (balustrade, cabinets, suit case) is real-time translucent. Real-time lamps light the Meshy props.
+  Textures: Poly Haven (CC0) walnut veneer, black painted planks, box-profile sheet, concrete, plaster.
+- Prop layout lives in `app/src/main/assets/props.json`, shared by the app and the Blender bake (shadows).
+- **A** cycles the prop light level (0.5× / 1× / 1.8× / 3×). **X** swaps the room's orientation if it ever
+  loads back to front (see "Orientation" below). Both are remembered.
 - You start at the entrance (south, facing north). **B** = jump to the sofa seat facing the TV,
   **Y** = back to the entrance.
 - TV on the west wall with a toolbar: Back, Reload, Kayo, Sign in, YouTube, Size (3.0 / 3.6 / 4.2 / 5.0 m, remembered), address bar.
@@ -23,6 +26,20 @@ on a TV inside VR before building the rest.
 - In-VR keyboard floating in front of the sofa: tap a field on the TV (or the address bar), then type. "Next" jumps to the next field, Enter submits.
 - Fullscreen: the player's fullscreen button fills the whole TV with the video; "Exit fullscreen" (top right) returns.
 - Left stick: smooth walk where you look (2 m/s). Right stick: Meta turn / teleport. Point and pull the trigger to use the TV.
+
+## Orientation
+The SDK converts glTF models into its left-handed space. We ship the room pre-mirrored for an X-axis
+conversion (which matches how the Meshy props turned out). If the TV isn't on the lounge's feature wall or
+the room looks back to front, press **X** once.
+
+## Rebuilding the room (Blender)
+```bash
+python3 -m venv bl && bl/bin/pip install bpy==5.3.1 pillow numpy   # Python 3.13
+cd ../blender && ./fetch_tex.sh && python3 prep_tex.py                 # CC0 textures + original wall art
+bl/bin/python build_room.py preview wide                               # quick Cycles look (renders/)
+SAMPLES=96 bl/bin/python build_room.py bake floor fit mezz roof walls  # lightmaps (CPU: a few hours)
+bl/bin/python build_room.py export                                     # GLBs into app/src/main/assets/models
+```
 
 ## Install on the Quest (sideload)
 1. Turn on developer mode for the headset (Meta Horizon phone app → Devices → your headset →

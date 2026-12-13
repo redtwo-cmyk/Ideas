@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>room check</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.169.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.169.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Renders the exported GLBs the way the headset should show them, assuming the SDK's glTF conversion mirrors X:
+// three.js shows glTF data as-is, so plan (x, y, z) -> three (12 - x, y, 9 - z).
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 1280), H = +(q.get('h') || 720);
+const r = new THREE.WebGLRenderer({ antialias: true });
+r.setSize(W, H); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const P = (x, y, z) => new THREE.Vector3(12 - x, y, 9 - z);
+const cams = { wide: [[12, 1.7, 17.4], [12, 3.2, 0], 100], lounge: [[7.2, 1.7, 14.6], [0, 1.8, 8], 90],
+  sim: [[15.5, 1.7, 15], [23.5, 1.6, 8.5], 90], sofa: [[4.3, 1.15, 9.5], [0, 1.9, 9.5], 95] };
+const [eye, tgt, hfov] = cams[q.get('cam') || 'wide'];
+const vfov = 2 * Math.atan(Math.tan(hfov * Math.PI / 360) * H / W) * 180 / Math.PI;
+const cam = new THREE.PerspectiveCamera(vfov, W / H, 0.05, 200);
+cam.position.copy(P(...eye)); cam.lookAt(P(...tgt));
+const L = new GLTFLoader();
+const load = u => new Promise((res, rej) => L.load(u, g => res(g.scene), undefined, rej));
+const base = '../quest-app/app/src/main/assets/';
+const sfx = q.get('alt') ? '-alt' : '';
+const jobs = [];
+for (const g of ['mirror', 'floor', 'walls', 'mezz', 'fit', 'roof'])
+  jobs.push(load(`${base}models/room-${g}${sfx}.glb`).then(s => { scene.add(s); s.traverse(o => { if (o.material) { o.material.emissiveIntensity = 1; if (g === 'floor') { o.material.transparent = true; o.renderOrder = 1; } } }); }).catch(e => console.log('miss', g, e)));
+const data = await (await fetch(base + 'props.json')).json();
+const yawOf = f => f.startsWith('raw:') ? (+f.slice(4)) * Math.PI / 180 : { south: Math.PI, north: 0, east: -Math.PI / 2, west: Math.PI / 2 }[f];
+const cache = {};
+for (const p of data.props) {
+  const b = data.bounds[p.name] || data.bounds[p.name.startsWith('helmet') ? 'helmet' : 'trophy-cup'];
+  const k = p.height / (b[1] - b[0]);
+  const add = (name, y, mirrored) => {
+    cache[name] = cache[name] || load(`${base}models/${name}.glb`);
+    jobs.push(cache[name].then(s => { const o = s.clone(); o.scale.setScalar(k); o.position.copy(P(p.x, y, p.z)); o.rotation.y = yawOf(p.face); scene.add(o); }));
+  };
+  add(p.name, p.floorY - b[0] * k);
+  if (p.name === 'car') add('car-mirror', -p.floorY + b[0] * k, true);
+}
+// rough stand-ins for the app's prop lamps
+for (const x of [10.3, 12, 13.7]) { const s = new THREE.SpotLight(0xffeedd, 60, 12, 0.45, 0.5, 1); s.position.copy(P(x, 7.5, 9.5)); s.target.position.copy(P(x, 0, 9.5)); scene.add(s, s.target); }
+for (const [x, z] of [[2, 6.5], [2, 9.5], [2, 12.5], [5, 6.5], [5, 9.5], [5, 12.5], [21.8, 12.5], [21.8, 15.5]]) { const s = new THREE.SpotLight(0xffc890, 12, 6, 0.9, 0.5, 1); s.position.copy(P(x, 3.95, z)); s.target.position.copy(P(x, 0, z)); scene.add(s, s.target); }
+for (const z of [7, 9.2]) { const s = new THREE.SpotLight(0xffe0b0, 20, 6, 0.75, 0.5, 1); s.position.copy(P(21.6, 3.6, z)); s.target.position.copy(P(24, 2.4, z)); scene.add(s, s.target); }
+await Promise.all(jobs);
+r.render(scene, cam);
+document.title = 'done';
+</script></body></html>

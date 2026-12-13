@@ -364,6 +364,7 @@ tfoot td{font-weight:600;color:var(--gold-2)!important;border-bottom:0}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/libs/meshopt_decoder.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/DecalGeometry.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
 <script>
 {
@@ -481,7 +482,7 @@ const glowL=new THREE.PointLight('#E2C27A',.0,14,2);glowL.position.set(0,3,0);ca
 const CAR_LEN=4.9;
 /* wheels: the generated body has its wheels baked in, so real ones are built here and laid over them.
    Coordinates are in the model's own units (car 1.9 long), measured from the tyre contact patches. */
-const WHEEL={xs:[-.56,.525],z:.392,r:.137,w:.13};
+const WHEEL={xs:[-.56,.525],z:.392,r:.137,w:.13,k:1.0513,dy:-.0076}; // measured on the first mesh; the retextured one is the same body scaled by k
 const faceTex=(()=>{const n=1024,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),C=n/2,R=C-2,RI=R*.096/.137;g.translate(C,C);
   // tyre sidewall, with four gold sidewall marks so the roll is visible
   const sg=g.createRadialGradient(0,0,RI,0,0,R);sg.addColorStop(0,'#141416');sg.addColorStop(.6,'#0d0d0e');sg.addColorStop(1,'#060607');g.fillStyle=sg;g.beginPath();g.arc(0,0,R,0,7);g.arc(0,0,RI,0,7,true);g.fill();
@@ -496,7 +497,7 @@ const faceTex=(()=>{const n=1024,c=document.createElement('canvas');c.width=c.he
   g.fillStyle='#C9A24B';g.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;g[k?'lineTo':'moveTo'](Math.cos(a)*42,Math.sin(a)*42)}g.closePath();g.fill();
   g.fillStyle='#7a6128';g.beginPath();g.arc(0,0,15,0,7);g.fill();
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t})();
-function buildWheels(m){const {r,w}=WHEEL,spinners=[];
+function buildWheels(m0){const {r,w}=WHEEL,spinners=[];const m=new THREE.Group();m.scale.setScalar(WHEEL.k);m.position.y=WHEEL.dy;m0.add(m);
   const prof=[[.094,-w/2],[.126,-w/2],[r,-w/2+.012],[r,w/2-.012],[.126,w/2],[.094,w/2]].map(([a,b])=>new THREE.Vector2(a,b));
   const tyreG=new THREE.LatheGeometry(prof,64);tyreG.rotateX(Math.PI/2);
   const tyreM=new THREE.MeshStandardMaterial({color:'#0b0b0c',roughness:.92,metalness:0,envMapIntensity:.3});
@@ -513,10 +514,33 @@ function buildWheels(m){const {r,w}=WHEEL,spinners=[];
     spin.userData.dir=side;spin.userData.hub=hub;hub.userData.y0=hub.rotation.y;hub.userData.front=x<0;spinners.push(spin);m.add(hub)}));
   return spinners}
 let spinners=[],wheelR=1;
+/* livery decals: the generated texture garbles lettering on the bonnet, screen and wing, so real lettering is projected onto the body */
+function logoMark(g,x,y,h){const cols=['#F4F1EA','#C9A24B','#7C8A4A'];g.save();g.translate(x,y);g.lineCap='round';g.lineWidth=h*.2;
+  cols.forEach((c,i)=>{g.strokeStyle=c;g.beginPath();const ox=i*h*.3;g.moveTo(ox-h*.08,-h*.36);g.quadraticCurveTo(ox-h*.24,0,ox-h*.02,h*.36);g.stroke()});g.restore()}
+function decalTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+function softPatch(g,w,h,col){const r=Math.min(w,h)*.22;for(let i=0;i<14;i++){const k=i/14;g.globalAlpha=.09;g.fillStyle=col;const ix=r*(1-k),iy=r*(1-k)*h/w;g.beginPath();g.roundRect(ix,iy*1.6,w-2*ix,h-2*iy*1.6,r);g.fill()}g.globalAlpha=1;g.fillStyle=col;g.beginPath();g.roundRect(r,r*.5,w-2*r,h-r,r*.5);g.fill()}
+function wordmark(g,cx,cy,size,withLogo=true){g.font=`800 ${size}px Archivo, sans-serif`;g.textBaseline='middle';const tw=g.measureText('WESTGOLD').width,lw=withLogo?size*1.05:0,x0=cx-(tw+lw)/2;
+  if(withLogo)logoMark(g,x0+size*.3,cy,size*.95);g.fillStyle='#F4F1EA';g.fillText('WESTGOLD',x0+lw,cy+size*.04)}
+function addDecals(m){const mesh=[];m.traverse(o=>{if(o.isMesh&&o.geometry.attributes.position.count>50000)mesh.push(o)});if(!mesh.length||!THREE.DecalGeometry)return;const body=mesh[0];
+  car.updateMatrixWorld(true);const ray=new THREE.Raycaster();
+  const hitDown=(x,z)=>{ray.set(new THREE.Vector3(x,9,z),new THREE.Vector3(0,-1,0));const h=ray.intersectObject(body,false)[0];return h&&h.point};
+  const mk=(tex,pos,rot,size)=>{const g=new THREE.DecalGeometry(body,pos,rot,size);const mat=new THREE.MeshStandardMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,roughness:.75,metalness:0,envMapIntensity:.12});
+    const W=m.parent;g.applyMatrix4(new THREE.Matrix4().copy(W.matrixWorld).invert());const d=new THREE.Mesh(g,mat);d.renderOrder=2;W.add(d);return d};
+  // heights measured along the centreline: roof -1.0..0.1, screen top ~0.25, bonnet 1.1..2.3, rear screen top ~-1.15, wing -2.3 (car 4.9 long, nose at +z)
+  const R0=new THREE.Euler(-Math.PI/2,0,0),RB=new THREE.Euler(-Math.PI/2,0,Math.PI);
+  const strip=(withNum)=>decalTex(1024,150,(g,w,h)=>{g.fillStyle='#0c0c0d';g.fillRect(0,0,w,h);wordmark(g,w*(withNum?.45:.5),h*.52,86);if(withNum){g.font='800 92px Archivo, sans-serif';g.fillStyle='#F2D400';g.textBaseline='middle';g.fillText('33',w-150,h*.53)}});
+  const bon=hitDown(0,1.74);if(bon)mk(decalTex(1024,680,(g,w,h)=>{softPatch(g,w,h,'#1e1f22');wordmark(g,w/2,h*.5,104)}),bon,R0,new THREE.Vector3(1.8,1.2,1.2));
+  const scr=hitDown(0,.36);if(scr)mk(strip(true),scr,R0,new THREE.Vector3(1.34,.34,.8));
+  const rw=hitDown(0,-1.24);if(rw)mk(strip(false),rw,RB,new THREE.Vector3(1.22,.32,.8));
+  const roof=hitDown(.05,-.56);if(roof)mk(decalTex(512,512,(g,w,h)=>{softPatch(g,w,h,'#141416');g.font='800 300px Archivo, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#F2D400';g.fillText('33',w/2,h*.54)}),roof,new THREE.Euler(-Math.PI/2,0,Math.PI/2),new THREE.Vector3(1.05,1.05,.6));
+  ray.set(new THREE.Vector3(0,.62,-9),new THREE.Vector3(0,0,1));const rr=ray.intersectObject(body,false)[0];if(rr)mk(decalTex(1024,220,(g,w,h)=>{softPatch(g,w,h,'#18191b');wordmark(g,w/2,h*.52,92)}),rr.point,new THREE.Euler(0,Math.PI,0),new THREE.Vector3(1.05,.24,.5));
+  const wing=hitDown(0,-2.26);if(wing&&wing.y>1.1)mk(decalTex(1024,170,(g,w,h)=>{g.fillStyle='#0c0c0d';g.fillRect(0,0,w,h);wordmark(g,w/2,h*.52,96)}),wing,RB,new THREE.Vector3(1.55,.25,.3));
+  window.__decalInfo={bon:!!bon,wing:wing&&wing.y}}
+
 function loadCar(){return new Promise(ok=>{const ld=new THREE.GLTFLoader();if(window.MeshoptDecoder)ld.setMeshoptDecoder(MeshoptDecoder);ld.load(window.__CAR||'assets/car.glb',gl=>{const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3());
   const along=sz.x>sz.z?'x':'z',L=Math.max(sz.x,sz.z),s=CAR_LEN/L;m.scale.setScalar(s);bb.setFromObject(m);const c=bb.getCenter(new THREE.Vector3());m.position.set(-c.x,-bb.min.y,-c.z);
   const wrap=new THREE.Group();wrap.add(m);wrap.userData.along=along;wrap.rotation.y=(along=='x'?-Math.PI/2:0)+Math.PI+(window.__yaw||0);
-  m.traverse(o=>{if(o.isMesh){o.material.envMapIntensity=.5;o.frustumCulled=false}});spinners=buildWheels(m);wheelR=WHEEL.r*s;car.add(wrap);carBody=wrap;ok()},e=>{const p=e.total?e.loaded/e.total:0;setLoad(null,.2+p*.75)},err=>{console.warn('car failed',err);ok()})})}
+  m.traverse(o=>{if(o.isMesh){o.material.envMapIntensity=.5;o.frustumCulled=false}});spinners=buildWheels(m);wheelR=WHEEL.r*WHEEL.k*s;car.add(wrap);addDecals(m);carBody=wrap;ok()},e=>{const p=e.total?e.loaded/e.total:0;setLoad(null,.2+p*.75)},err=>{console.warn('car failed',err);ok()})})}
 
 /* ------------ frame ------------ */
 let VO=[0,0];

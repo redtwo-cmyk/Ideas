@@ -158,7 +158,7 @@ const tvGlow = new THREE.PointLight(0x9fb8ff, 6, 7); tvGlow.position.set(-W/2+1.
 const TVW = 3.2, PX = 1280, PY = 720;                       // ~145" screen
 const frame = document.createElement('iframe');
 frame.width = PX; frame.height = PY;
-frame.allow = 'encrypted-media; autoplay; fullscreen; picture-in-picture';
+frame.allow = 'encrypted-media; autoplay; fullscreen; picture-in-picture; geolocation';
 frame.allowFullscreen = true;
 frame.referrerPolicy = 'strict-origin-when-cross-origin';
 const tv = new CSS3DObject(frame);

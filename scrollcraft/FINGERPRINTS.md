@@ -74,3 +74,4 @@ If you want to see what a filled-in table looks like, and which shapes tend to
 collide, read `EXAMPLES.md` in the scroll-craft repository. Treat it as
 illustration only: those rows are somebody else's builds and they do **not**
 constrain yours.
+| knockanaffrin (v3, pop-up book) | chaptered book: six spreads with page turns | field-log tag, no nav | closed cloth book on an oak table | open, 6 spreads × walk + turn, camp night peak, close | book folds shut, route on the cover, download | page turns fold one pop-up scene flat while the next rises; photos stand up in the scene at their EXIF time; 3D me walks a finished 3D print of the route |

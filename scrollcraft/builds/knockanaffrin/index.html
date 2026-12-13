@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The night I didn't stay in · Knockanaffrin</title>
-<meta name="claude:search" content="A scroll-driven pop-up card of an overnight hike on Knockanaffrin in Ireland. Scrolling opens a layered cut-paper card: the mountain pops up, a paper-doll hiker walks its top edge while a tiny 3D hiker walks the real GPS route on a paper contour map, photos slide up behind the ridge, night falls with pinhole stars, and the card folds shut with the route on its cover.">
-<meta name="description" content="An overnight on Knockanaffrin, County Waterford, told as a pop-up card you open by scrolling.">
+<meta name="claude:search" content="A scroll-driven pop-up book of an overnight hike on Knockanaffrin in Ireland. On an oak table, a cut-paper pop-up book turns its pages chapter by chapter: each spread is a paper scene of that stretch of the walk, with a paper-doll hiker on the real elevation profile and the hike photos standing up inside it. Beside the book, a tiny 3D hiker walks the real GPS route across a finished 3D print of the mountain. Night falls with pinhole stars, rain comes in the morning, and the book closes with the route on its cover.">
+<meta name="description" content="An overnight on Knockanaffrin, County Waterford, told as a pop-up book you turn by scrolling.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..600,0..100&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a handmade keepsake, quiet and warm, a little playful.
-   IDEA: a layered cut-paper pop-up card of the mountain, opened on a table.
-   PICTURE: the card itself, live in 3D, lit by the evening, the night and the morning.
-   COLOUR and TYPE: mist paper, moss ink, cap orange; Fraunces + Instrument Sans.
-   LAYOUT: one object on one table; copy in a left column (bottom on phones). */
+   IDEA: a cut-paper pop-up book of the walk on an oak table, a 3D print of the mountain beside it.
+   PICTURE: the book and the print, live in 3D, lit by the evening, the night and the morning.
+   COLOUR and TYPE: oak, mist paper, moss ink, cap orange; Fraunces + Instrument Sans.
+   LAYOUT: two objects on one table; copy in a left column (bottom on phones). */
 :root{
   --sc-canvas:#EEF0EA;--paper:#F7F5EE;--ink:#1E2A23;--ink-soft:#4B5A50;--accent:#E8772E;--accent-ink:#1E1206;
   --bg-t:#DDE8E8;--bg-b:#EEF0EA;
@@ -38,7 +38,7 @@ body{margin:0;color:var(--ink);font-family:var(--text);background:var(--bg-b);ov
 .tag dd{margin:0;font:400 21px/1 var(--display);font-variation-settings:"SOFT" 60,"opsz" 36;color:var(--ink);grid-row:2}
 .tag dd small{font:500 10.5px var(--text);color:var(--ink-soft);margin-left:2px}
 .copy{position:fixed;inset:0;z-index:7;pointer-events:none}
-.b{position:absolute;left:var(--gut);top:clamp(6.5rem,17vh,10rem);width:min(25rem,31vw);opacity:0;will-change:opacity,transform}
+.b{position:absolute;left:var(--gut);top:clamp(6.5rem,17vh,10rem);width:min(24rem,29vw);opacity:0;will-change:opacity,transform}
 .b h1,.b h2{font-family:var(--display);font-weight:400;font-variation-settings:"SOFT" 100,"opsz" 144;letter-spacing:-.025em;margin:0;text-wrap:balance;color:var(--ink)}
 .b h1{font-size:clamp(2.6rem,1.5rem + 3.6vw,5.2rem);line-height:.95}
 .b h1 em,.b h2 em{font-style:italic;color:var(--accent)}
@@ -47,9 +47,10 @@ body{margin:0;color:var(--ink);font-family:var(--text);background:var(--bg-b);ov
 .b .cap{margin-top:12px;font:italic 400 15px/1.35 var(--display);color:var(--ink-soft)}
 .b .cap::before{content:"";display:inline-block;width:18px;height:1px;background:currentColor;vertical-align:.3em;margin-right:8px;opacity:.6}
 .when{display:block;margin-bottom:12px;font:600 11px/1 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.chap{display:block;margin-bottom:6px;font:italic 400 15px/1 var(--display);color:var(--ink-soft)}
 .b--hero{top:auto;bottom:clamp(5rem,13vh,8rem);width:min(34rem,40vw)}
 .b--night h2{font-size:clamp(1.9rem,1.2rem + 2.2vw,3.3rem);line-height:1.02}
-.night .b h2,.night .mark{color:#F2EFE6}.night .b p,.night .b .cap,.night .mark small{color:#C7CCD8}
+.night .b h2,.night .mark,.night .chap{color:#F2EFE6}.night .b p,.night .b .cap,.night .mark small{color:#C7CCD8}
 .finale-stats{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:14px 34px;margin:22px 0 0;font-variant-numeric:tabular-nums}
 .finale-stats dt{font:600 10.5px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
 .finale-stats dd{margin:4px 0 0;font:400 clamp(22px,2.1vw,30px)/1 var(--display);font-variation-settings:"SOFT" 60,"opsz" 48}
@@ -59,7 +60,9 @@ body{margin:0;color:var(--ink);font-family:var(--text);background:var(--bg-b);ov
 .cta:active{transform:translateY(1px) scale(.98)}
 .cta:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .signoff{margin-top:16px!important;font:italic 400 18px/1.4 var(--display)!important;color:var(--ink)!important}
-.spacer{position:relative;height:1040vh}
+.spacer{position:relative;height:1180vh}
+.lscrim{position:fixed;left:0;top:0;bottom:0;width:44vw;z-index:6;pointer-events:none;background:linear-gradient(90deg,color-mix(in oklab,var(--bg-b) 78%,transparent) 0%,color-mix(in oklab,var(--bg-b) 50%,transparent) 55%,transparent 100%);opacity:0;transition:opacity 400ms}
+.lscrim.on{opacity:1}
 @media (max-width:760px){
   .mark{font-size:15px}.mark small{font-size:9.5px}
   .tag{gap:2px 12px;padding:8px 11px 9px}.tag dd{font-size:16px}.tag dt{font-size:8.5px}
@@ -68,6 +71,7 @@ body{margin:0;color:var(--ink);font-family:var(--text);background:var(--bg-b);ov
   .b p{font-size:15px;margin-top:9px}
   .finale-stats{gap:8px 22px;margin-top:14px}.finale-stats dd{font-size:20px}
   .cta{margin-top:16px}
+  .lscrim{display:none}
   .scrim{position:fixed;left:0;right:0;bottom:0;height:46vh;z-index:6;pointer-events:none;background:linear-gradient(0deg,color-mix(in oklab,var(--bg-b) 92%,transparent) 0%,color-mix(in oklab,var(--bg-b) 70%,transparent) 60%,transparent 100%);opacity:0;transition:opacity 400ms}
   .scrim.on{opacity:1}
 }
@@ -76,8 +80,9 @@ body{margin:0;color:var(--ink);font-family:var(--text);background:var(--bg-b);ov
 </head>
 <body>
 <div class="stage" aria-hidden="true"><canvas id="cv"></canvas></div>
-<div class="load" role="status" aria-live="polite"><span id="loadMsg">Folding the card…</span><span class="bar"><i id="loadBar"></i></span></div>
+<div class="load" role="status" aria-live="polite"><span id="loadMsg">Finding the book…</span><span class="bar"><i id="loadBar"></i></span></div>
 <div class="scrim" id="scrim" aria-hidden="true"></div>
+<div class="lscrim" id="lscrim" aria-hidden="true"></div>
 <header class="mast">
   <a class="mark" href="#top">Knockanaffrin<small>An overnight · 17–18 June 2026</small></a>
   <dl class="tag" id="tag" aria-label="Field log at this point of the walk">
@@ -87,60 +92,68 @@ body{margin:0;color:var(--ink);font-family:var(--text);background:var(--bg-b);ov
   </dl>
 </header>
 <main class="copy" id="top">
-  <section class="b b--hero" data-w="-1 0.05">
+  <section class="b b--hero" data-w="-1 0.045">
     <h1>The night I <em>didn't</em> stay in.</h1>
-    <p>An overnight on Knockanaffrin, County Waterford, folded into a card. Open it, and walk it with me.</p>
+    <p>An overnight on Knockanaffrin, County Waterford, made into a pop-up book. Turn the pages, and walk it with me.</p>
   </section>
-  <section class="b" data-w="0.05 0.115">
+  <section class="b" data-w="0.045 0.095">
     <span class="when">Wednesday, 4:50 pm</span>
     <h2>The sofa made a very good case.</h2>
     <p>Cloud forecast on the tops, a long day behind me, the remote right there. I packed the tent anyway.</p>
   </section>
-  <section class="b" data-w="0.19 0.27">
+  <section class="b" data-w="0.15 0.232">
+    <span class="chap">One</span>
     <span class="when">17:29 · Curraheen</span>
     <h2>Boots on. The ridge already watching.</h2>
-    <p>Out of the car at the Curraheen trailhead, phone recording in my pocket, the whole ridge of Knockanaffrin laid out ahead.</p>
-    <p class="cap">The first look at what I'd signed up for.</p>
+    <p>Out of the car at the Curraheen trailhead, across the ford, and the whole ridge of Knockanaffrin laid out ahead.</p>
   </section>
-  <section class="b" data-w="0.27 0.452">
-    <span class="when">18:40 · the climb</span>
+  <section class="b" data-w="0.265 0.342">
+    <span class="chap">Two</span>
+    <span class="when">18:05 · the climb</span>
     <h2>Heather, bog, and a ridge that kept looking closer than it was.</h2>
     <p class="cap">Up the stony line towards the tops.</p>
   </section>
-  <section class="b" data-w="0.452 0.513">
-    <span class="when">19:56 · Knockanaffrin South Top</span>
+  <section class="b" data-w="0.375 0.432">
+    <span class="chap">Three</span>
+    <span class="when">19:04 · along the top</span>
+    <h2>On the spine of it at last, one tor after another.</h2>
+  </section>
+  <section class="b" data-w="0.465 0.532">
+    <span class="chap">Four</span>
+    <span class="when">19:46 · Knockanaffrin South Top</span>
     <h2>Then the ground fell away.</h2>
     <p>Lough Mohra in its hollow far below, and the whole plain beyond, stitched into fields as far as the haze.</p>
-    <p class="cap">Lough Mohra, from the edge.</p>
   </section>
-  <section class="b" data-w="0.513 0.562">
+  <section class="b" data-w="0.566 0.628">
+    <span class="chap">Five</span>
     <span class="when">20:24 · Knockanaffrin, 755 m</span>
     <h2>Into the cloud. Tent up between the tors.</h2>
     <p class="cap">Home for the night.</p>
   </section>
-  <section class="b b--night" data-w="0.565 0.67">
+  <section class="b b--night" data-w="0.64 0.70">
     <h2>Somewhere down there, the TV was still on.</h2>
   </section>
-  <section class="b b--night" data-w="0.665 0.77">
+  <section class="b b--night" data-w="0.70 0.765">
     <h2>Up here, the whole sky.</h2>
     <p>Eleven hours on the summit. The light never quite left the north.</p>
   </section>
-  <section class="b" data-w="0.78 0.845">
+  <section class="b" data-w="0.772 0.80">
     <span class="when">07:22 · Thursday</span>
     <h2>Woke up on top of a mountain.</h2>
     <p class="cap">Packing up, slowly.</p>
   </section>
-  <section class="b" data-w="0.845 0.905">
+  <section class="b" data-w="0.83 0.88">
+    <span class="chap">Six</span>
     <span class="when">08:10 · back along the ridge</span>
     <h2>The same ridge, a different morning.</h2>
     <p class="cap">Morning light over the Nire valley side.</p>
   </section>
-  <section class="b" data-w="0.905 0.955">
+  <section class="b" data-w="0.88 0.937">
     <span class="when">09:20 · the way down</span>
     <h2>Down into the mist, and a rainbow for the walk out.</h2>
     <p class="cap">Look closely at the photo: there's a rainbow.</p>
   </section>
-  <section class="b" data-w="0.968 9">
+  <section class="b" data-w="0.975 9">
     <span class="when">09:44 · Curraheen</span>
     <h2>Back at the car. So glad I went.</h2>
     <dl class="finale-stats">
@@ -163,16 +176,17 @@ const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
 const setLoad=(t,p)=>{if(t)$('loadMsg').textContent=t;if(p!=null)$('loadBar').style.transform=`scaleX(${p})`};
+const rng=seed=>{let r=seed;return()=>(r=(r*16807)%2147483647)/2147483647};
 
-/* ------------ loading: world.json streamed for a real progress bar ------------ */
+/* ------------ loading ------------ */
 async function fetchP(url,onp){const r=await fetch(url);if(!r.ok)throw new Error(r.status);const n=+r.headers.get('content-length')||620000,rd=r.body.getReader(),parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp(Math.min(1,got/n))}
   const b=new Uint8Array(got);let o=0;for(const p of parts){b.set(p,o);o+=p.length}return new TextDecoder().decode(b)}
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.decoding='async';i.onload=()=>res(i);i.onerror=rej;i.src=src});
 const IMGS=['doll-a','doll-b','doll-s','sofa'].concat(['h4361','h4367','h4368','h4373','h4378','h4380','h4389','h4392','h4396','h4398','h4401','h4402','hstove','h4406','h4409']);
 Promise.all([fetchP('world.json',p=>setLoad(null,p*0.8)).then(JSON.parse),Promise.all(IMGS.map(n=>loadImg('assets/'+n+'.webp')))])
-  .then(([D,ims])=>{setLoad('Popping up the mountain…',0.9);const I={};IMGS.forEach((n,k)=>I[n]=ims[k]);Promise.race([document.fonts?document.fonts.load('italic 400 30px Fraunces'):0,new Promise(r=>setTimeout(r,1500))]).catch(()=>0).then(()=>requestAnimationFrame(()=>init(D,I)))})
-  .catch(e=>{console.error(e);setLoad('The card could not load. Try refreshing.',0)});
+  .then(([D,ims])=>{setLoad('Opening the book…',0.9);const I={};IMGS.forEach((n,k)=>I[n]=ims[k]);Promise.race([document.fonts?document.fonts.load('italic 400 30px Fraunces'):0,new Promise(r=>setTimeout(r,1500))]).catch(()=>0).then(()=>requestAnimationFrame(()=>init(D,I)))})
+  .catch(e=>{console.error(e);setLoad('The book could not load. Try refreshing.',0)});
 
 function init(D,I){
 /* ------------ the real data ------------ */
@@ -190,323 +204,425 @@ const dist=[0];for(let i=1;i<NR;i++)dist.push(dist[i-1]+Math.hypot(R[i][0]-R[i-1
 {const f=D.gpxM/dist[NR-1];for(let i=0;i<NR;i++)dist[i]*=f}
 const DEND=dist[NR-1];
 let CAMP=0;{let g=0;for(let i=0;i<NR-1;i++)if(T[i+1]-T[i]>g){g=T[i+1]-T[i];CAMP=i}}
-const DC=dist[CAMP];
+const DC=dist[CAMP],DM=dist[CAMP+1];
 const idxOfD=d=>{let lo=0,hi=NR-1;while(hi-lo>1){const m=(lo+hi)>>1;if(dist[m]<=d)lo=m;else hi=m}return[lo,clamp((d-dist[lo])/((dist[hi]-dist[lo])||1))]};
 const at=(A,d)=>{const [i,f]=idxOfD(d);return A[i]+(A[Math.min(NR-1,i+1)]-A[i])*f};
-// climbed: hysteresis on the recorded heights, scaled to the honest round figure on the page (about 870 m)
 const CLB=[0];{let ref=EL[0],acc=0;for(let i=1;i<NR;i++){if(EL[i]>ref+6){acc+=EL[i]-ref;ref=EL[i]}else if(EL[i]<ref-6)ref=EL[i];CLB.push(acc)}const f=870/acc;for(let i=0;i<NR;i++)CLB[i]*=f}
+const hm=x=>{const [a,b,c]=x.split(':').map(Number);return a*60+b+(c||0)/60};
+// where was I at camera time t? (evening on the way up, or morning on the way down)
+const dOfTime=t=>{const [i0,i1]=t<=T[CAMP]+1?[0,CAMP]:[CAMP+1,NR-1];if(t<=T[i0])return dist[i0];if(t>=T[i1])return dist[i1];let i=i0;while(i<i1&&T[i+1]<=t)i++;return lerp(dist[i],dist[i+1],clamp((t-T[i])/((T[i+1]-T[i])||1)))};
 
-/* ------------ scroll: state of the walk ------------ */
-const OPEN0=.105,OPEN1=.19,W1=.19,NIGHT0=.535,NIGHT1=.78,W2=.95,CLOSE0=.952;
-// the evening at camp gets the most room (the photos were taken then), the dark hours pass quicker
-const NE=.6,NM=.85,nightClock=f=>f<NE?lerp(T[CAMP],22.6*60,f/NE):f<NM?lerp(22.6*60,28.4*60,(f-NE)/(NM-NE)):lerp(28.4*60,T[CAMP+1],(f-NM)/(1-NM));
+/* ------------ the book's timeline: one spread per chapter, a page turn between ------------ */
+const OPEN0=.095,OPEN1=.145,CLOSE0=.945,CLOSE1=.985;
+const B1=dOfTime(hm('17:52')),B2=dOfTime(hm('18:48')),B3=dOfTime(hm('19:32'));
+const WALK=[[.145,.235,0,B1],[.262,.345,B1,B2],[.372,.435,B2,B3],[.462,.535,B3,DC],null,[.827,.935,DM,DEND]];
+const CAMP0=.562,CAMP1=.80;
+const TURNS=[null,[.235,.262],[.345,.372],[.435,.462],[.535,.562],[.80,.827]];
+// the evening at camp gets room for its photos, the dark hours pass quicker, the dawn brings the weather
+const NE=.5,NM=.85,nightClock=f=>f<NE?lerp(T[CAMP],22.6*60,f/NE):f<NM?lerp(22.6*60,28.4*60,(f-NE)/(NM-NE)):lerp(28.4*60,T[CAMP+1],(f-NM)/(1-NM));
 function stateAt(s){
-  if(s<OPEN0)return{d:0,t:lerp(16.83*60,T[0]-6,clamp(s/OPEN0))};
-  if(s<W1)return{d:0,t:T[0]};
-  if(s<NIGHT0){const d=DC*clamp((s-W1)/(NIGHT0-W1));return{d,t:at(T,d)}}
-  if(s<NIGHT1){const f=(s-NIGHT0)/(NIGHT1-NIGHT0);return{d:DC,t:nightClock(f),night:f}}
-  if(s<W2){const d=lerp(dist[CAMP+1],DEND,clamp((s-NIGHT1)/(W2-NIGHT1)));return{d,t:at(T,d)}}
-  return{d:DEND,t:T[NR-1]}}
+  if(s<OPEN0)return{d:0,t:lerp(16.83*60,T[0]-8,clamp(s/OPEN0)),cur:0,stand:1};
+  if(s<WALK[0][0])return{d:0,t:lerp(T[0]-8,T[0],clamp((s-OPEN0)/(OPEN1-OPEN0))),cur:0,stand:1};
+  for(let k=0;k<6;k++){const w=WALK[k];if(w&&s>=w[0]&&s<w[1]){const d=lerp(w[2],w[3],(s-w[0])/(w[1]-w[0]));return{d,t:at(T,d),cur:k}}}
+  for(let k=1;k<6;k++){const u=TURNS[k];if(s>=u[0]&&s<u[1]){const f=(s-u[0])/(u[1]-u[0]),d=k==5?DM:WALK[k-1][3];return{d,t:k==5?T[CAMP+1]:at(T,d),cur:f<.5?k-1:k,stand:1,turn:k,tf:f}}}
+  if(s>=CAMP0&&s<CAMP1){const f=(s-CAMP0)/(CAMP1-CAMP0);return{d:DC,t:nightClock(f),night:f,cur:4,stand:1}}
+  return{d:DEND,t:T[NR-1],cur:5,stand:1}}
+const sOfTime=t=>{if(t>T[CAMP]&&t<T[CAMP+1]){const f=t<22.6*60?(t-T[CAMP])/(22.6*60-T[CAMP])*NE:NE+(t-22.6*60)/(5.8*60)*(NM-NE);return CAMP0+f*(CAMP1-CAMP0)}
+  const d=dOfTime(t);for(const w of WALK)if(w&&d>=w[2]-1&&d<=w[3]+1)return w[0]+(d-w[2])/((w[3]-w[2])||1)*(w[1]-w[0]);return WALK[0][0]};
 
 /* ------------ renderer + scene ------------ */
 const cv=$('cv'),small=Math.min(innerWidth,innerHeight)<760;
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=small?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(32,1,0.5,400);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(30,1,0.5,600);
 const col=c=>new THREE.Color(c);
+const canvasTex=(c,rot)=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rot){t.center.set(.5,.5);t.rotation=Math.PI}return t};
 
 /* paper grain, shared by every sheet */
-function grain(n,seed){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n);let r=seed;const rn=()=>(r=(r*16807)%2147483647)/2147483647;
+function grain(n,seed){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n);const rn=rng(seed);
   for(let i=0;i<n*n;i++){const v=226+rn()*29;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}g.putImageData(im,0,0);
   g.globalAlpha=.08;g.strokeStyle='#000';for(let k=0;k<160;k++){g.beginPath();const x=rn()*n,y=rn()*n,a=rn()*6.28,l=4+rn()*14;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.lineWidth=.6;g.stroke()}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 const GR=grain(256,11);GR.repeat.set(.18,.18);
 const paper=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:col(c),roughness:1,metalness:0,map:GR,bumpMap:GR,bumpScale:.012},o));
 
-/* ------------ card geometry (cm) ------------ */
-const CW=30,CH=21,TH=0.07;
-const card=new THREE.Group();scene.add(card);
-// the table: only the card's shadow shows
-const table=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.ShadowMaterial({opacity:.22}));table.rotation.x=-Math.PI/2;table.position.set(0,-0.01,10);table.receiveShadow=true;scene.add(table);
-const edgeMat=paper('#F3EFE4');
-// front panel, flat
-const frontIn=paper('#DCE3CF');
-const front=new THREE.Mesh(new THREE.BoxGeometry(CW,TH,CH),[edgeMat,edgeMat,frontIn,edgeMat,edgeMat,edgeMat]);front.position.set(0,TH/2,CH/2);front.castShadow=front.receiveShadow=true;card.add(front);
-// back panel, hinged at the fold; built upright, rotation.x = PI/2 - angle
-const skyMat=paper('#CFE0E2');
-const back=new THREE.Group();back.position.set(0,TH,0);card.add(back);
-const backMesh=new THREE.Mesh(new THREE.BoxGeometry(CW,CH,TH),[edgeMat,edgeMat,edgeMat,edgeMat,skyMat,edgeMat]);backMesh.position.set(0,CH/2,-TH/2);backMesh.castShadow=backMesh.receiveShadow=true;back.add(backMesh);
-// cover art on the outside of the back panel
-function coverArt(withRoute){const c=document.createElement('canvas');c.width=1500;c.height=1050;const g=c.getContext('2d');
-  g.fillStyle='#EFE9DC';g.fillRect(0,0,1500,1050);
-  const hill=(pts,fill,sh)=>{g.save();g.shadowColor='rgba(40,30,20,.28)';g.shadowBlur=sh;g.shadowOffsetY=sh*.35;g.fillStyle=fill;g.beginPath();g.moveTo(0,1050);pts.forEach(([x,y])=>g.lineTo(x,y));g.lineTo(1500,1050);g.closePath();g.fill();g.restore()};
-  const wav=(y0,a,f,ph)=>Array.from({length:61},(_,i)=>[i*25,y0-a*Math.sin(i*f+ph)-a*.45*Math.sin(i*f*2.3+ph*1.7)]);
-  hill(wav(700,70,.11,1),'#B9C9C2',22);hill(wav(790,55,.16,2.4),'#8FA67A',22);hill(wav(880,35,.22,4),'#7D6070',18);hill(wav(960,20,.35,1),'#A9BA74',14);
-  g.save();g.shadowColor='rgba(40,30,20,.3)';g.shadowBlur=16;g.fillStyle='#F4E2B0';g.beginPath();g.arc(1240,210,70,0,7);g.fill();g.restore();
-  if(!withRoute){ // the sofa print, glued on
-    g.save();g.translate(1040,470);g.rotate(-.05);g.shadowColor='rgba(30,20,10,.35)';g.shadowBlur=26;g.shadowOffsetY=10;g.fillStyle='#FBFAF5';g.fillRect(-190,-235,380,475);g.shadowColor='transparent';g.drawImage(I.sofa,-172,-217,344,430);g.restore();
-  }else{ // the finished route, stitched in orange
-    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;R.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
-    const sc=Math.min(520/(x1-x0),440/(y1-y0)),ox=1050-(x0+x1)/2*sc,oy=420-(y0+y1)/2*sc;
-    g.save();g.translate(1050,420);g.rotate(.03);g.translate(-1050,-420);
-    g.shadowColor='rgba(30,20,10,.3)';g.shadowBlur=22;g.shadowOffsetY=8;g.fillStyle='#FBFAF5';g.fillRect(ox+x0*sc-60,oy+y0*sc-60,(x1-x0)*sc+120,(y1-y0)*sc+120);g.shadowColor='transparent';
+/* ------------ the room: an oak table under a window ------------ */
+const woodTex=(()=>{const c=document.createElement('canvas');c.width=2048;c.height=1024;const g=c.getContext('2d'),rn=rng(7);
+  const planks=5,ph=1024/planks;
+  for(let p=0;p<planks;p++){const y0=p*ph,tone=rn();g.fillStyle=`hsl(${28+tone*5},${42+tone*8}%,${40+tone*7}%)`;g.fillRect(0,y0,2048,ph);
+    for(let k=0;k<70;k++){const y=y0+rn()*ph,a=.04+rn()*.12,f=.002+rn()*.004,ph2=rn()*6,amp=2+rn()*7;g.strokeStyle=rn()<.75?`rgba(70,40,18,${a})`:`rgba(235,190,130,${a*.8})`;g.lineWidth=.6+rn()*2.4;g.beginPath();for(let x=0;x<=2048;x+=16){const yy=y+Math.sin(x*f+ph2)*amp+Math.sin(x*f*3.1+ph2*2)*amp*.3;x?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}
+    for(let k=0;k<3;k++){const x=rn()*2048,y=y0+ph*(.2+rn()*.6),r=8+rn()*14;g.fillStyle='rgba(70,40,18,.22)';g.beginPath();g.ellipse(x,y,r*2.4,r*.7,0,0,7);g.fill();g.strokeStyle='rgba(70,40,18,.15)';g.lineWidth=1.5;for(let q=1;q<5;q++){g.beginPath();g.ellipse(x,y,r*2.4+q*9,r*.7+q*4,0,0,7);g.stroke()}}
+    g.fillStyle='rgba(40,22,10,.55)';g.fillRect(0,y0,2048,2.5);g.fillStyle='rgba(255,220,170,.12)';g.fillRect(0,y0+2.5,2048,1.5)}
+  const t=canvasTex(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1.4,1.1);return t})();
+const tableMat=new THREE.MeshStandardMaterial({map:woodTex,roughness:.62,metalness:0,color:'#ffffff'});
+const table=new THREE.Mesh(new THREE.BoxGeometry(190,3,105),tableMat);table.position.set(-8,-1.5,4);table.receiveShadow=true;scene.add(table);
+const wallMat=new THREE.MeshStandardMaterial({color:'#EDE6DA',roughness:1});
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(420,220),wallMat);wall.position.set(0,60,-58);wall.receiveShadow=true;scene.add(wall);
+const sill=new THREE.Mesh(new THREE.BoxGeometry(80,2.4,8),new THREE.MeshStandardMaterial({color:'#F1EEE7',roughness:.8}));sill.position.set(-70,31,-54);sill.receiveShadow=sill.castShadow=true;scene.add(sill);
+const winMat=new THREE.MeshBasicMaterial({color:'#DDE8E8'});
+const win=new THREE.Mesh(new THREE.PlaneGeometry(74,60),winMat);win.position.set(-70,63,-57.8);scene.add(win);
+{const fm=new THREE.MeshStandardMaterial({color:'#F4F2EC',roughness:.7});[[0,0,78,3],[0,-31,78,3],[0,31,78,3],[-38,0,3,64],[38,0,3,64],[0,0,2,60]].forEach(([x,y,w,h])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,1.6),fm);b.position.set(-70+x,63+y,-57);scene.add(b)})}
+
+/* ------------ the book ------------ */
+// leaves 0..6: leaf 0 is the front cover (with its page block), 6 the back cover. Spread k lies between leaf k (standing, the sky) and leaf k+1 (lying, the ground).
+// a leaf is built standing up: its sky face looks +z, its ground face is the -z face; it hinges at the spine with rotation.x = PI/2 - phi.
+const CW=30,CH=21,NL=6,CB=.16,BLK=.5,LT=.07,LTH=.05;
+const book=new THREE.Group();scene.add(book);
+const O=[];O[6]=0;O[5]=CB+BLK+.01;for(let k=4;k>=1;k--)O[k]=O[k+1]+LT;O[0]=O[1]+LT;
+const GZ=k=>k==6?-(CB+BLK):-LTH;
+const edgeMat=paper('#F3EFE4'),cloth=paper('#26375A',{bumpScale:.03}),clothIn=paper('#2C3D60');
+const pageEdge=(()=>{const c=document.createElement('canvas');c.width=8;c.height=64;const g=c.getContext('2d');g.fillStyle='#F2EDE0';g.fillRect(0,0,8,64);g.fillStyle='rgba(120,100,70,.22)';for(let y=0;y<64;y+=4)g.fillRect(0,y,8,1);const t=canvasTex(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,6);return new THREE.MeshStandardMaterial({map:t,roughness:1})})();
+const skyMats=[],groundMats=[];
+const leaves=[];
+// cover art on the outside of leaf 0: cloth binding, a paper label with the sofa (start) or the walked route (end)
+function coverArt(withRoute){const c=document.createElement('canvas');c.width=1540;c.height=1080;const g=c.getContext('2d');
+  g.fillStyle='#26375A';g.fillRect(0,0,1540,1080);{const rn=rng(3);for(let i=0;i<9000;i++){g.fillStyle=`rgba(${rn()<.5?255:0},${rn()<.5?255:0},255,.035)`;g.fillRect(rn()*1540,rn()*1080,2,1)}}
+  g.save();g.translate(70,60);const W2=1400,H2=960;g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=18;g.shadowOffsetY=6;g.fillStyle='#EFE9DC';g.fillRect(0,0,W2,H2);g.shadowColor='transparent';
+  g.beginPath();g.rect(0,0,W2,H2);g.clip();
+  const hill=(pts,fill,sh)=>{g.save();g.shadowColor='rgba(40,30,20,.28)';g.shadowBlur=sh;g.shadowOffsetY=sh*.35;g.fillStyle=fill;g.beginPath();g.moveTo(0,H2);pts.forEach(([x,y])=>g.lineTo(x,y));g.lineTo(W2,H2);g.closePath();g.fill();g.restore()};
+  const wav=(y0,a,f,ph)=>Array.from({length:61},(_,i)=>[i*24,y0-a*Math.sin(i*f+ph)-a*.45*Math.sin(i*f*2.3+ph*1.7)]);
+  hill(wav(640,70,.11,1),'#B9C9C2',22);hill(wav(730,55,.16,2.4),'#8FA67A',22);hill(wav(820,35,.22,4),'#7D6070',18);hill(wav(900,20,.35,1),'#A9BA74',14);
+  g.save();g.shadowColor='rgba(40,30,20,.3)';g.shadowBlur=16;g.fillStyle='#F4E2B0';g.beginPath();g.arc(1150,190,66,0,7);g.fill();g.restore();
+  g.fillStyle='#1E2A23';g.font='italic 400 64px Fraunces, Georgia, serif';g.fillText('Knockanaffrin',70,140);g.font='500 26px "Instrument Sans", sans-serif';g.fillStyle='#4B5A50';g.fillText('AN OVERNIGHT · 17–18 JUNE 2026',74,190);
+  if(!withRoute){g.save();g.translate(980,440);g.rotate(-.05);g.shadowColor='rgba(30,20,10,.35)';g.shadowBlur=26;g.shadowOffsetY=10;g.fillStyle='#FBFAF5';g.fillRect(-180,-225,360,450);g.shadowColor='transparent';g.drawImage(I.sofa,-163,-208,326,408);g.restore()}
+  else{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;R.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+    const sc=Math.min(480/(x1-x0),420/(y1-y0)),ox=980-(x0+x1)/2*sc,oy=420-(y0+y1)/2*sc;
+    g.save();g.translate(980,420);g.rotate(.03);g.translate(-980,-420);
+    g.shadowColor='rgba(30,20,10,.3)';g.shadowBlur=22;g.shadowOffsetY=8;g.fillStyle='#FBFAF5';g.fillRect(ox+x0*sc-55,oy+y0*sc-55,(x1-x0)*sc+110,(y1-y0)*sc+110);g.shadowColor='transparent';
     const pth=()=>{g.beginPath();R.forEach(([x,y],i)=>i?g.lineTo(ox+x*sc,oy+y*sc):g.moveTo(ox+x*sc,oy+y*sc))};
     g.lineJoin=g.lineCap='round';pth();g.strokeStyle='#1E2A23';g.lineWidth=13;g.stroke();pth();g.strokeStyle='#E8772E';g.lineWidth=6.5;g.stroke();
     g.fillStyle='#1E2A23';g.beginPath();g.arc(ox+R[0][0]*sc,oy+R[0][1]*sc,13,0,7);g.fill();g.fillStyle='#FBFAF5';g.beginPath();g.arc(ox+R[0][0]*sc,oy+R[0][1]*sc,5.5,0,7);g.fill();
-    const [cx,cy]=R[CAMP];g.fillStyle='#E8B53A';g.strokeStyle='#1E2A23';g.lineWidth=3;g.beginPath();g.moveTo(ox+cx*sc-15,oy+cy*sc+11);g.lineTo(ox+cx*sc,oy+cy*sc-15);g.lineTo(ox+cx*sc+15,oy+cy*sc+11);g.closePath();g.fill();g.stroke();
-    g.restore()}
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.center.set(.5,.5);t.rotation=Math.PI;t.anisotropy=8;return t}
+    const [cx,cy]=R[CAMP];g.fillStyle='#E8B53A';g.strokeStyle='#1E2A23';g.lineWidth=3;g.beginPath();g.moveTo(ox+cx*sc-15,oy+cy*sc+11);g.lineTo(ox+cx*sc,oy+cy*sc-15);g.lineTo(ox+cx*sc+15,oy+cy*sc+11);g.closePath();g.fill();g.stroke();g.restore()}
+  g.restore();return canvasTex(c,true)}
 const coverA=coverArt(false),coverB=coverArt(true);
-const coverMat=new THREE.MeshStandardMaterial({map:coverA,roughness:1});
-const cover=new THREE.Mesh(new THREE.PlaneGeometry(CW-.02,CH-.02),coverMat);cover.rotation.y=Math.PI;cover.position.set(0,CH/2,-TH-.003);cover.receiveShadow=true;back.add(cover);
+const coverMat=new THREE.MeshStandardMaterial({map:coverA,roughness:.95});
 
-/* ------------ pop-up layers: parallel folds, all sharing the card's angle ------------ */
-const layers=[];
-function layer(d,py=0.0){const g=new THREE.Group();g.position.set(0,TH+py,d);card.add(g);layers.push(g);g.userData.d=d;return g}
-function extr(shape,mat,depth=0.05){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:24}),mat);m.castShadow=m.receiveShadow=true;return m}
+/* the ground of each spread: painted paper, drawn as seen from the front (top of the canvas = the spine) */
+const GCW=1200,GCH=840,gx=x=>(x+15)/30*GCW,gy=d=>d/21*GCH;
+function groundArt(k){const c=document.createElement('canvas');c.width=GCW;c.height=GCH;const g=c.getContext('2d'),rn=rng(31+k*7);
+  const base=['#93AE5A','#8AA351','#8C9E5E','#8AA059','#7E9358','#8FA866'][k];g.fillStyle=base;g.fillRect(0,0,GCW,GCH);
+  for(let i=0;i<4000;i++){g.fillStyle=`rgba(${rn()<.5?255:30},${rn()<.5?250:40},${rn()<.5?200:20},.05)`;g.fillRect(rn()*GCW,rn()*GCH,1+rn()*3,1+rn()*3)}
+  const blob=(x,y,r,fill,sh=10,n=14,jag=.28)=>{g.save();g.shadowColor='rgba(30,30,10,.3)';g.shadowBlur=sh;g.shadowOffsetY=sh*.4;g.fillStyle=fill;g.beginPath();for(let i=0;i<=n;i++){const a=i/n*6.283,rr=r*(1-jag/2+rn()*jag);g.lineTo(x+Math.cos(a)*rr*1.5,y+Math.sin(a)*rr*.7)}g.closePath();g.fill();g.restore()};
+  const patches=[['#A7BC6A','#7B9548','#9AB05E'],['#8F6F86','#A88358','#7E9A4E'],['#A3AB80','#8C8F86','#7E9A55'],['#A3AB80','#8C8F86','#7A9550'],['#9A9A8E','#7C9152','#A3A79A'],['#A9BA7C','#8AA15A','#B8C3A0']][k];
+  for(let i=0;i<26;i++)blob(rn()*GCW,gy(9+rn()*12),18+rn()*40,patches[i%3],8);
+  if(k==0){ // the ford: a stream across the foreground, with stepping stones
+    g.save();g.shadowColor='rgba(20,30,40,.35)';g.shadowBlur=12;g.shadowOffsetY=5;g.strokeStyle='#6F98B0';g.lineCap='round';g.lineWidth=46;g.beginPath();for(let x=-20;x<=GCW+20;x+=20){const y=gy(14.5)+Math.sin(x*.008)*55+Math.sin(x*.021)*16;x>-20?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.restore();
+    g.strokeStyle='rgba(230,240,245,.55)';g.lineWidth=3;for(let q=0;q<3;q++){g.beginPath();for(let x=-20;x<=GCW+20;x+=20){const y=gy(14.5)+Math.sin(x*.008)*55+Math.sin(x*.021)*16+(q-1)*11;x>-20?g.lineTo(x,y):g.moveTo(x,y)}g.setLineDash([18,26]);g.lineDashOffset=q*13;g.stroke()}g.setLineDash([]);
+    for(let i=0;i<6;i++){const x=gx(-3.2+i*1.15),y=gy(14.5)+Math.sin(x*.008)*55+Math.sin(x*.021)*16+(i%2?8:-6);blob(x,y,13,'#B9B4AA',8,10,.3)}}
+  if(k==3){ // Lough Mohra in its hollow
+    blob(gx(-1),gy(15),150,'#7E8A6E',16,22,.18);blob(gx(-1),gy(15),118,'#4C6E86',10,22,.16);blob(gx(-1.4),gy(14.6),88,'#5F86A0',4,22,.14);
+    g.strokeStyle='rgba(230,240,245,.5)';g.lineWidth=2.5;for(let q=0;q<4;q++){g.beginPath();g.moveTo(gx(-4+q*1.6),gy(13.6+q*.6));g.lineTo(gx(-3+q*1.6),gy(13.6+q*.6));g.stroke()}}
+  if(k==4)for(let i=0;i<18;i++)blob(rn()*GCW,gy(10+rn()*10),10+rn()*26,['#9E9B94','#8E8B85','#B0ADA5'][i%3],10,9,.4);
+  if(k==5)for(let i=0;i<7;i++)blob(rn()*GCW,gy(11+rn()*9),16+rn()*22,'rgba(110,140,160,.55)',2,16,.2);
+  return canvasTex(c,true)}
+
+for(let k=0;k<=NL;k++){const L=new THREE.Group();L.position.set(0,O[k],-O[k]);book.add(L);leaves.push(L);
+  const sky=paper('#CFE0E2');skyMats.push(sky);
+  const gMat=k>0?new THREE.MeshStandardMaterial({map:groundArt(k-1),roughness:1,bumpMap:GR,bumpScale:.01}):null;groundMats.push(gMat);
+  const add=(geo,mats,y,z)=>{const m=new THREE.Mesh(geo,mats);m.position.set(0,y,z);m.castShadow=m.receiveShadow=true;L.add(m);return m};
+  if(k==0){add(new THREE.BoxGeometry(CW,CH,BLK),[pageEdge,pageEdge,pageEdge,pageEdge,sky,edgeMat],CH/2,-BLK/2);
+    add(new THREE.BoxGeometry(CW+.8,CH+.4,CB),[cloth,cloth,cloth,cloth,clothIn,coverMat],(CH+.4)/2,-BLK-CB/2)}
+  else if(k==NL){add(new THREE.BoxGeometry(CW+.8,CH+.4,CB),[cloth,cloth,cloth,cloth,cloth,clothIn],(CH+.4)/2,-CB/2);
+    add(new THREE.BoxGeometry(CW,CH,BLK),[pageEdge,pageEdge,pageEdge,pageEdge,edgeMat,gMat],CH/2,-CB-BLK/2)}
+  else add(new THREE.BoxGeometry(CW,CH,LTH),[edgeMat,edgeMat,edgeMat,edgeMat,sky,gMat],CH/2,-LTH/2)}
+{const sp=new THREE.Mesh(new THREE.BoxGeometry(CW+.8,O[5],O[0]+BLK+CB),cloth);sp.position.set(0,O[5]/2,-(O[0]+BLK+CB)/2);sp.receiveShadow=true;book.add(sp)}
+
+/* ------------ pop-up pieces ------------ */
+const spreads=[];for(let k=0;k<6;k++)spreads.push({k,layers:[]});
+function layer(k,d){const g=new THREE.Group();g.userData.d=d;book.add(g);spreads[k].layers.push(g);return g}
+function extr(shape,mat,depth=.05){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:18}),mat);m.castShadow=m.receiveShadow=true;return m}
 function shapeTop(fn,x0,x1,n){const s=new THREE.Shape();s.moveTo(x0,0);for(let i=0;i<=n;i++){const x=lerp(x0,x1,i/n);s.lineTo(x,fn(x))}s.lineTo(x1,0);s.closePath();return s}
-const supports=[];
-function support(g,hS,mat,x){const m=new THREE.Mesh(new THREE.BoxGeometry(1.6,.04,1),mat);m.castShadow=m.receiveShadow=true;card.add(m);supports.push({m,g,hS,x})}
-
-// photos ride on their own slider between the back panel and the mountains
-const PL=layer(1.3,.01);
-// the far range: the Comeragh skyline from the DEM, looking along the ridge
-const FAR=new Float32Array(121);for(let i=0;i<=120;i++){const mx=i/120*WM;let m=0;for(let y=0;y<GH;y+=2)m=Math.max(m,elev(mx,y*ch));FAR[i]=m}
-const farY=x=>{const f=clamp((x+15)/30)*120,i=Math.min(119,f|0),t=f-i;return Math.max(8.4,5.6+(lerp(FAR[i],FAR[i+1],t)-150)/610*7.2+.3*Math.sin(x*1.7))};
-const L3=layer(2.6,.02);L3.add(extr(shapeTop(farY,-14.6,14.6,160),paper('#A6BCB6')));support(L3,4,paper('#A6BCB6'),12.6);support(L3,4,paper('#A6BCB6'),-12.6);
-// the hike itself: the top edge is the smoothed GPX elevation profile
-const NP=420,PROF=new Float32Array(NP+1);{const tmp=[];for(let i=0;i<=NP;i++)tmp.push(at(EL,i/NP*DEND));for(let i=0;i<=NP;i++){let s=0,w=0;for(let k=-7;k<=7;k++){const j=clamp(i+k,0,NP),ww=Math.exp(-k*k/18);s+=tmp[j]*ww;w+=ww}PROF[i]=s/w}}
-const PX0=-13,PX1=13,PX=d=>lerp(PX0,PX1,d/DEND);
-const profAt=d=>{const f=clamp(d/DEND)*NP,i=Math.min(NP-1,f|0);return 4.6+(lerp(PROF[i],PROF[i+1],f-i)-150)/610*12.2};
-const ridgeY=x=>x<=PX0?Math.max(0.01,profAt(0)*(1-(PX0-x)/1.2)):x>=PX1?Math.max(0.01,profAt(DEND)*(1-(x-PX1)/1.2)):profAt((x-PX0)/(PX1-PX0)*DEND);
-const L2=layer(4.2,.03);L2.add(extr(shapeTop(ridgeY,-14.2,14.2,420),paper('#6A8E4C')));
-{const m=extr(shapeTop(x=>Math.max(.01,ridgeY(x)*.62-.6+.5*Math.sin(x*1.3)),-14.2,14.2,160),paper('#577A40'),.04);m.position.z=.06;L2.add(m)} // a darker heather band glued on the main piece
-support(L2,3,paper('#6A8E4C'),12.6);support(L2,3,paper('#6A8E4C'),-12.6);
-const L1=layer(6.2,.04);L1.add(extr(shapeTop(x=>2.6+.9*Math.sin(x*.42+1)+.55*Math.sin(x*1.1+3)+.25*Math.sin(x*2.7),-14.4,14.4,140),paper('#6C5066')));
-{const m=extr(shapeTop(x=>1.5+.5*Math.sin(x*.7+2)+.3*Math.sin(x*1.9),-14.4,14.4,100),paper('#9A6E48'),.04);m.position.z=.06;L1.add(m)} // bracken
-support(L1,1.5,paper('#6C5066'),13);support(L1,1.5,paper('#6C5066'),-13);
-const L0=layer(7.6,.05);{const s=new THREE.Shape();s.moveTo(-14.6,0);for(let x=-14.6;x<14.6;x+=.42){s.lineTo(x+.14,.55+.35*Math.sin(x*3.1));s.lineTo(x+.24,1.1+.5*Math.abs(Math.sin(x*1.7))+.2*Math.sin(x*5));s.lineTo(x+.34,.6)}s.lineTo(14.6,0);s.closePath();L0.add(extr(s,paper('#8FAB52')))}
-support(L0,.5,paper('#8FAB52'),13.4);support(L0,.5,paper('#8FAB52'),-13.4);
-// vellum clouds, between the layers
+const piece=(L,shape,c,z=0,depth=.05)=>{const m=extr(shape,typeof c=='string'?paper(c):c,depth);m.position.z=z;L.add(m);return m};
+function rockShape(cx,w,h,rn,lean=0){const s=new THREE.Shape(),n=7;s.moveTo(cx-w/2,0);for(let i=1;i<n;i++){const f=i/n,x=cx-w/2+w*f+(rn()-.5)*w*.12,y=h*Math.pow(Math.sin(Math.PI*clamp(f+lean*(f-.5)*.4)),.55)*(.82+rn()*.3);s.lineTo(x,Math.max(.05,y))}s.lineTo(cx+w/2,0);s.closePath();return s}
+function tufts(x0,x1,h,rn,n){const out=[];for(let i=0;i<n;i++){const x=lerp(x0,x1,rn()),w=.12+rn()*.18,hh=h*(.5+rn()*.6),lean=(rn()-.5)*.8,s=new THREE.Shape();s.moveTo(x-w,0);s.lineTo(x+lean*hh*.4,hh);s.lineTo(x+w,0);s.closePath();out.push(s)}return out}
+function fern(x,h,lean,rn){const out=[],n=9,st=new THREE.Shape();st.moveTo(x-.05,0);st.quadraticCurveTo(x+lean*h*.3,h*.6,x+lean*h*.55,h);st.lineTo(x+lean*h*.55+.04,h);st.quadraticCurveTo(x+lean*h*.3+.08,h*.6,x+.05,0);st.closePath();out.push(st);
+  for(let i=1;i<n;i++){const f=i/n,px=x+lean*h*.55*f*f+lean*h*.0*f,py=h*f,len=(1-f)*h*.32+.15;[-1,1].forEach(sd=>{const s=new THREE.Shape();s.moveTo(px,py-.06);s.lineTo(px+sd*len,py+len*.35+rn()*.1);s.lineTo(px,py+.12);s.closePath();out.push(s)})}return out}
+function circleShape(x,y,r){const s=new THREE.Shape();s.absarc(x,y,r,0,Math.PI*2,false);return s}
 const cloudShape=(w,h)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);const n=5;for(let i=0;i<n;i++){const x0=-w/2+w*i/n,x1=-w/2+w*(i+1)/n,r=(x1-x0)/2;s.absarc((x0+x1)/2,0,r,Math.PI,0,true)}s.lineTo(w/2,-h*.25);s.lineTo(-w/2,-h*.25);s.closePath();return s};
-const vellum=()=>new THREE.MeshStandardMaterial({color:'#FFFFFF',roughness:1,transparent:true,opacity:0,depthWrite:false,map:GR});
-const clouds=[[3.4,9.5,13,0],[3.4,12.5,9,1],[5.3,6.4,11,0],[5.3,8.2,8,1],[7.0,2.6,15,0]].map(([d,y,w,side])=>{const g=layer(d,.06);const m=new THREE.Mesh(new THREE.ShapeGeometry(cloudShape(w,2.4),12),vellum());m.position.y=y;g.add(m);m.userData={side,w};return m});
-// sun, moon and pinhole stars on the back panel
-const sunG=new THREE.Group();back.add(sunG);sunG.position.z=.04;
+const softCloud=(fill,seed)=>{const c=document.createElement('canvas');c.width=512;c.height=220;const g=c.getContext('2d'),rn=rng(seed);
+  g.filter='blur(3px)';g.fillStyle=fill;g.beginPath();for(let i=0;i<9;i++){const x=70+i*46+rn()*20,r=34+rn()*40*Math.sin(Math.PI*(i+.5)/9),y=150-r*.55;g.moveTo(x+r,y);g.arc(x,y,r,0,7)}g.rect(60,140,392,44);g.fill();
+  g.filter='none';g.globalCompositeOperation='source-atop';const lg=g.createLinearGradient(0,40,0,190);lg.addColorStop(0,'rgba(255,255,255,.25)');lg.addColorStop(1,'rgba(0,0,0,.12)');g.fillStyle=lg;g.fillRect(0,0,512,220);
+  const t=canvasTex(c);return t};
+const FOGT=[softCloud('#FFFFFF',3),softCloud('#FFFFFF',9),softCloud('#FFFFFF',17)],RAINT=[softCloud('#8B959B',4),softCloud('#828C93',12),softCloud('#8F989D',21)];
+const vellum=(k=0)=>new THREE.MeshStandardMaterial({map:FOGT[k%3],roughness:1,transparent:true,opacity:0,depthWrite:false});
+
+// the skyline of the Comeraghs from the DEM, for the far layers
+const FAR=new Float32Array(121);for(let i=0;i<=120;i++){const mx=i/120*WM;let m=0;for(let y=0;y<GH;y+=2)m=Math.max(m,elev(mx,y*ch));FAR[i]=m}
+const farAt=x=>{const f=clamp((x+15)/30)*120,i=Math.min(119,f|0),t=f-i;return lerp(FAR[i],FAR[i+1],t)};
+// each spread's ridge piece: its top edge is the GPX elevation profile of that stretch of the walk
+const eY=e=>1.5+(e-150)/610*9.4;
+const PX0=-12.5,PX1=12.5;
+function profile(dOfX){const n=240,raw=[];for(let i=0;i<=n;i++)raw.push(at(EL,dOfX(lerp(PX0,PX1,i/n))));const P=[];for(let i=0;i<=n;i++){let s=0,w=0;for(let k=-8;k<=8;k++){const j=clamp(i+k,0,n),ww=Math.exp(-k*k/20);s+=raw[j]*ww;w+=ww}P.push(eY(s/w))}
+  const f=x=>{const t=clamp((x-PX0)/(PX1-PX0))*n,i=Math.min(n-1,t|0);return lerp(P[i],P[i+1],t-i)};
+  return x=>x<PX0?Math.max(.01,f(PX0)*(1-(PX0-x)/1.4)):x>PX1?Math.max(.01,f(PX1)*(1-(x-PX1)/1.4)):f(x)}
+const segX=(k,d)=>{const w=WALK[k];return lerp(PX0,PX1,clamp((d-w[2])/((w[3]-w[2])||1)))};
+const PROF=[];
+for(let k=0;k<6;k++){if(k==4)PROF.push(profile(x=>x<2?DC-(2-x)/14.5*1500:DM+(x-2)/10.5*900));else{const w=WALK[k];PROF.push(profile(x=>lerp(w[2],w[3],clamp((x-PX0)/(PX1-PX0)))))}}
+const ridgeL=[];
+const PD=5.4,PHD=3.1; // ridge piece and photo slider distances from the spine
+const ridgeCol=['#79A04B','#6A8E4C','#748D55','#6A8C4E','#6F8752','#6E9150'];
+for(let k=0;k<6;k++){const L=layer(k,PD);piece(L,shapeTop(PROF[k],-14,14,280),ridgeCol[k]);
+  piece(L,shapeTop(x=>Math.max(.01,PROF[k](x)*.6-.5+.45*Math.sin(x*1.3+k)),-14,14,140),col(ridgeCol[k]).multiplyScalar(.82).getStyle(),.06,.04);ridgeL.push(L)}
+
+/* chapter one, Curraheen: the ridge looming over farmland, gorse, a fence, the ford */
+{const rn=rng(101);
+  piece(layer(0,1.0),shapeTop(x=>Math.max(.5,1.8+(farAt(x)-150)/610*10.5+.2*Math.sin(x*1.7)),-14.6,14.6,160),'#A9BDB8');
+  const L=layer(0,2.2);piece(L,shapeTop(x=>3.6+.9*Math.sin(x*.35+1)+.4*Math.sin(x*1.2),-14.4,14.4,120),'#9DB27A');
+  piece(L,tufts(-14,14,.5,rn,0).concat([...Array(9)].map((_,i)=>{const x=-13+i*3.2+rn(),s=new THREE.Shape();s.moveTo(x-1.4,0);for(let q=0;q<=8;q++)s.lineTo(x-1.4+q*.35,2.9+.9*Math.sin(x*.35+1)+.35*Math.sin(q*1.3)+.25);s.lineTo(x+1.4,0);s.closePath();return s})),'#6E8C4E',.06,.03);
+  const F=layer(0,7.8);[[-11.5,1.4],[-8.6,1.0],[9.4,1.3],[12.2,1.1]].forEach(([x,r])=>{const sh=[circleShape(x,r*.8,r),circleShape(x-r*.8,r*.55,r*.7),circleShape(x+r*.85,r*.5,r*.72)];piece(F,sh,'#4F6B3A');
+    const fl=[];for(let i=0;i<16;i++){const a=rn()*6.28,rr=rn()*r*1.1;fl.push(circleShape(x+Math.cos(a)*rr*1.2,r*.8+Math.sin(a)*rr*.7,.09+rn()*.06))}piece(F,fl,paper('#F2C640',{emissive:col('#5a4000'),emissiveIntensity:.2}),.06,.02)});
+  const posts=[];for(let i=0;i<7;i++){const x=-5+i*1.6,s=new THREE.Shape();s.moveTo(x-.1,0);s.lineTo(x-.1,1.5);s.lineTo(x+.1,1.6);s.lineTo(x+.1,0);s.closePath();posts.push(s)}
+  [.75,1.25].forEach(y=>{const s=new THREE.Shape();s.moveTo(-5,y);s.lineTo(4.6,y);s.lineTo(4.6,y+.04);s.lineTo(-5,y+.04);s.closePath();posts.push(s)});piece(layer(0,9.0),posts,'#8A6A4A');
+  piece(layer(0,10.2),tufts(-14,14,.9,rn,40),'#7FA24A')}
+/* chapter two, the climb: heather and bracken, the pointed rock */
+{const rn=rng(202);
+  piece(layer(1,1.0),shapeTop(x=>Math.max(.5,1.2+(farAt(x)-150)/610*9+.3*Math.sin(x*1.4)),-14.6,14.6,160),'#A895AA');
+  piece(layer(1,2.2),shapeTop(x=>3.4+1.3*Math.sin(x*.3+2)+.4*Math.sin(x*1.7),-14.4,14.4,120),'#A9845D');
+  const xr=segX(1,dOfTime(hm('18:05')));const L=layer(1,4.5);piece(L,rockShape(xr,2.6,PROF[1](xr)+3.2,rn,.6),'#8F8C86');piece(L,rockShape(xr+.3,1.4,PROF[1](xr)+1.6,rn),'#A3A09A',.05,.03);
+  const F=layer(1,7.6);for(let i=0;i<12;i++){const x=-13.5+i*2.4+rn()*.8;piece(F,fern(x,1.6+rn()*1.3,(rn()-.5)*.9,rn),i%3?'#B08A52':'#7E9A46',(i%2)*.03,.03)}
+  piece(layer(1,9.2),tufts(-14,14,.8,rn,34).map((s,i)=>s),'#8E6A86');piece(layer(1,10.3),tufts(-14,14,.6,rn,30),'#7E9A46')}
+/* chapter three, along the top: far ranges in the haze, tors on the spine */
+{const rn=rng(303);
+  [[0.8,'#C3D1D3',2.6],[1.5,'#B2C3C4',3.4],[2.2,'#A1B4AF',4.2]].forEach(([d,c,h],q)=>piece(layer(2,d),shapeTop(x=>h+.8*Math.sin(x*.28+q*1.7)+.4*Math.sin(x*.9+q),-14.6,14.6,120),c));
+  const L=layer(2,5.0);[-9,-2.5,4,10].forEach((x,i)=>{const y=PROF[2](x);piece(L,rockShape(x,2.2+rn()*1.4,y+.8+rn()*1.1,rn,(rn()-.5)),i%2?'#8F8C86':'#9C9993')});
+  piece(layer(2,8.0),tufts(-14,14,.9,rn,40),'#9DB065');piece(layer(2,9.6),tufts(-14,14,.6,rn,30),'#7F9853')}
+/* chapter four, the lough: the plain stitched into fields, crags, and the water in its hollow */
+{const rn=rng(404);
+  const F=layer(3,1.0);piece(F,shapeTop(x=>2.4+.3*Math.sin(x*.5),-14.6,14.6,60),'#BCCB9C');{const f=[];for(let i=0;i<14;i++){const x=-14+i*2.1+rn(),y=.6+rn()*1.4,s=new THREE.Shape();s.moveTo(x,y);s.lineTo(x+1.6,y+.2);s.lineTo(x+1.5,y+.08);s.lineTo(x-.1,y-.1);s.closePath();f.push(s)}piece(F,f,'#93A86E',.06,.02)}
+  const C=layer(3,2.0);[-12,-8.5,-5,8,11.5].forEach((x,i)=>piece(C,rockShape(x,3.4+rn()*1.5,4+rn()*3,rn,(rn()-.5)),i%2?'#8E8A86':'#A09C96'));
+  piece(layer(3,8.4),tufts(-14,14,.9,rn,36),'#8DA55C');piece(layer(3,9.8),[...Array(5)].map((_,i)=>rockShape(-12+i*6+rn()*2,1.2,.6+rn()*.5,rn)),'#A6A39C')}
+/* chapter five, camp: tors around the tent, fog, then the night */
+const SUMX=2+1.2;
+{const rn=rng(505);
+  const B=layer(4,2.0);[[-10,4.2,10],[-6.5,3.4,8.5],[-1.5,3,9],[6,4,10.5],[10.5,3.2,8]].forEach(([x,w,h],i)=>{piece(B,rockShape(x,w,h,rn,(rn()-.5)),['#8D8A85','#9A968F','#85827D'][i%3]);piece(B,rockShape(x+w*.2,w*.55,h*.6,rn),'#A9A59E',.06,.03)});
+  const M=layer(4,7.0);[-11,-7.8,8.4,11.8].forEach((x,i)=>{piece(M,rockShape(x,2.4+rn(),1.6+rn()*1.2,rn,(rn()-.5)),i%2?'#9A968F':'#8D8A85');piece(M,tufts(x-1.2,x+1.2,.5,rn,8),'#6E8A4A',.05,.03)});
+  piece(layer(4,9.4),tufts(-14,14,.7,rn,30),'#7C9152')}
+/* chapter six, morning: mist, rain, a rainbow, and the car at the bottom */
+{const rn=rng(606);
+  piece(layer(5,1.0),shapeTop(x=>Math.max(.5,1.4+(farAt(-x)-150)/610*8),-14.6,14.6,140),'#B8C3C3');
+  piece(layer(5,2.2),shapeTop(x=>3.2+1.1*Math.sin(x*.32+.5)+.4*Math.sin(x*1.3),-14.4,14.4,120),'#97A98E');
+  const F=layer(5,7.6);for(let i=0;i<9;i++){const x=-13.5+i*3.2+rn();piece(F,fern(x,1.4+rn()*1.1,(rn()-.5)*.9,rn),i%2?'#A9834E':'#7E9A46',(i%2)*.03,.03)}
+  const car=new THREE.Shape();car.moveTo(9.4,.25);car.lineTo(9.4,.9);car.lineTo(10.2,1.05);car.lineTo(10.8,1.6);car.lineTo(12.3,1.6);car.lineTo(12.9,1.05);car.lineTo(13.6,.95);car.lineTo(13.6,.25);car.closePath();
+  const C=layer(5,9.4);piece(C,car,'#4E6A86');piece(C,[circleShape(10.3,.32,.32),circleShape(12.8,.32,.32)],'#2C2C2C',.06,.03);{const w=new THREE.Shape();w.moveTo(10.95,1.12);w.lineTo(11.3,1.5);w.lineTo(12.2,1.5);w.lineTo(12.55,1.12);w.closePath();piece(C,w,'#C9D6DD',.06,.02)}
+  piece(layer(5,10.4),tufts(-14,14,.6,rn,30),'#86A05A')}
+// vellum fog drifting between the layers on the tops
+const fogs=[];[3,4,5].forEach(k=>[[3.6,8.6,13,0],[4.6,10.6,9,1],[6.2,5.8,11,0],[6.8,7.6,8,1],[8.6,2.4,15,0]].forEach(([d,y,w,side])=>{const L=layer(k,d),m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.43),vellum(fogs.length));m.position.y=y+w*.1;L.add(m);m.userData={side,w,k};fogs.push(m)}));
+
+/* the paper tent on the summit */
+const tentG=new THREE.Group();ridgeL[4].add(tentG);
+const tentMat=paper('#E9B83D',{emissive:col('#FFB347'),emissiveIntensity:0});
+{const s=new THREE.Shape();s.moveTo(-1.05,0);s.lineTo(0,1.25);s.lineTo(1.05,0);s.closePath();tentG.add(extr(s,tentMat,.04));
+ const dr=new THREE.Shape();dr.moveTo(-.35,0);dr.lineTo(0,.72);dr.lineTo(.35,0);dr.closePath();const dm=new THREE.Mesh(new THREE.ShapeGeometry(dr),new THREE.MeshStandardMaterial({color:'#7A5A22',roughness:1,emissive:col('#FFD28A'),emissiveIntensity:0}));dm.position.z=.045;tentG.add(dm);tentG.userData.door=dm.material}
+const tentX=SUMX;tentG.position.set(tentX,PROF[4](tentX)-.05,.1);
+const tentLight=new THREE.PointLight('#FFB45E',0,11,2);tentLight.position.set(tentX,PROF[4](tentX)+.8,1.2);ridgeL[4].add(tentLight);
+
+/* sky things on the standing leaves: the sun moves to whichever page is open; moon and pinhole stars live on the camp page, the rainbow on the last */
+const sunG=new THREE.Group();
 const sunM=new THREE.Mesh(new THREE.CircleGeometry(1.5,40),paper('#F2C46B',{emissive:col('#F2B24F'),emissiveIntensity:.35}));sunG.add(sunM);
 const sunI=new THREE.Mesh(new THREE.CircleGeometry(1.05,40),paper('#F8DC92',{emissive:col('#F8D27A'),emissiveIntensity:.4}));sunI.position.z=.03;sunG.add(sunI);
-const moon=new THREE.Group();back.add(moon);moon.position.set(9.5,17.6,.04);
-{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#F4EED8';g.beginPath();g.arc(128,128,120,0,7);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(176,100,108,0,7);g.fill();
- const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(2.3,2.3),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0,depthWrite:false}));moon.add(m);moon.userData.m=m}
-const NS=110,stars=new THREE.InstancedMesh(new THREE.CircleGeometry(.07,8),new THREE.MeshBasicMaterial({color:'#FFF4D6',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),NS);
-{const dm=new THREE.Object3D();let r=5;const rn=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<NS;i++){dm.position.set(-14.5+rn()*29,6+rn()*14.6,.05);dm.scale.setScalar(.5+rn()*rn()*2.2);dm.updateMatrix();stars.setMatrixAt(i,dm.matrix);stars.setColorAt(i,col('#ffffff'))}}
-back.add(stars);
-// a paper rainbow for the walk out
-const rainbow=new THREE.Group();rainbow.position.set(-6,8.5,.05);back.add(rainbow);
-// morning rain: grey vellum clouds float in over the card and rain onto it
-// morning weather: the clouds roll in before dawn (so the sun rises behind them), then it rains until just before the rainbow
-const CLOUD0=.716,RAIN0=.75,RAIN1=.878,CLOUD1=.9;
-// a grey vellum cloud glued over the sun on the back panel, so the rising sun sits behind it
 const sunCloud=(()=>{const c=document.createElement('canvas');c.width=640;c.height=320;const g=c.getContext('2d');
   const puffs=[[120,215,78],[215,160,98],[330,130,112],[440,165,92],[528,212,72],[320,232,96]];
   {const rg=g.createRadialGradient(340,150,60,340,150,165);rg.addColorStop(0,'rgba(250,216,140,1)');rg.addColorStop(1,'rgba(248,214,140,0)');g.fillStyle=rg;g.fillRect(0,0,640,320)}
   g.save();g.shadowColor='rgba(40,50,60,.35)';g.shadowBlur=14;g.shadowOffsetY=6;g.fillStyle='#A9B1B6';g.beginPath();puffs.forEach(([x,y,r])=>{g.moveTo(x+r,y);g.arc(x,y,r,0,7)});g.rect(120,215,408,80);g.fill();g.restore();
   g.fillStyle='rgba(255,255,255,.16)';g.beginPath();puffs.slice(0,5).forEach(([x,y,r])=>{g.moveTo(x+r*.8,y-r*.15);g.arc(x,y-r*.15,r*.8,0,7)});g.fill();
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
-  return new THREE.Mesh(new THREE.PlaneGeometry(9.6,4.8),new THREE.MeshStandardMaterial({map:t,roughness:1,transparent:true,opacity:0,depthWrite:false}))})();back.add(sunCloud);
-const rainClouds=[[-6.5,11.2,9.5,11],[3.8,12.2,11.2,12],[10,10.6,8.4,9]].map(([x,y,z,w],k)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(cloudShape(w,2.6),12),new THREE.MeshStandardMaterial({color:'#8D979D',roughness:1,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,map:GR}));m.position.set(x,y,z);m.userData={x,y,z,w,k};card.add(m);return m});
-const ND=1300,rainPos=new Float32Array(ND*6),rainSeed=[];{let r=11;const rn=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<ND;i++)rainSeed.push([i%3,rn()-.5,rn()-.5,rn(),.75+rn()*.5])}
-const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
-const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:'#5E7486',transparent:true,opacity:0,depthWrite:false}));rain.frustumCulled=false;card.add(rain);
-function updRain(k,rk,now){rain.visible=rk>.01;rainClouds.forEach(m=>{const u=m.userData;m.visible=k>.01;m.material.opacity=k*.92;m.position.x=u.x+(1-k)*(u.k%2?14:-14)+(RM?0:Math.sin(now/5000+u.k)*.4);m.position.y=u.y+(1-k)*1.5});
-  if(!rain.visible)return;rain.material.opacity=rk*.9;
-  for(let i=0;i<ND;i++){const [c,ux,uz,ph,sp]=rainSeed[i],m=rainClouds[c],u=m.userData,top=m.position.y-.35,len=top-TH,f=RM?ph:(ph+now/1000*sp*.9)%1,x=m.position.x+ux*u.w*.85,z=u.z+uz*1.6,y=top-f*len;
-    rainPos.set([x,y,z,x-.06,Math.max(TH,y-.8),z],i*6)}
-  rainGeo.attributes.position.needsUpdate=true;need=true}
+  return new THREE.Mesh(new THREE.PlaneGeometry(9.6,4.8),new THREE.MeshStandardMaterial({map:canvasTex(c),roughness:1,transparent:true,opacity:0,depthWrite:false}))})();
+const moon=new THREE.Group();leaves[4].add(moon);moon.position.set(9.5,17.6,.04);
+{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#F4EED8';g.beginPath();g.arc(128,128,120,0,7);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(176,100,108,0,7);g.fill();
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.3,2.3),new THREE.MeshBasicMaterial({map:canvasTex(c),transparent:true,opacity:0,depthWrite:false}));moon.add(m);moon.userData.m=m}
+const NS=120,stars=new THREE.InstancedMesh(new THREE.CircleGeometry(.07,8),new THREE.MeshBasicMaterial({color:'#FFF4D6',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),NS);
+{const dm=new THREE.Object3D(),rn=rng(5);for(let i=0;i<NS;i++){dm.position.set(-14.5+rn()*29,8+rn()*12.6,.05);dm.scale.setScalar(.5+rn()*rn()*2.2);dm.updateMatrix();stars.setMatrixAt(i,dm.matrix);stars.setColorAt(i,col('#ffffff'))}}
+leaves[4].add(stars);
+const rainbow=new THREE.Group();rainbow.position.set(4,4.2,.05);leaves[5].add(rainbow);
 ['#D96B5B','#E8A04E','#EBD072','#8DB57A','#6F9AC0'].forEach((c,k)=>{const m=new THREE.Mesh(new THREE.RingGeometry(6.6-k*.42,7-k*.42,64,1,0,Math.PI),new THREE.MeshStandardMaterial({color:c,roughness:1,transparent:true,opacity:0}));m.position.z=k*.006;rainbow.add(m)});
+// morning rain: grey vellum clouds float in over the open book and rain onto its page
+const GY=O[5]+LTH;
+const rainClouds=[[-6.5,12.4,8.5,11],[3.8,13.4,10.2,12],[10,11.8,7.4,9]].map(([x,y,z,w],k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w*1.15,w*.5),new THREE.MeshStandardMaterial({map:RAINT[k],roughness:1,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.position.set(x,y,z);m.userData={x,y,z,w,k};book.add(m);return m});
+const ND=1300,rainPos=new Float32Array(ND*6),rainSeed=[];{const rn=rng(11);for(let i=0;i<ND;i++)rainSeed.push([i%3,rn()-.5,rn()-.5,rn(),.75+rn()*.5])}
+const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:'#5E7486',transparent:true,opacity:0,depthWrite:false}));rain.frustumCulled=false;book.add(rain);
+function updRain(k,rk,now){rain.visible=rk>.01;rainClouds.forEach(m=>{const u=m.userData;m.visible=k>.01;m.material.opacity=k*.92;m.position.x=u.x+(1-k)*(u.k%2?16:-16)+(RM?0:Math.sin(now/5000+u.k)*.4);m.position.y=u.y+(1-k)*1.5});
+  if(!rain.visible)return;rain.material.opacity=rk*.9;
+  for(let i=0;i<ND;i++){const [c,ux,uz,ph,sp]=rainSeed[i],m=rainClouds[c],u=m.userData,top=m.position.y-u.w*.12,len=top-GY,f=RM?ph:(ph+now/1000*sp*.9)%1,x=m.position.x+ux*u.w*.85,z=u.z+uz*1.6,y=top-f*len;
+    rainPos.set([x,y,z,x-.06,Math.max(GY,y-.8),z],i*6)}
+  rainGeo.attributes.position.needsUpdate=true;need=true}
 
-/* photos on the slider: paper prints with a white border and the time written on it.
-   Each one rises where it was taken: its camera time is found on the GPX clock, and that point on the walk gives its place in the scroll. */
+/* photos stand up in the scene, on a slider behind the ridge piece; within a spread they take turns, each rising at the moment it was taken */
 function printTex(img,label){const c=document.createElement('canvas'),w=700,h=Math.round(w*img.height/img.width),b=22,bb=74;c.width=w+2*b;c.height=h+b+bb;const g=c.getContext('2d');g.fillStyle='#FBFAF5';g.fillRect(0,0,c.width,c.height);g.drawImage(img,b,b,w,h);
-  g.fillStyle='#3A4038';g.font='italic 400 40px Fraunces, Georgia, serif';g.textBaseline='middle';g.fillText(label,b+6,h+b+bb/2);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return[t,c.width/c.height]}
-const hm=x=>{const [a,b,c]=x.split(':').map(Number);return a*60+b+(c||0)/60};
-// camera times (EXIF, Irish summer time). The stove has no time of its own: it sits between the tent and dinner.
-const SHOTS=[['h4361','17:27:18',"17:27 · the start, Curraheen"],['h4367','17:37:27',"17:37 · the ford"],['h4368','17:43:07',"17:43 · the Boolas Loop"],['h4373','18:05:04',"18:05 · the pointed rock"],['h4378','18:22:05',"18:22"],['h4380','18:31:38',"18:31 · the path up"],
-  ['h4389','19:04:34',"19:04"],['h4392','19:17:53',"19:17 · along the top"],['h4396','19:46:46',"19:46 · the lough below"],['h4398','19:57:08',"19:57"],['h4401','20:42:43',"20:42 · home for the night"],['h4402','21:00:27',"21:00"],['hstove','21:15:00',"brew on"],['h4406','21:30:57',"21:30 · dinner"],['h4409','33:15:11',"09:15 · a rainbow in the mist"]];
-const sOfTime=t=>{if(t<=T[CAMP]){let i=0;while(i<CAMP&&T[i+1]<=t)i++;const d=lerp(dist[i],dist[i+1],clamp((t-T[i])/((T[i+1]-T[i])||1)));return W1+d/DC*(NIGHT0-W1)}
-  if(t<T[CAMP+1]){const f=t<22.6*60?(t-T[CAMP])/(22.6*60-T[CAMP])*NE:NE+(t-22.6*60)/(5.8*60)*(NM-NE);return NIGHT0+f*(NIGHT1-NIGHT0)}
-  let i=CAMP+1;while(i<NR-1&&T[i+1]<=t)i++;const d=lerp(dist[i],dist[i+1],clamp((t-T[i])/((T[i+1]-T[i])||1)));return NIGHT1+(d-dist[CAMP+1])/(DEND-dist[CAMP+1])*(W2-NIGHT1)};
-let lastA=-1;
-const PH=SHOTS.map(([n,tm,label],k)=>{const a=Math.max(sOfTime(hm(tm)),lastA+.018);lastA=a;const b=a+.054;
-  const [t,asp]=printTex(I[n],label),port=asp<1,w=port?6.4:9.2,h=w/asp,x=(k%2?1:-1)*(port?7.8:8.0);
+  g.fillStyle='#3A4038';g.font='italic 400 40px Fraunces, Georgia, serif';g.textBaseline='middle';g.fillText(label,b+6,h+b+bb/2);return[canvasTex(c),c.width/c.height]}
+const SHOTS=[['h4361','17:27:18',"17:27 · the start, Curraheen",0],['h4367','17:37:27',"17:37 · the ford",0],['h4368','17:43:07',"17:43 · the Boolas Loop",0],['h4373','18:05:04',"18:05 · the pointed rock",1],['h4378','18:22:05',"18:22",1],['h4380','18:31:38',"18:31 · the path up",1],
+  ['h4389','19:04:34',"19:04",2],['h4392','19:17:53',"19:17 · along the top",2],['h4396','19:46:46',"19:46 · the lough below",3],['h4398','19:57:08',"19:57",3],['h4401','20:42:43',"20:42 · home for the night",4],['h4402','21:00:27',"21:00",4],['hstove','21:15:00',"brew on",4],['h4406','21:30:57',"21:30 · dinner",4],['h4409','33:15:11',"09:15 · a rainbow in the mist",5]];
+const SP0=k=>k==4?CAMP0:WALK[k][0];
+const photoL=[0,1,2,3,4,5].map(k=>layer(k,PHD));
+let lastA=-1;const PH=[];
+SHOTS.forEach(([n,tm,label,k],q)=>{const a=Math.max(sOfTime(hm(tm)),SP0(k)+.004,lastA+.016);lastA=a;
+  const j=PH.filter(p=>p.k==k).length,[t,asp]=printTex(I[n],label),port=asp<1,w=port?5.2:7.6,h=w/asp,x=(j%2?1:-1)*(port?6.6:6.2);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.9}));m.castShadow=m.receiveShadow=true;
-  m.position.set(x,0,.02+k*.004);m.rotation.z=(k%2?1:-1)*.035;PL.add(m);return{m,a,b,h,yLo:7.2-h/2,yHi:20.5-h/2}});
+  m.rotation.z=(j%2?1:-1)*.035;photoL[k].add(m);const bot=Math.max(.4,PROF[k](x)-1.1),yHi=Math.min(bot+h/2,18.4-h/2);
+  PH.push({m,k,a,b:9,x,z:.02+j*.006,yLo:-h/2-.2,yHi})});
+PH.forEach((p,i)=>{const nx=PH[i+1];if(nx&&nx.k==p.k)p.b=nx.a+.006});
 window.__kcPhotos=PH.map((p,k)=>[SHOTS[k][0],+p.a.toFixed(3)]);
 
-/* ------------ the paper doll on the ridge edge ------------ */
+/* the paper doll walks the ridge piece of the open spread */
 const dollTex={};['a','b','s'].forEach(k=>{const t=new THREE.Texture(I['doll-'+k]);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;t.needsUpdate=true;dollTex[k]=t});
-const DH=2.7,DWd=DH*400/512;
+const DH=2.5,DWd=DH*400/512;
 const dollMat=new THREE.MeshStandardMaterial({map:dollTex.a,alphaTest:.5,side:THREE.DoubleSide,roughness:.95});
 const doll=new THREE.Mesh(new THREE.PlaneGeometry(DWd,DH),dollMat);doll.castShadow=true;
 doll.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:dollTex.a,alphaTest:.5});
-L2.add(doll);
-// the paper tent on the summit
-const SUMI=(()=>{let b=0;for(let i=1;i<=NP;i++)if(PROF[i]>PROF[b])b=i;return b})(),SUMX=lerp(PX0,PX1,SUMI/NP);
-const tentG=new THREE.Group();L2.add(tentG);
-const tentMat=paper('#E9B83D',{emissive:col('#FFB347'),emissiveIntensity:0});
-{const s=new THREE.Shape();s.moveTo(-1.05,0);s.lineTo(0,1.25);s.lineTo(1.05,0);s.closePath();const m=extr(s,tentMat,.04);tentG.add(m);
- const dr=new THREE.Shape();dr.moveTo(-.35,0);dr.lineTo(0,.72);dr.lineTo(.35,0);dr.closePath();const dm=new THREE.Mesh(new THREE.ShapeGeometry(dr),new THREE.MeshStandardMaterial({color:'#7A5A22',roughness:1,emissive:col('#FFD28A'),emissiveIntensity:0}));dm.position.z=.045;tentG.add(dm);tentG.userData.door=dm.material}
-const tentX=SUMX+1.7;tentG.position.set(tentX,ridgeY(tentX)-.05,.02);
-const tentLight=new THREE.PointLight('#FFB45E',0,9,2);tentLight.position.set(tentX,ridgeY(tentX)+.7,1.1);L2.add(tentLight);
 
-/* ------------ the map on the front panel: stacked paper contours ------------ */
+/* ------------ the 3D print of the mountain, finished, on the table beside the book ------------ */
 let rx0=1e9,rx1=-1e9,ry0=1e9,ry1=-1e9;R.forEach(([x,y])=>{rx0=Math.min(rx0,x);rx1=Math.max(rx1,x);ry0=Math.min(ry0,y);ry1=Math.max(ry1,y)});
-const MHm=(ry1-ry0)+700,MH=11.2,MSC=MH/MHm,MWm=Math.min(WM-60,(CW-6)/MSC),MW=MWm*MSC;
-const mcx=clamp((rx0+rx1)/2,MWm/2+30,WM-MWm/2-30),mcy=clamp((ry0+ry1)/2,MHm/2+10,HM-MHm/2-10),MZ=8.75+MH/2;
-const BAND=50,STEP=.045;
-const band=e=>{const t=(e-150)/BAND;return Math.floor(t)+ease((t-Math.floor(t)-.9)/.1)};
-const mapG=new THREE.Group();mapG.position.set(0,TH+.06,MZ);card.add(mapG);
-const mBase=new THREE.Mesh(new THREE.BoxGeometry(MW+.5,.06,MH+.5),paper('#FBFAF5'));mBase.position.y=-.036;mBase.castShadow=mBase.receiveShadow=true;mapG.add(mBase);
-const toMap=(mx,my)=>[(mx-mcx)*MSC,(my-mcy)*MSC];
-const BC=['#A7BB7E','#98B072','#8BA569','#7F9B62','#86966A','#8F8F6E','#988873','#A08478','#A27F80','#9C7D86','#A99A92','#B8AEA4','#C6BFB6','#D3CEC6'];
-{const cw2=1024,chh=Math.round(1024*MH/MW),c=document.createElement('canvas');c.width=cw2;c.height=chh;const g=c.getContext('2d'),im=g.createImageData(cw2,chh);
-  for(let y=0;y<chh;y++)for(let x=0;x<cw2;x++){const mx=mcx-MWm/2+x/cw2*MWm,my=mcy-MHm/2+y/chh*MHm,e=elev(mx,my),b=clamp(Math.floor((e-150)/BAND),0,BC.length-1),cc=col(BC[b]),q=(y*cw2+x)*4,n=.94+.06*Math.random();im.data[q]=cc.r*255*n;im.data[q+1]=cc.g*255*n;im.data[q+2]=cc.b*255*n;im.data[q+3]=255}
+const PAD=380,PWm=Math.min(WM-40,(rx1-rx0)+2*PAD),PHm=Math.min(HM-40,(ry1-ry0)+2*PAD),PSC=Math.min(15.5/PWm,15.5/PHm),PW=PWm*PSC,PHt=PHm*PSC;
+const pcx=clamp((rx0+rx1)/2,PWm/2+20,WM-PWm/2-20),pcy=clamp((ry0+ry1)/2,PHm/2+20,HM-PHm/2-20);
+const PBAND=22,PSTEP=.07,PBASE=.45;
+const pband=e=>{const t=(e-150)/PBAND;return Math.floor(t)+ease((t-Math.floor(t)-.86)/.14)};
+const pH=(mx,my)=>PBASE+Math.max(0,pband(elev(mx,my)))*PSTEP;
+const toP=(mx,my)=>[(mx-pcx)*PSC,(my-pcy)*PSC];
+const prt=new THREE.Group();scene.add(prt);
+const pla='#ECE8DE';
+{const cw2=1024,chh=Math.round(1024*PHt/PW),c=document.createElement('canvas');c.width=cw2;c.height=chh;const g=c.getContext('2d'),im=g.createImageData(cw2,chh);
+  for(let y=0;y<chh;y++)for(let x=0;x<cw2;x++){const mx=pcx-PWm/2+x/cw2*PWm,my=pcy-PHm/2+y/chh*PHm,b=Math.floor((elev(mx,my)-150)/PBAND),v=(b%2?236:231)+Math.random()*4,q=(y*cw2+x)*4;im.data[q]=v;im.data[q+1]=v-3;im.data[q+2]=v-10;im.data[q+3]=255}
   g.putImageData(im,0,0);
-  const P=([lon,lat])=>[(X(lon)-(mcx-MWm/2))/MWm*cw2,(Y(lat)-(mcy-MHm/2))/MHm*chh];
-  g.fillStyle='#7FA3B2';(D.water||[]).forEach(poly=>poly.forEach(ring=>{g.beginPath();ring.forEach((p,i)=>{const [x,y]=P(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.fill()}));
-  g.strokeStyle='rgba(90,130,150,.8)';g.lineWidth=1.4;(D.streams||[]).forEach(l=>{g.beginPath();l.forEach((p,i)=>{const [x,y]=P(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()});
-  g.setLineDash([3,4]);g.strokeStyle='rgba(60,50,40,.45)';g.lineWidth=1.2;(D.paths||[]).concat(D.tracks||[]).forEach(l=>{g.beginPath();l.forEach((p,i)=>{const [x,y]=P(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()});g.setLineDash([]);
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
-  const SX=230,SZ=Math.round(230*MH/MW),geo=new THREE.PlaneGeometry(MW,MH,SX,SZ);geo.rotateX(-Math.PI/2);
-  const pos=geo.attributes.position;for(let i=0;i<pos.count;i++){const mx=mcx+pos.getX(i)/MSC,my=mcy+pos.getZ(i)/MSC;pos.setY(i,Math.max(0,band(elev(mx,my)))*STEP)}geo.computeVertexNormals();
-  var mapMesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:t,roughness:1,bumpMap:GR,bumpScale:.01}));mapMesh.castShadow=mapMesh.receiveShadow=true;mapG.add(mapMesh)}
-const mapH=(mx,my)=>Math.max(0,band(elev(mx,my)))*STEP;
-// the route as thread: white ahead, orange walked
-function ribbon(w,c,yo){const n=NR,pos=new Float32Array(n*2*3),idx=[];for(let i=0;i<n;i++){const j=Math.min(n-1,i+1),k=Math.max(0,i-1),dx=R[j][0]-R[k][0],dy=R[j][1]-R[k][1],L=Math.hypot(dx,dy)||1,nx=-dy/L*w/2,ny=dx/L*w/2,[x,z]=toMap(R[i][0],R[i][1]),h=mapH(R[i][0],R[i][1])+yo;
-    pos.set([x+nx,h,z+ny,x-nx,h,z-ny],i*6);if(i<n-1)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));mapG.add(m);return m}
-const thread=ribbon(.07,'#FBFAF5',.035),walked=ribbon(.13,'#E8772E',.05);walked.material.color.convertSRGBToLinear();thread.material.color.convertSRGBToLinear();
-// a tiny tent where I camped, on the map
-const mTent=new THREE.Mesh(new THREE.ConeGeometry(.36,.42,4),paper('#E9B83D',{emissive:col('#FFB347'),emissiveIntensity:0}));{const [x,z]=toMap(...R[CAMP]);mTent.position.set(x+.5,mapH(...R[CAMP])+.21,z);mTent.rotation.y=.6;mTent.castShadow=true;mapG.add(mTent)}
-
-/* ------------ the 3D me, dressed as in the photo ------------ */
-const me=new THREE.Group();mapG.add(me);
-const lam=c=>new THREE.MeshStandardMaterial({color:col(c),roughness:.85});
-const box=(w,h,d,m,x,y,z,p=me)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=true;p.add(b);return b};
-const limb=(x,y)=>{const g=new THREE.Group();g.position.set(x,y,0);me.add(g);return g};
-const olive=lam('#6F7550'),navy=lam('#26365A'),skin=lam('#E6B596'),packM=lam('#5E6B5B'),boot=lam('#6E6E6A'),orange=lam('#E8772E');
-const legL=limb(-.13,.82),legR=limb(.13,.82);[legL,legR].forEach(l=>{box(.2,.78,.24,olive,0,-.39,0,l);box(.22,.14,.36,boot,0,-.82,.05,l)});
-box(.52,.62,.32,navy,0,1.12,0);box(.46,.6,.28,packM,0,1.15,-.3);
-const armL=limb(-.33,1.38),armR=limb(.33,1.38);[armL,armR].forEach(a=>{box(.15,.22,.17,navy,0,-.1,0,a);box(.12,.42,.13,skin,0,-.42,0,a)});
-{const h=new THREE.Mesh(new THREE.SphereGeometry(.21,16,12),skin);h.position.y=1.64;h.castShadow=true;me.add(h);
- const cap=new THREE.Mesh(new THREE.SphereGeometry(.22,16,8,0,Math.PI*2,0,Math.PI/2),orange);cap.position.y=1.68;me.add(cap);box(.3,.03,.22,orange,0,1.69,.22)}
-me.scale.setScalar(.78);
-// the rigged figure from the Stirling site (orange cap); the paper-box me above stays as a fallback
+  const P=([lon,lat])=>[(X(lon)-(pcx-PWm/2))/PWm*cw2,(Y(lat)-(pcy-PHm/2))/PHm*chh];
+  g.fillStyle='#6F96AC';(D.water||[]).forEach(poly=>poly.forEach(ring=>{g.beginPath();ring.forEach((p,i)=>{const [x,y]=P(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.fill()}));
+  g.strokeStyle='rgba(111,150,172,.75)';g.lineWidth=1.6;(D.streams||[]).forEach(l=>{g.beginPath();l.forEach((p,i)=>{const [x,y]=P(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()});
+  const t=canvasTex(c);
+  const SX=240,SZ=Math.round(240*PHt/PW),geo=new THREE.PlaneGeometry(PW,PHt,SX,SZ);geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position;for(let i=0;i<pos.count;i++){const mx=pcx+pos.getX(i)/PSC,my=pcy+pos.getZ(i)/PSC;pos.setY(i,pH(mx,my))}geo.computeVertexNormals();
+  const top=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:t,roughness:.55}));top.castShadow=top.receiveShadow=true;prt.add(top);
+  // the sides, with their printed layer lines
+  const lc=document.createElement('canvas');lc.width=4;lc.height=16;const lg=lc.getContext('2d');lg.fillStyle=pla;lg.fillRect(0,0,4,16);lg.fillStyle='rgba(120,110,90,.28)';lg.fillRect(0,14,4,2);lg.fillStyle='rgba(255,255,255,.5)';lg.fillRect(0,0,4,2);
+  const lt=canvasTex(lc);lt.wrapS=lt.wrapT=THREE.RepeatWrapping;
+  const sideMat=new THREE.MeshStandardMaterial({map:lt,roughness:.6,side:THREE.DoubleSide});
+  const edge=(ax,az,bx,bz)=>{const n=160,p=[],uv=[],ix=[];for(let i=0;i<=n;i++){const x=lerp(ax,bx,i/n),z=lerp(az,bz,i/n),h=pH(pcx+x/PSC,pcy+z/PSC);p.push(x,h,z,x,0,z);uv.push(i/n*8,h/(PSTEP*.5),i/n*8,0);if(i<n)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}
+    const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g2.setIndex(ix);g2.computeVertexNormals();const m=new THREE.Mesh(g2,sideMat);m.castShadow=m.receiveShadow=true;prt.add(m)};
+  const hw=PW/2,hh=PHt/2;edge(-hw,-hh,hw,-hh);edge(hw,-hh,hw,hh);edge(hw,hh,-hw,hh);edge(-hw,hh,-hw,-hh)}
+// the route, printed in orange filament: pale ahead, bright where I've walked
+const RS=[];for(let i=0;i<NR;i+=2)RS.push(i);if(RS[RS.length-1]!==NR-1)RS.push(NR-1);
+function tube(r,c,lift){const RAD=6,p=[],ix=[],n=RS.length;for(let q=0;q<n;q++){const i=RS[q],a=RS[Math.min(n-1,q+1)],b=RS[Math.max(0,q-1)],[x,z]=toP(R[i][0],R[i][1]),y=pH(R[i][0],R[i][1])+lift;let tx=R[a][0]-R[b][0],tz=R[a][1]-R[b][1];const L=Math.hypot(tx,tz)||1;tx/=L;tz/=L;
+    for(let j=0;j<RAD;j++){const an=j/RAD*Math.PI*2,c1=Math.cos(an),s1=Math.sin(an);p.push(x+(-tz)*c1*r,y+s1*r,z+tx*c1*r)}
+    if(q<n-1)for(let j=0;j<RAD;j++){const j2=(j+1)%RAD,A=q*RAD+j,B=q*RAD+j2,C=(q+1)*RAD+j,Dd=(q+1)*RAD+j2;ix.push(A,C,B,B,C,Dd)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.5}));m.castShadow=true;prt.add(m);return m}
+const routeAll=tube(.05,'#F1C7A2',.02),routeWalked=tube(.068,'#E8772E',.025);
+const RSi=i=>{let lo=0,hi=RS.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(RS[m]<=i)lo=m;else hi=m}return lo};
+const mTent=new THREE.Mesh(new THREE.ConeGeometry(.3,.36,4),paper('#E9B83D',{emissive:col('#FFB347'),emissiveIntensity:0}));{const [x,z]=toP(...R[CAMP]);mTent.position.set(x+.42,pH(...R[CAMP])+.18,z);mTent.rotation.y=.6;mTent.castShadow=true;prt.add(mTent)}
+// the 3D me: the rigged figure from the Stirling site (orange cap), with a simple stand-in until it loads
+const me=new THREE.Group();prt.add(me);
+{const lam=c=>new THREE.MeshStandardMaterial({color:col(c),roughness:.85});const box=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=true;me.add(b)};
+ box(.34,.8,.22,lam('#6F7550'),0,.4,0);box(.46,.6,.28,lam('#26365A'),0,1.1,0);box(.4,.55,.24,lam('#5E6B5B'),0,1.12,-.26);const h=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),lam('#E6B596'));h.position.y=1.6;me.add(h);const cp=new THREE.Mesh(new THREE.SphereGeometry(.21,14,8,0,Math.PI*2,0,Math.PI/2),lam('#E8772E'));cp.position.y=1.64;me.add(cp)}
+const ME_S=.62;me.scale.setScalar(ME_S);
 const fig={mixer:null,act:null,dur:1};
 if(THREE.GLTFLoader)Promise.all([fetch('assets/chris.json').then(r=>r.text()),fetch('assets/chris-buf.txt').then(r=>r.text())]).then(([js,b64])=>{
   const enc=new TextEncoder().encode(js),jl=(enc.length+3)&~3,bin=Uint8Array.from(atob(b64.trim()),c=>c.charCodeAt(0)),bl=(bin.length+3)&~3;
-  const glb=new ArrayBuffer(12+8+jl+8+bl),dv=new DataView(glb),u8=new Uint8Array(glb);
+  const glb=new ArrayBuffer(12+8+jl+8+bl),dv=new DataView(glb),u=new Uint8Array(glb);
   dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,glb.byteLength,true);
-  dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);u8.fill(32,20,20+jl);u8.set(enc,20);
-  dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);u8.set(bin,28+jl);
+  dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);u.fill(32,20,20+jl);u.set(enc,20);
+  dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);u.set(bin,28+jl);
   return new Promise((ok,no)=>new THREE.GLTFLoader().parse(glb,'assets/',ok,no))}).then(gl=>{
   const root=gl.scene;root.traverse(o=>{if(o.isMesh){const m=o.material;o.material=new THREE.MeshStandardMaterial({map:m.map||null,color:m.map?'#ffffff':m.color,roughness:.9});if(o.material.map)o.material.map.encoding=THREE.sRGBEncoding;o.castShadow=true;o.frustumCulled=false}});
   const mixer=new THREE.AnimationMixer(root),act=mixer.clipAction(gl.animations[0]);act.play();mixer.update(0);
   me.children.forEach(c=>c.visible=false);me.add(root);Object.assign(fig,{mixer,act,dur:gl.animations[0].duration||1});need=true}).catch(e=>console.warn('figure not loaded',e));
 
 /* ------------ light ------------ */
-const hemi=new THREE.HemisphereLight('#F4F6F2','#7E7C6C',.8);scene.add(hemi);
+const hemi=new THREE.HemisphereLight('#F4F6F2','#7A6A58',.8);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#FFF2DC',1.4);sun.castShadow=true;sun.shadow.mapSize.set(small?1024:2048,small?1024:2048);
-Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:140});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=4;
-sun.target.position.set(0,5,8);scene.add(sun,sun.target);
-
-/* sky and light keyframes by the hour (past midnight runs on: 28 = 04:00) */
+Object.assign(sun.shadow.camera,{left:-34,right:34,top:30,bottom:-30,near:1,far:200});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=4;
+scene.add(sun,sun.target);
 const SKY=[[16.5,'#D2E2E2','#DDE8E8','#EEF0EA',1.45,'#FFF2DC',.8,0,0],[18.8,'#F0DDB6','#EAD9BC','#F3EBDC',1.4,'#FFD9A0',.78,0,0],[19.9,'#E8C9A4','#DCCBB6','#EEE6DA',1.05,'#FFC48A',.7,0,.2],[20.4,'#D4D8D3','#D3D7D2','#E6E8E3',.5,'#E8E6DC',.78,0,1],
   [21.6,'#6E7B96','#5D6A84','#8C96AB',.22,'#B9C4E8',.45,.5,.6],[22.6,'#1D2739','#111925','#1D293A',.07,'#8FA2D8',.2,1,.15],[28.4,'#1D2739','#111925','#1D293A',.07,'#8FA2D8',.2,1,.15],
   [29.5,'#D9B5AA','#CBB6B1','#E8DCD4',.5,'#FFC7A8',.55,.2,.75],[31.4,'#DCE5E2','#D7E2E2','#ECEFEA',1.0,'#FFF0DE',.78,0,.55],[33.9,'#D2E2E2','#DDE8E8','#EEF0EA',1.4,'#FFF4E2',.82,0,.1]];
 const skyAt=h=>{let i=1;while(i<SKY.length-1&&h>SKY[i][0])i++;const A=SKY[i-1],B=SKY[i],f=clamp((h-A[0])/(B[0]-A[0]));const m=k=>col(A[k]).lerp(col(B[k]),f);return{sky:m(1),bgT:m(2),bgB:m(3),sI:lerp(A[4],B[4],f),sC:m(5),hI:lerp(A[6],B[6],f),night:lerp(A[7],B[7],f),fog:lerp(A[8],B[8],f)}};
 
-/* ------------ camera ------------ */
+/* ------------ layout + camera ------------ */
 const port=()=>innerHeight>innerWidth*1.05;
-let VOFF=[0,0];
-function frame(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.6:1.75));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=port()?46:30;
-  VOFF=port()?[0,h*.2]:[-w*.15,-h*.02];camera.setViewOffset(w,h,VOFF[0],VOFF[1],w,h);camera.updateProjectionMatrix();need=true}
+let VOFF=[0,0],BX=0;
+function frame(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.6:1.75));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=port()?44:30;
+  if(port()){BX=0;book.position.set(0,0,-4);prt.position.set(0,0,30);prt.rotation.y=0}else{BX=-1;book.position.set(BX,0,0);prt.position.set(-24.5,0,12);prt.rotation.y=.22}
+  sun.target.position.set(book.position.x-4,4,book.position.z+10);
+  VOFF=port()?[0,h*.05]:[-w*.1,-h*.02];camera.setViewOffset(w,h,VOFF[0],VOFF[1],w,h);camera.updateProjectionMatrix();need=true}
 // poses: [position, target]
-const P_CLOSED=[[0,52,38],[0,0,11]],P_OPEN=[[0,24,70],[0,8.2,7]],P_NIGHT=[[SUMX*.55,17,56],[SUMX*.75,10.5,5]],P_END=[[0,52,38],[0,0,11]];
+const POSE=()=>port()?{C:[[0,84,60],[0,0,15]],O:[[0,46,102],[0,5.5,15]],T:[[0,32,76],[0,7.5,9]]}:{C:[[-6,62,60],[-6,0,10]],O:[[-6,31,90],[-6,7,8]],T:[[-3,24,70],[-3,9,5]]};
 const mixP=(A,B,t)=>[A[0].map((v,i)=>lerp(v,B[0][i],t)),A[1].map((v,i)=>lerp(v,B[1][i],t))];
-const portFix=p=>port()?[p[0].map((v,i)=>p[1][i]+(v-p[1][i])*[1.2,1.55,1.55][i]),p[1]]:p;
 
 /* ------------ copy windows ------------ */
 const blocks=[...document.querySelectorAll('.b')].map(el=>{const [a,b]=el.dataset.w.split(' ').map(Number);return{el,a,b}});
-const winOp=(B,s)=>B.b>2?clamp((s-B.a)/.012):Math.min(clamp((s-B.a)/.014),clamp((B.b-s)/.014));
+const winOp=(B,s)=>B.b>2?clamp((s-B.a)/.012):Math.min(clamp((s-B.a)/.012),clamp((B.b-s)/.012));
 const fmt=t=>{const m=((Math.round(t)%1440)+1440)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 let lastLog='';
 
 /* ------------ update ------------ */
 const sMax=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
 let s=0,sT=0,need=true;
+const V=new THREE.Vector3(),AX=new THREE.Vector3(1,0,0);
 function update(){
-  const st=stateAt(s),h=st.t/60,K=skyAt(h);
-  // the hinge: every layer shares the card's angle, so the mountain rises with it
-  const open=ease((s-OPEN0)/(OPEN1-OPEN0))*(1-ease((s-CLOSE0)/.038)),ang=lerp(.035,Math.PI/2,open),rx=Math.PI/2-ang;
-  back.rotation.x=rx;layers.forEach(g=>g.rotation.x=rx);
-  supports.forEach(({m,g,hS,x})=>{const d=g.userData.d;m.position.set(x,TH+hS*Math.sin(ang),hS*Math.cos(ang)+d/2);m.scale.z=d;m.visible=open>.05});
+  const st=stateAt(s),h=st.t/60,K=skyAt(h),now=performance.now();
+  // leaf angles: the cover lifts, each turn lifts one page, and at the end the whole standing block folds down shut
+  const close=ease((s-CLOSE0)/(CLOSE1-CLOSE0));
+  const phi=[];phi[0]=ease((s-OPEN0)/(OPEN1-OPEN0))*Math.PI/2;for(let k=1;k<NL;k++){const u=TURNS[k];phi[k]=ease((s-u[0])/(u[1]-u[0]))*Math.PI/2}phi[NL]=0;
+  for(let k=0;k<NL;k++)phi[k]*=1-close;
+  leaves.forEach((L,k)=>L.rotation.x=Math.PI/2-phi[k]);
   coverMat.map=s<.5?coverA:coverB;
-  const rk=ease((open-.6)/.4);mapG.scale.y=lerp(.25,1,rk);mapG.visible=open>.6;
+  // each spread's pieces: parallel to its standing leaf, footed on its lying leaf
+  spreads.forEach(sp=>{const k=sp.k,openA=phi[k]-phi[k+1],vis=openA>.012;
+    sp.layers.forEach(L=>{L.visible=vis;if(!vis)return;V.set(0,L.userData.d,GZ(k+1)).applyAxisAngle(AX,Math.PI/2-phi[k+1]).add(leaves[k+1].position);L.position.copy(V);L.rotation.x=Math.PI/2-phi[k]})});
+  const cur=st.cur;
   // camera
-  let P=P_CLOSED;P=mixP(P,P_OPEN,ease((s-.085)/.12));
-  if(st.night!=null)P=mixP(P,P_NIGHT,ease(st.night/.18)*(1-ease((st.night-.82)/.18)));
-  const pan=(open>.9&&st.night==null)?clamp(PX(st.d)*.22,-2.2,2.2):0;P=[[P[0][0]+pan,P[0][1],P[0][2]],[P[1][0]+pan*1.2,P[1][1],P[1][2]]];
-  P=mixP(P,P_END,ease((s-.955)/.04));P=portFix(P);
+  const PS=POSE();let P=mixP(PS.C,PS.O,ease((s-.08)/.075));
+  if(st.night!=null)P=mixP(P,[[PS.T[0][0]+BX+tentX*.5,PS.T[0][1],PS.T[0][2]],[PS.T[1][0]+BX+tentX*.7,PS.T[1][1],PS.T[1][2]]],ease(st.night/.14)*(1-ease((st.night-.86)/.14)));
+  if(!port()&&s>OPEN1&&s<CLOSE0&&st.night==null){const px=clamp(segX(Math.min(5,cur==4?5:cur),st.d)*.12,-1.5,1.5);if(WALK[cur])P=[[P[0][0]+px,P[0][1],P[0][2]],[P[1][0]+px*1.2,P[1][1],P[1][2]]]}
+  P=mixP(P,PS.C,ease((s-.95)/.04));
   camera.position.set(...P[0]);camera.lookAt(...P[1]);
-  // light and sky
-  const wet=ease((s-CLOUD0)/.025)*(1-ease((s-CLOUD1+.014)/.016)),rkR=ease((s-RAIN0)/.012)*(1-ease((s-RAIN1)/.012));sun.intensity=K.sI*(1-.55*wet);sun.color.copy(K.sC);hemi.intensity=K.hI*.72;skyMat.color.copy(K.sky);
-  const evening=h<26;const sp=evening?[lerp(-16,-38,clamp((h-16.5)/5)),lerp(32,7,clamp((h-16.5)/5)),lerp(30,16,clamp((h-16.5)/5))]:[lerp(38,18,clamp((h-28.4)/5)),lerp(7,30,clamp((h-28.4)/5)),lerp(16,30,clamp((h-28.4)/5))];
-  if(K.night>.6){sp[0]=22;sp[1]=26;sp[2]=24}
-  sun.position.set(...sp);
-  const ds=document.documentElement.style;if(wet>0){const g=wet*(1-K.night);K.bgT.lerp(col('#B4BCC0'),g*.7);K.bgB.lerp(col('#CDD3D4'),g*.6);K.sky.lerp(col('#B9C2C4'),g*.6);skyMat.color.copy(K.sky)}
-  ds.setProperty('--bg-t','#'+K.bgT.getHexString());ds.setProperty('--bg-b','#'+K.bgB.getHexString());
+  // weather, by the clock: clouds roll in before dawn, rain from first light until just before the rainbow
+  const wet=ease((h-27.3)/.6)*(1-ease((h-32.85)/.3)),rkR=ease((h-28.45)/.25)*(1-ease((h-32.75)/.15)),bow=ease((h-32.95)/.25);
+  // light and room
+  sun.intensity=K.sI*(1-.55*wet);sun.color.copy(K.sC);hemi.intensity=K.hI*.78;
+  const evening=h<26;const sp=evening?[lerp(-26,-50,clamp((h-16.5)/5)),lerp(50,16,clamp((h-16.5)/5)),lerp(34,22,clamp((h-16.5)/5))]:[lerp(50,30,clamp((h-28.4)/5)),lerp(16,48,clamp((h-28.4)/5)),lerp(22,34,clamp((h-28.4)/5))];
+  if(K.night>.6){sp[0]=-30;sp[1]=40;sp[2]=30}
+  sun.position.set(sp[0]+book.position.x,sp[1],sp[2]+book.position.z);
+  if(wet>0){const g=wet*(1-K.night);K.bgT.lerp(col('#B4BCC0'),g*.7);K.bgB.lerp(col('#CDD3D4'),g*.6);K.sky.lerp(col('#B9C2C4'),g*.6)}
+  for(let k=0;k<NL;k++)skyMats[k].color.copy(K.sky);
+  winMat.color.copy(K.sky).multiplyScalar(K.night>.5?.6:1.05);
+  wallMat.color.copy(col('#EDE6DA')).lerp(col('#2A3346'),K.night*.85);
+  const ds=document.documentElement.style;ds.setProperty('--bg-t','#'+K.bgT.getHexString());ds.setProperty('--bg-b','#'+K.bgB.getHexString());
   document.body.classList.toggle('night',K.night>.5);
-  // sun and moon discs on the back panel
-  if(evening){sunG.position.x=lerp(-8.5,-11.5,clamp((h-16.5)/4));sunG.position.y=lerp(18,6.5,clamp((h-16.5)/4))}else{sunG.position.x=lerp(11.5,9,clamp((h-28.6)/4));sunG.position.y=lerp(6.5,17.5,clamp((h-28.6)/4))}
-  
+  // the sun sits on the open page
+  const sunHost=leaves[Math.min(5,cur)];if(sunG.parent!==sunHost){sunHost.add(sunG);sunHost.add(sunCloud)}
+  if(evening){sunG.position.set(lerp(-8.5,-11.5,clamp((h-16.5)/4)),lerp(18,6.5,clamp((h-16.5)/4)),.04)}else{sunG.position.set(lerp(11.5,9,clamp((h-28.6)/4)),lerp(6.5,17.5,clamp((h-28.6)/4)),.04)}
+  sunG.visible=K.night<.6&&K.fog<.95&&s>OPEN0+.02;
+  sunCloud.visible=wet>.01&&sunG.visible;sunCloud.material.opacity=wet;sunCloud.position.set(sunG.position.x-.3+(1-wet)*10,sunG.position.y+.2,.12);sunM.material.emissiveIntensity=.35*(1-.6*wet);sunI.material.emissiveIntensity=.4*(1-.6*wet);
   moon.userData.m.material.opacity=ease((K.night-.4)/.5);
   stars.material.opacity=ease((K.night-.35)/.55);
-  if(stars.material.opacity>0){const now=performance.now()/1000,c=new THREE.Color();for(let i=0;i<NS;i++){const v=RM?.85:.55+.45*Math.sin(now*(1.3+i%7*.37)+i*2.1);c.setRGB(v,v,v*.95);stars.setColorAt(i,c)}stars.instanceColor.needsUpdate=true;need=true}
-  // fog: vellum clouds slide in from the sides
-  const rk2=wet;sunG.visible=K.night<.6&&K.fog<.95;
-  sunCloud.visible=wet>.01&&sunG.visible;sunCloud.material.opacity=wet;sunCloud.position.set(sunG.position.x-.3+(1-wet)*10,sunG.position.y+.2,.12);sunM.material.emissiveIntensity=.35*(1-.6*wet);sunI.material.emissiveIntensity=.4*(1-.6*wet);
-  clouds.forEach((m,k)=>{const f=Math.max(K.fog,rk2*.9);m.material.opacity=ease((f-.18)/.5)*.8;m.position.x=(m.userData.side?1:-1)*(3+(1-f)*8)+(RM?0:Math.sin(performance.now()/4000+k)*.5);m.visible=f>.19});
-  // photos slide up from behind the ridge, and back down
-  PH.forEach(p=>{const k=ease((s-p.a)/.015)*(1-ease((s-(p.b-.015))/.015));p.m.position.y=lerp(p.yLo,p.yHi,k);p.m.visible=k>.001&&open>.5});
-  // rainbow for the walk out
-  rainbow.children.forEach(m=>m.material.opacity=ease((s-.9)/.025)*(1-ease((s-.952)/.012))*.92);rainbow.visible=s>.9&&s<.966;
-  updRain(rk2,rkR,performance.now());
-  // the paper doll walks the ridge edge
-  const nf=st.night,inTent=nf!=null,standing=nf!=null||s<W1+.004||s>W2;
-  const dx=nf!=null?tentX-1.6:PX(st.d);
-  let frameK='a';if(standing)frameK='s';else frameK=Math.floor(st.d/220)%2?'b':'a';
+  if(stars.material.opacity>0){const t=now/1000,c=new THREE.Color();for(let i=0;i<NS;i++){const v=RM?.85:.55+.45*Math.sin(t*(1.3+i%7*.37)+i*2.1);c.setRGB(v,v,v*.95);stars.setColorAt(i,c)}stars.instanceColor.needsUpdate=true;need=true}
+  // fog on the tops
+  fogs.forEach((m,i)=>{const f=Math.max(K.fog,wet*.9);m.material.opacity=ease((f-.18)/.5)*.62;m.position.x=(m.userData.side?1:-1)*(3+(1-f)*8)+(RM?0:Math.sin(now/4000+i)*.5);m.visible=f>.19});
+  // photos take turns standing up in their spread
+  PH.forEach(p=>{const kk=ease((s-p.a)/.012)*(1-ease((s-(p.b-.012))/.012));p.m.position.set(p.x,lerp(p.yLo,p.yHi,kk),p.z);p.m.visible=kk>.001});
+  rainbow.children.forEach(m=>m.material.opacity=bow*(1-close)*.92);rainbow.visible=bow>.01;
+  updRain(wet,rkR,now);
+  // the paper doll on the open spread's ridge
+  const nf=st.night,inTent=nf!=null&&nf>.12&&nf<.97,standing=!!st.stand;
+  const host=ridgeL[cur];if(doll.parent!==host)host.add(doll);
+  const dx=cur==4?tentX-1.7:(st.turn?(st.tf<.5?PX1-.6:PX0+.6):segX(cur,st.d));
+  let frameK=standing?'s':(Math.floor(st.d/200)%2?'b':'a');
   if(dollMat.map!==dollTex[frameK]){dollMat.map=dollTex[frameK];doll.customDepthMaterial.map=dollTex[frameK];dollMat.needsUpdate=true;doll.customDepthMaterial.needsUpdate=true}
-  const bob=standing||RM?0:Math.abs(Math.sin(st.d/220*Math.PI))*.12;
-  doll.position.set(dx,ridgeY(dx)+DH/2-.12+bob,.025);doll.rotation.z=standing?0:-.06;
-  const pop=ease((s-OPEN1+.01)/.02)*(1-ease((s-CLOSE0+.004)/.012));doll.scale.set(1,Math.max(.001,pop),1);doll.visible=pop>.01&&!inTent;
+  const bob=standing||RM?0:Math.abs(Math.sin(st.d/200*Math.PI))*.1;
+  doll.position.set(dx,PROF[cur](dx)+DH/2-.12+bob,.11);doll.rotation.z=standing?0:-.06;
+  const pop=ease((s-OPEN1+.012)/.02)*(1-ease((s-CLOSE0+.004)/.012));doll.scale.set(1,Math.max(.001,pop),1);doll.visible=pop>.01&&!inTent;
   // the tent pops up on arrival and glows at night
-  const tp=ease((s-.513)/.02)*(1-ease((s-.86)/.02));tentG.scale.set(1,Math.max(.001,tp),1);tentG.visible=tp>.01;
-  const glow=(nf!=null?ease((nf-.12)/.1)*(1-ease((nf-.9)/.08)):0)*K.night+(nf!=null?ease((nf-.05)/.1)*.4*(1-ease((nf-.9)/.08)):0);
-  tentMat.emissiveIntensity=glow*.42;tentG.userData.door.emissiveIntensity=glow*1.5;tentLight.intensity=glow*1.6;
-  mTent.visible=s>.5&&s<.87;mTent.material.emissiveIntensity=glow*1.2;
-  // the 3D me on the map
-  const [i,f]=idxOfD(st.d),j=Math.min(NR-1,i+1),mx=lerp(R[i][0],R[j][0],f),my=lerp(R[i][1],R[j][1],f),[x,z]=toMap(mx,my);
-  me.position.set(x,mapH(mx,my)+.02,z);
+  const tp=ease((s-CAMP0-.004)/.016);tentG.scale.set(1,Math.max(.001,tp),1);tentG.visible=tp>.01;
+  const glow=(nf!=null?ease((nf-.1)/.08)*(1-ease((nf-.93)/.06)):0)*(.4+.6*K.night);
+  tentMat.emissiveIntensity=glow*.42;tentG.userData.door.emissiveIntensity=glow*1.5;tentLight.intensity=glow*1.8;
+  mTent.visible=s>CAMP0-.01&&s<CAMP1+.03;mTent.material.emissiveIntensity=glow*1.2;
+  // the 3D me on the print
+  const [i,f]=idxOfD(st.d),j=Math.min(NR-1,i+1),mx=lerp(R[i][0],R[j][0],f),my=lerp(R[i][1],R[j][1],f),[x,z]=toP(mx,my);
+  me.position.set(x,pH(mx,my)+.02,z);
   const a2=Math.min(NR-1,i+4),b2=Math.max(0,i-4);if(!standing)me.rotation.y=Math.atan2(R[a2][0]-R[b2][0],R[a2][1]-R[b2][1]);
-  const ph=standing||RM?0:Math.sin(st.d/220*Math.PI),sw=.55*ph;legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=-sw*.8;armR.rotation.x=sw*.8;
-  if(fig.mixer){const cyc=2.4/MSC;fig.act.time=standing||RM?0:((st.d/cyc)%1)*fig.dur;fig.mixer.update(0)}
-  me.visible=open>.9&&!inTent;
-  walked.geometry.setDrawRange(0,Math.max(0,i)*6+(f>0?6:0));walked.visible=st.d>0;
+  if(fig.mixer){const cyc=1.6/PSC;fig.act.time=standing||RM?0:((st.d/cyc)%1)*fig.dur;fig.mixer.update(0)}
+  me.visible=s>OPEN0&&!inTent;
+  routeWalked.geometry.setDrawRange(0,RSi(i)*36);routeWalked.visible=st.d>1;
   // copy and log
   blocks.forEach(B=>{const o=winOp(B,s);B.el.style.opacity=o.toFixed(3);B.el.style.transform=`translateY(${((1-o)*10).toFixed(1)}px)`;B.el.style.visibility=o>.001?'visible':'hidden'});
-  $('scrim')&&$('scrim').classList.toggle('on',blocks.some(B=>winOp(B,s)>.2));
+  const anyCopy=blocks.some(B=>winOp(B,s)>.2);$('scrim').classList.toggle('on',anyCopy);$('lscrim').classList.toggle('on',anyCopy&&!document.body.classList.contains('night'));
   const lg=fmt(st.t)+'|'+(st.d/1000).toFixed(1)+'|'+Math.round(at(CLB,st.d));
   if(lg!==lastLog){lastLog=lg;const [a,b,c]=lg.split('|');$('lgT').textContent=a;$('lgD').textContent=b;$('lgC').textContent=c}
   $('tag').classList.toggle('on',s>.04&&s<.965);
@@ -517,12 +633,11 @@ function onScroll(){sT=clamp(scrollY/sMax())}
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',()=>{frame();onScroll()});
 frame();onScroll();s=sT;
 let lastT=performance.now();
+const K_live=()=>!RM&&((s>.43&&s<.95)); // fog drifts, stars twinkle, rain falls
 function loop(now){const dt=Math.min(.25,(now-lastT)/1000);lastT=now;const k=RM?1:1-Math.exp(-dt*6),ds=sT-s;
-  const live=K_live();if(Math.abs(ds)>1e-5||need||live){s+=Math.abs(ds)<1e-5?ds:ds*k;need=false;update();renderer.render(scene,camera)}
+  if(Math.abs(ds)>1e-5||need||K_live()){s+=Math.abs(ds)<1e-5?ds:ds*k;need=false;update();renderer.render(scene,camera)}
   requestAnimationFrame(loop)}
-const K_live=()=>!RM&&((s>.5&&s<.8)||(s>.43&&s<.56)||(s>.9&&s<.96)); // stars twinkle, clouds drift
-// compile everything once before the page appears
-{const keep=s;for(const v of[.3,.62,.92,.99]){s=v;update();renderer.render(scene,camera)}s=keep}
+{const keep=s;for(const v of[.2,.3,.4,.5,.65,.78,.88,.99]){s=v;update();renderer.render(scene,camera)}s=keep}
 update();renderer.render(scene,camera);setLoad(null,1);document.documentElement.classList.add('ready');requestAnimationFrame(loop);
 window.__kc={setS:v=>{s=sT=v;need=true},stateAt};
 

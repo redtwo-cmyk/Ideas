@@ -35,4 +35,7 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 Output: `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Credits spent
-Meshy: 0. Nano Banana: 0.
+| Date | Job | Service | Cost |
+|---|---|---|---|
+| 2026-12-13 | Car reference views ×3 (2K) | Nano Banana Pro | ≈ $0.40 |
+| | **Total** | Meshy 0 credits · Nano Banana ≈ $0.40 | |

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="900" font-family="Inter,system-ui,sans-serif">
+<rect width="100%" height="100%" fill="#f4f2ee"/>
+<text x="70" y="38" font-size="22" font-weight="700" fill="#111">Man Cave – ground floor plan (top-down, metres)</text>
+<g transform="translate(70,70)">
+<rect x="0" y="0" width="960" height="720" fill="#2a2a2c" stroke="#111" stroke-width="6"/>
+<line x1="0" y1="0" x2="0" y2="720" stroke="#ffffff10"/>
+<line x1="80" y1="0" x2="80" y2="720" stroke="#ffffff10"/>
+<line x1="160" y1="0" x2="160" y2="720" stroke="#ffffff10"/>
+<line x1="240" y1="0" x2="240" y2="720" stroke="#ffffff10"/>
+<line x1="320" y1="0" x2="320" y2="720" stroke="#ffffff10"/>
+<line x1="400" y1="0" x2="400" y2="720" stroke="#ffffff10"/>
+<line x1="480" y1="0" x2="480" y2="720" stroke="#ffffff10"/>
+<line x1="560" y1="0" x2="560" y2="720" stroke="#ffffff10"/>
+<line x1="640" y1="0" x2="640" y2="720" stroke="#ffffff10"/>
+<line x1="720" y1="0" x2="720" y2="720" stroke="#ffffff10"/>
+<line x1="800" y1="0" x2="800" y2="720" stroke="#ffffff10"/>
+<line x1="880" y1="0" x2="880" y2="720" stroke="#ffffff10"/>
+<line x1="960" y1="0" x2="960" y2="720" stroke="#ffffff10"/>
+<line x1="0" y1="0" x2="960" y2="0" stroke="#ffffff10"/>
+<line x1="0" y1="80" x2="960" y2="80" stroke="#ffffff10"/>
+<line x1="0" y1="160" x2="960" y2="160" stroke="#ffffff10"/>
+<line x1="0" y1="240" x2="960" y2="240" stroke="#ffffff10"/>
+<line x1="0" y1="320" x2="960" y2="320" stroke="#ffffff10"/>
+<line x1="0" y1="400" x2="960" y2="400" stroke="#ffffff10"/>
+<line x1="0" y1="480" x2="960" y2="480" stroke="#ffffff10"/>
+<line x1="0" y1="560" x2="960" y2="560" stroke="#ffffff10"/>
+<line x1="0" y1="640" x2="960" y2="640" stroke="#ffffff10"/>
+<line x1="0" y1="720" x2="960" y2="720" stroke="#ffffff10"/>
+<rect x="0" y="0" width="960" height="200" fill="#ffffff0d" stroke="#e8e0d0" stroke-dasharray="10 6" stroke-width="2"/>
+<text x="740.0" y="180.0" fill="#e8e0d0" font-size="15" text-anchor="middle">MEZZANINE above (+4.2 m) – office / lounge backdrop</text>
+<rect x="760" y="200" width="200" height="240" fill="#ffffff0d" stroke="#e8e0d0" stroke-dasharray="10 6" stroke-width="2"/>
+<text x="860.0" y="424.0" fill="#e8e0d0" font-size="15" text-anchor="middle">MEZZ above</text>
+<rect x="12.0" y="8.0" width="156.0" height="16.0" fill="#3a3a3e" stroke="#ffffff40"/>
+<rect x="192.0" y="8.0" width="48.0" height="24.0" fill="#3a3a3e" stroke="#ffffff40"/>
+<rect x="252.0" y="8.0" width="48.0" height="24.0" fill="#3a3a3e" stroke="#ffffff40"/>
+<rect x="360" y="12.0" width="220.0" height="88.0" fill="#3a3a3e" stroke="#ffffff40"/>
+<rect x="380.0" y="200" width="168.0" height="48.0" fill="#2b2b2f" stroke="#ffffff40"/>
+<rect x="4.0" y="280" width="16.0" height="200" fill="#141416" stroke="#ffffff40"/>
+<rect x="4.8" y="320.0" width="7.199999999999999" height="120.0" fill="#7fb0ff" stroke="#ffffff40"/>
+<rect x="14.0" y="336.0" width="20.0" height="88.0" fill="#55555a" stroke="#ffffff40"/>
+<rect x="4.0" y="504.0" width="8.0" height="48.0" fill="#55555a" stroke="#ffffff40"/>
+<rect x="60.0" y="280" width="200" height="200" fill="#26262a" stroke="#ffffff40"/>
+<rect x="116.0" y="360.0" width="64.0" height="36.0" fill="#3a3a3e" stroke="#ffffff40"/>
+<rect x="212.0" y="328.0" width="40.0" height="104.0" fill="#3a3a3e" stroke="#ffffff40"/>
+<rect x="104.0" y="252.0" width="40.0" height="40.0" fill="#3a3a3e" stroke="#ffffff40"/>
+<rect x="220.0" y="456.0" width="20.0" height="20.0" fill="#55555a" stroke="#ffffff40"/>
+<rect x="360" y="320" width="240" height="120" fill="#b3241b" stroke="#ffffff40"/>
+<rect x="944.0" y="248.0" width="16.0" height="144.0" fill="#55555a" stroke="#ffffff40"/>
+<rect x="904.0" y="212.0" width="32.0" height="32.0" fill="#55555a" stroke="#ffffff40"/>
+<rect x="800" y="440" width="140.0" height="104.0" fill="#3a3a3e" stroke="#ffffff40"/>
+<rect x="314.0" y="194.0" width="12.0" height="12.0" fill="#000" stroke="#ffffff40"/>
+<rect x="634.0" y="194.0" width="12.0" height="12.0" fill="#000" stroke="#ffffff40"/>
+<rect x="754.0" y="194.0" width="12.0" height="12.0" fill="#000" stroke="#ffffff40"/>
+<rect x="754.0" y="434.0" width="12.0" height="12.0" fill="#000" stroke="#ffffff40"/>
+<rect x="0" y="20.0" width="4.0" height="680" fill="#7fb0ff" stroke="#ffffff40"/>
+<text x="16.0" y="53.0" fill="#fff" font-size="15" text-anchor="start" paint-order="stroke" stroke="#1d1d20" stroke-width="4">posters, track maps, flags</text>
+<text x="215.99999999999997" y="25.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">trophy</text>
+<text x="276.0" y="25.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">trophy</text>
+<text x="470.0" y="61.00000000000001" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">kitchenette / bar (backdrop)</text>
+<text x="464.0" y="229.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">stairs ↑ west → mezzanine</text>
+<text x="40.0" y="305.0" fill="#fff" font-size="13" text-anchor="start" paint-order="stroke" stroke="#1d1d20" stroke-width="4">TV 3.0 m wide + media unit</text>
+<text x="20.0" y="537.0" fill="#fff" font-size="13" text-anchor="start" paint-order="stroke" stroke="#1d1d20" stroke-width="4">wheel plaque</text>
+<text x="148.0" y="383.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">coffee table</text>
+<text x="232.0" y="325.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">sofa</text>
+<text x="124.0" y="277.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">armchair</text>
+<text x="230.0" y="455.0" fill="#fff" font-size="13" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">lamp</text>
+<text x="480.0" y="385.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">CAR PLINTH 6×3 · car 4.9 m</text>
+<text x="936.0" y="329.0" fill="#fff" font-size="13" text-anchor="end" paint-order="stroke" stroke="#1d1d20" stroke-width="4">helmet wall ~25</text>
+<text x="896.0" y="237.0" fill="#fff" font-size="13" text-anchor="end" paint-order="stroke" stroke="#1d1d20" stroke-width="4">suit case</text>
+<text x="870.0" y="497.0" fill="#fff" font-size="15" text-anchor="middle" paint-order="stroke" stroke="#1d1d20" stroke-width="4">sim rig platform</text>
+<line x1="380.0" y1="200" x2="380.0" y2="248.0" stroke="#ffffff50"/>
+<line x1="392.0" y1="200" x2="392.0" y2="248.0" stroke="#ffffff50"/>
+<line x1="404.0" y1="200" x2="404.0" y2="248.0" stroke="#ffffff50"/>
+<line x1="416.0" y1="200" x2="416.0" y2="248.0" stroke="#ffffff50"/>
+<line x1="428.0" y1="200" x2="428.0" y2="248.0" stroke="#ffffff50"/>
+<line x1="440.0" y1="200" x2="440.0" y2="248.0" stroke="#ffffff50"/>
+<line x1="452.0" y1="200" x2="452.0" y2="248.0" stroke="#ffffff50"/>
+<line x1="464.0" y1="200" x2="464.0" y2="248.0" stroke="#ffffff50"/>
+<line x1="476.0" y1="200" x2="476.0" y2="248.0" stroke="#ffffff50"/>
+<line x1="488.0" y1="200" x2="488.0" y2="248.0" stroke="#ffffff50"/>
+<line x1="500.0" y1="200" x2="500.0" y2="248.0" stroke="#ffffff50"/>
+<line x1="512.0" y1="200" x2="512.0" y2="248.0" stroke="#ffffff50"/>
+<line x1="524.0" y1="200" x2="524.0" y2="248.0" stroke="#ffffff50"/>
+<line x1="536.0" y1="200" x2="536.0" y2="248.0" stroke="#ffffff50"/>
+<polyline points="0,200 0,720 960,720 960,440" fill="none" stroke="#ff3020" stroke-width="3"/>
+<circle cx="480" cy="640" r="9" fill="#2ecc71" stroke="#fff" stroke-width="2"/><text x="494" y="645" fill="#fff" font-size="14">start (wide-shot view)</text>
+<circle cx="232.0" cy="380.0" r="9" fill="#f1c40f" stroke="#fff" stroke-width="2"/><text x="246.0" y="385.0" fill="#fff" font-size="14"></text>
+<text x="232.0" y="504.0" fill="#f1c40f" font-size="14" text-anchor="middle">● seat point, faces TV (west)</text>
+<line x1="480" y1="640" x2="480" y2="500.0" stroke="#2ecc71" stroke-width="2" marker-end="url(#a)"/>
+<text x="-12" y="360.0" fill="#111" font-size="15" text-anchor="middle" transform="rotate(-90 -12 360.0)">WEST – high steel windows above 5 m</text>
+<text x="976" y="360.0" fill="#111" font-size="15" text-anchor="middle" transform="rotate(90 976 360.0)">EAST – timber slats, helmet wall</text>
+<text x="480.0" y="-10" fill="#111" font-size="15" text-anchor="middle">NORTH / back – dark panel, under-mezzanine slatted ceiling</text>
+<text x="480.0" y="744" fill="#111" font-size="15" text-anchor="middle">SOUTH / front · 24 m × 18 m · 9 m to truss · red line = floor LED strip · grid = 2 m</text>
+</g></svg>

@@ -1,0 +1,261 @@
+package com.redtwo.mancave
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.inputmethod.EditorInfo
+import android.webkit.CookieManager
+import android.webkit.GeolocationPermissions
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import com.meta.spatial.core.Entity
+import com.meta.spatial.core.Pose
+import com.meta.spatial.core.SpatialFeature
+import com.meta.spatial.core.Vector3
+import com.meta.spatial.core.Color4
+import com.meta.spatial.toolkit.AppSystemActivity
+import com.meta.spatial.toolkit.Box
+import com.meta.spatial.toolkit.Material
+import com.meta.spatial.toolkit.Mesh
+import com.meta.spatial.toolkit.Panel
+import com.meta.spatial.toolkit.PanelRegistration
+import com.meta.spatial.toolkit.DpDisplayOptions
+import com.meta.spatial.toolkit.QuadShapeOptions
+import com.meta.spatial.toolkit.SupportsLocomotion
+import com.meta.spatial.toolkit.Transform
+import com.meta.spatial.toolkit.UIPanelSettings
+import com.meta.spatial.toolkit.ViewPanelRegistration
+import com.meta.spatial.vr.LocomotionControls
+import com.meta.spatial.vr.VRFeature
+
+/**
+ * Man Cave – Kayo test build.
+ * A real-scale blockout of the warehouse man cave with a working browser (Android WebView)
+ * on the TV wall, inside VR. Coordinates: metres, +X right, +Y up, +Z forward (Spatial SDK).
+ * The viewer starts on the sofa facing +Z, towards the TV.
+ */
+class MainActivity : AppSystemActivity() {
+
+  // Room: 24 m wide (x), 18 m deep (z), 9 m high; mezzanine floor at 4.2 m.
+  private val w = 24f
+  private val d = 18f
+  private val h = 9f
+  private val mz = 4.2f
+
+  override fun registerFeatures(): List<SpatialFeature> =
+      listOf(VRFeature(this, LocomotionControls.LeftAndRight))
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    // Kayo checks you're in Australia: ask for location up front.
+    requestPermissions(
+        arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), 1)
+  }
+
+  override fun registerPanels(): List<PanelRegistration> =
+      listOf(
+          ViewPanelRegistration(
+              R.id.tv_panel,
+              { _, ctx -> buildTv(ctx) },
+              {
+                UIPanelSettings(
+                    shape = QuadShapeOptions(width = TV_W, height = TV_H),
+                    display = DpDisplayOptions(width = 1280f, height = 760f),
+                )
+              },
+          ))
+
+  override fun onSceneReady() {
+    super.onSceneReady()
+    scene.setLightingEnvironment(
+        ambientColor = Vector3(0.30f, 0.26f, 0.23f),
+        sunColor = Vector3(0.55f, 0.45f, 0.35f),
+        sunDirection = Vector3(-0.3f, -1f, 0.25f),
+        environmentIntensity = 0.35f,
+    )
+    buildRoom()
+    // TV on the front wall, lounge in front of it.
+    Entity.create(listOf(Panel(R.id.tv_panel), Transform(Pose(Vector3(-6f, 2.25f, d / 2 - 0.2f)))))
+    // Start on the sofa, facing the TV.
+    scene.setViewOrigin(-6f, 0f, 3.4f)
+  }
+
+  // ---------------------------------------------------------------- room blockout
+
+  private fun box(x0: Float, y0: Float, z0: Float, x1: Float, y1: Float, z1: Float, m: Material, walkable: Boolean = false) {
+    val parts = mutableListOf(
+        Mesh(Uri.parse("mesh://box")),
+        Box(Vector3(x0, y0, z0), Vector3(x1, y1, z1)),
+        m,
+        Transform(Pose(Vector3(0f, 0f, 0f))),
+    )
+    if (walkable) parts.add(SupportsLocomotion())
+    Entity.create(parts)
+  }
+
+  private fun mat(r: Float, g: Float, b: Float, rough: Float = 0.8f, metal: Float = 0f) =
+      Material(baseColor = Color4(r, g, b, 1f), roughnessInternal = rough, metallicInternal = metal)
+
+  private fun glow(r: Float, g: Float, b: Float) = Material(baseColor = Color4(r, g, b, 1f), unlit = true)
+
+  private fun buildRoom() {
+    val hw = w / 2
+    val hd = d / 2
+    val concrete = mat(0.16f, 0.16f, 0.17f, rough = 0.2f, metal = 0.1f)
+    val timber = mat(0.48f, 0.29f, 0.16f, rough = 0.7f)
+    val panel = mat(0.08f, 0.08f, 0.09f)
+    val steel = mat(0.05f, 0.05f, 0.055f, rough = 0.5f, metal = 0.6f)
+    val red = glow(1f, 0.16f, 0.1f)
+    val warm = glow(1f, 0.85f, 0.62f)
+    val glass = glow(0.12f, 0.17f, 0.27f)
+
+    // shell
+    box(-hw, -0.1f, -hd, hw, 0f, hd, concrete, walkable = true)        // floor (teleport target)
+    box(-hw, h, -hd, hw, h + 0.1f, hd, steel)                            // roof
+    box(-hw - 0.2f, 0f, -hd, -hw, h, hd, timber)                         // left wall
+    box(hw, 0f, -hd, hw + 0.2f, h, hd, timber)                           // right wall
+    box(-hw, 0f, -hd - 0.2f, hw, h, -hd, panel)                          // back wall
+    box(-hw, 0f, hd, hw, h, hd + 0.2f, panel)                            // front wall (TV wall)
+    // high windows on the left wall
+    for (i in 0 until 5) { val z = -7f + i * 3.5f; box(-hw + 0.01f, 5.3f, z - 1.4f, -hw + 0.05f, 8.3f, z + 1.4f, glass) }
+    // trusses + columns
+    for (z in listOf(-6f, 0f, 6f)) {
+      box(-hw, h - 0.75f, z - 0.12f, hw, h - 0.5f, z + 0.12f, steel)
+      for (x in listOf(-4f, 6f)) box(x - 0.15f, 0f, z - 0.15f, x + 0.15f, h, z + 0.15f, steel)
+    }
+    // mezzanine across the back and right, with red LED under the edge
+    box(-hw, mz - 0.35f, -hd, hw, mz, -hd + 5f, steel)
+    box(hw - 5f, mz - 0.35f, -hd, hw, mz, hd - 4f, steel)
+    box(-hw, mz - 0.4f, -hd + 4.98f, hw - 5f, mz - 0.36f, -hd + 5.02f, red)
+    box(hw - 5.02f, mz - 0.4f, -hd + 5f, hw - 4.98f, mz - 0.36f, hd - 4f, red)
+    box(-hw, mz, -hd + 4.98f, hw - 5f, mz + 1.1f, -hd + 5.0f, glass)     // balustrade
+    // staircase up to the mezzanine
+    for (i in 0 until 14) { val z = -hd + 9.2f - 0.3f * i; box(0.9f, 0.3f * i + 0.22f, z - 0.15f, 2.1f, 0.3f * i + 0.3f, z + 0.15f, steel) }
+    // floor-edge red LED
+    box(-hw, 0f, hd - 0.06f, hw, 0.04f, hd, red)
+    box(-hw, 0f, -hd + 5f, -hw + 0.06f, 0.04f, hd, red)
+    box(hw - 0.06f, 0f, -hd, hw, 0.04f, hd, red)
+
+    // lounge
+    box(-9.5f, 0f, hd - 0.1f, -2.5f, 4.2f, hd, panel)                    // dark feature panel behind TV
+    box(-8f, 0f, hd - 0.6f, -4f, 0.5f, hd - 0.1f, panel)                 // media cabinet
+    box(-9f, 0f, 5.6f, -3f, 0.01f, 8f, mat(0.1f, 0.1f, 0.1f))           // rug
+    box(-7f, 0f, 6.2f, -5f, 0.4f, 7.2f, timber)                          // coffee table
+    val leather = mat(0.54f, 0.31f, 0.15f, rough = 0.55f)
+    box(-7.6f, 0f, 3.9f, -4.4f, 0.45f, 4.9f, leather)                    // sofa seat
+    box(-7.6f, 0.45f, 3.6f, -4.4f, 0.95f, 3.9f, leather)                 // sofa back
+    box(-3.8f, 0f, 5.2f, -2.8f, 0.45f, 6.2f, leather)                    // armchair
+    box(-11.95f, 1.8f, 4.3f, -11.9f, 2.8f, 5.7f, mat(0.13f, 0.13f, 0.14f, metal = 0.4f)) // wheel plaque
+
+    // centrepiece car on lit plinth (placeholder volumes)
+    box(-1.8f, 0f, -1.4f, 3.8f, 0.25f, 1.4f, panel)
+    box(-1.85f, 0f, -1.45f, 3.85f, 0.03f, 1.45f, warm)
+    box(-1.4f, 0.25f, -0.95f, 3.4f, 0.95f, 0.95f, mat(0.07f, 0.07f, 0.07f, rough = 0.3f, metal = 0.5f))
+    box(-0.4f, 0.95f, -0.85f, 2.2f, 1.5f, 0.85f, mat(0.05f, 0.05f, 0.06f, rough = 0.2f))
+    box(1.8f, 0.6f, -0.96f, 3.0f, 0.75f, 0.96f, glow(0.78f, 0.13f, 0.1f))  // livery stripe
+
+    // helmet wall (right wall, under mezzanine) + sim rig
+    for (r in 0 until 5) for (c in 0 until 5) {
+      val z = -2f + c * 0.66f + (r % 2) * 0.33f
+      val y = 1f + r * 0.6f
+      box(hw - 0.08f, y - 0.26f, z - 0.26f, hw, y + 0.26f, z + 0.26f, warm)
+    }
+    box(hw - 3.8f, 0f, 2.3f, hw - 2.2f, 0.2f, 4.7f, panel)
+    box(hw - 3.85f, 0f, 2.25f, hw - 2.15f, 0.03f, 4.75f, warm)
+    box(hw - 3.5f, 0.2f, 3.2f, hw - 2.9f, 1.2f, 3.8f, steel)
+    box(hw - 2.0f, 0.9f, 2.4f, hw - 1.95f, 1.6f, 4.6f, glow(0.2f, 0.27f, 0.33f))
+
+    // trophy cabinets (back wall, ground floor)
+    for (x in listOf(-7f, -5f)) {
+      box(x - 0.6f, 0f, -hd + 0.2f, x + 0.6f, 2.2f, -hd + 0.8f, glass)
+      box(x - 0.55f, 2.08f, -hd + 0.25f, x + 0.55f, 2.1f, -hd + 0.75f, warm)
+    }
+
+    // warm downlight "pools" (cheap stand-in until baked lighting)
+    for ((x, z) in listOf(-6f to 6f, 1f to 0f, 8f to 3f, -3f to -5f, 5f to -5f))
+      box(x - 0.08f, mz - 0.37f, z - 0.08f, x + 0.08f, mz - 0.36f, z + 0.08f, warm)
+  }
+
+  // ---------------------------------------------------------------- the TV: toolbar + WebView
+
+  @SuppressLint("SetJavaScriptEnabled")
+  private fun buildTv(ctx: Context): View {
+    val root = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.BLACK) }
+    val bar = LinearLayout(ctx).apply {
+      orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+      setBackgroundColor(Color.rgb(20, 20, 22)); setPadding(12, 8, 12, 8)
+    }
+    val web = WebView(ctx)
+    val url = EditText(ctx).apply {
+      setSingleLine(); textSize = 22f; setTextColor(Color.WHITE); setHintTextColor(Color.GRAY)
+      hint = "Address"; imeOptions = EditorInfo.IME_ACTION_GO
+      setOnEditorActionListener { v, action, ev ->
+        if (action == EditorInfo.IME_ACTION_GO || ev?.keyCode == KeyEvent.KEYCODE_ENTER) { web.loadUrl(fix(v.text.toString())); true } else false
+      }
+    }
+    fun btn(label: String, onClick: () -> Unit) = Button(ctx).apply {
+      text = label; textSize = 20f; isAllCaps = false; setOnClickListener { onClick() }
+    }
+    bar.addView(btn("◀") { if (web.canGoBack()) web.goBack() })
+    bar.addView(btn("⟳") { web.reload() })
+    bar.addView(btn("Kayo") { web.loadUrl(KAYO) })
+    bar.addView(btn("Sign in") { web.loadUrl("https://kayosports.com.au/login") })
+    bar.addView(btn("YouTube") { web.loadUrl("https://m.youtube.com/") })
+    bar.addView(url, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+    bar.addView(btn("Go") { web.loadUrl(fix(url.text.toString())) })
+
+    CookieManager.getInstance().apply { setAcceptCookie(true); setAcceptThirdPartyCookies(web, true) }
+    web.settings.apply {
+      javaScriptEnabled = true
+      domStorageEnabled = true
+      databaseEnabled = true
+      mediaPlaybackRequiresUserGesture = false
+      setGeolocationEnabled(true)
+      loadWithOverviewMode = true
+      useWideViewPort = true
+      // Some streaming sites refuse embedded WebViews; present as the regular browser.
+      userAgentString = userAgentString.replace("; wv", "")
+    }
+    web.webViewClient = object : WebViewClient() {
+      override fun onPageFinished(view: WebView, u: String) { url.setText(u) }
+    }
+    web.webChromeClient = object : WebChromeClient() {
+      // DRM (Widevine "protected media ID"), autoplay etc.
+      override fun onPermissionRequest(request: PermissionRequest) {
+        runOnUiThread { request.grant(request.resources) }
+      }
+      // Kayo's Australia check.
+      override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+        callback.invoke(origin, true, false)
+      }
+    }
+    root.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    root.addView(web, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+    web.loadUrl(KAYO)
+    return root
+  }
+
+  private fun fix(u: String): String {
+    val t = u.trim()
+    return if (t.startsWith("http://") || t.startsWith("https://")) t else "https://$t"
+  }
+
+  companion object {
+    const val TV_W = 3.2f
+    const val TV_H = 1.9f
+    const val KAYO = "https://kayosports.com.au/"
+  }
+}

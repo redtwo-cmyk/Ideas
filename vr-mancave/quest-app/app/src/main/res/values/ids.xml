@@ -1,2 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><item name="tv_panel" type="id"/></resources>
+<resources><item name="tv_panel" type="id"/><item name="keyboard_panel" type="id"/></resources>

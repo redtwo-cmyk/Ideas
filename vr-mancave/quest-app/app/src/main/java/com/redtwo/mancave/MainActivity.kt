@@ -76,6 +76,16 @@ class MainActivity : AppSystemActivity() {
                     display = DpDisplayOptions(width = 1280f, height = 760f),
                 )
               },
+          ),
+          ViewPanelRegistration(
+              R.id.keyboard_panel,
+              { _, ctx -> buildKeyboard(ctx) },
+              {
+                UIPanelSettings(
+                    shape = QuadShapeOptions(width = 1.1f, height = 0.46f),
+                    display = DpDisplayOptions(width = 1100f, height = 460f),
+                )
+              },
           ))
 
   override fun onSceneReady() {
@@ -89,6 +99,8 @@ class MainActivity : AppSystemActivity() {
     buildRoom()
     // TV on the front wall, lounge in front of it.
     Entity.create(listOf(Panel(R.id.tv_panel), Transform(Pose(Vector3(-6f, 2.25f, d / 2 - 0.2f)))))
+    // Keyboard floats in front of the sofa, at lap/desk height.
+    Entity.create(listOf(Panel(R.id.keyboard_panel), Transform(Pose(Vector3(-6f, 0.95f, 4.25f)))))
     // Start on the sofa, facing the TV.
     scene.setViewOrigin(-6f, 0f, 3.4f)
   }
@@ -191,15 +203,23 @@ class MainActivity : AppSystemActivity() {
 
   // ---------------------------------------------------------------- the TV: toolbar + WebView
 
-  @SuppressLint("SetJavaScriptEnabled")
+  private var web: WebView? = null
+  private var urlBox: EditText? = null
+  private var typeIntoUrl = false
+
+  @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
   private fun buildTv(ctx: Context): View {
     val root = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.BLACK) }
     val bar = LinearLayout(ctx).apply {
       orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
       setBackgroundColor(Color.rgb(20, 20, 22)); setPadding(12, 8, 12, 8)
     }
-    val web = WebView(ctx)
-    val url = EditText(ctx).apply {
+    val web = WebView(ctx).also { this.web = it }
+    web.setOnTouchListener { _, _ -> typeIntoUrl = false; false }
+    val url = EditText(ctx).also { urlBox = it }.apply {
+      showSoftInputOnFocus = false
+      setOnFocusChangeListener { _, f -> if (f) typeIntoUrl = true }
+      setOnClickListener { typeIntoUrl = true }
       setSingleLine(); textSize = 22f; setTextColor(Color.WHITE); setHintTextColor(Color.GRAY)
       hint = "Address"; imeOptions = EditorInfo.IME_ACTION_GO
       setOnEditorActionListener { v, action, ev ->
@@ -247,6 +267,86 @@ class MainActivity : AppSystemActivity() {
     web.loadUrl(KAYO)
     return root
   }
+
+  // ---------------------------------------------------------------- in-VR keyboard
+
+  private var shift = false
+  private val letterKeys = mutableListOf<Button>()
+
+  private fun buildKeyboard(ctx: Context): View {
+    val root = LinearLayout(ctx).apply {
+      orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.rgb(18, 18, 20)); setPadding(8, 8, 8, 8)
+    }
+    val rows = listOf(
+        "! # $ % & * ( ) + = ? / : ; '",
+        "1 2 3 4 5 6 7 8 9 0",
+        "q w e r t y u i o p",
+        "a s d f g h j k l @",
+        "SHIFT z x c v b n m . BACK",
+        "TAB , _ - SPACE .com.au .com ENTER",
+    )
+    for (row in rows) {
+      val line = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+      for (k in row.split(" ")) {
+        val weight = when (k) { "SPACE" -> 4f; "SHIFT", "BACK", "ENTER", "TAB", ".com.au" -> 1.6f; else -> 1f }
+        val label = when (k) { "SHIFT" -> "⇧"; "BACK" -> "⌫"; "ENTER" -> "⏎ Enter"; "TAB" -> "Next"; "SPACE" -> "space"; else -> k }
+        val b = Button(ctx).apply {
+          text = label; textSize = 22f; isAllCaps = false; setPadding(0, 0, 0, 0)
+          setOnClickListener { press(k) }
+        }
+        if (k.length == 1 && k[0].isLetter()) letterKeys.add(b)
+        line.addView(b, LinearLayout.LayoutParams(0, MATCH_PARENT, weight).apply { setMargins(3, 3, 3, 3) })
+      }
+      root.addView(line, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+    }
+    return root
+  }
+
+  private fun press(k: String) {
+    when (k) {
+      "SHIFT" -> { shift = !shift; for (b in letterKeys) b.text = if (shift) b.text.toString().uppercase() else b.text.toString().lowercase() }
+      "BACK" -> backspace()
+      "ENTER" -> enter()
+      "TAB" -> js("(function(){var f=[...document.querySelectorAll('input,select,textarea,button')].filter(e=>!e.disabled&&e.offsetParent);var i=f.indexOf(document.activeElement);if(f[i+1])f[i+1].focus();})()")
+      "SPACE" -> type(" ")
+      else -> { type(if (shift && k.length == 1) k.uppercase() else k); if (shift) press("SHIFT") }
+    }
+  }
+
+  private fun type(t: String) {
+    val u = urlBox
+    if (typeIntoUrl && u != null) { u.text.replace(maxOf(u.selectionStart, 0), maxOf(u.selectionEnd, 0), t); return }
+    val q = org.json.JSONObject.quote(t)
+    // Native value setter + input event so React-style forms (like Kayo's) notice the change.
+    js("(function(t){var e=document.activeElement;while(e&&e.shadowRoot&&e.shadowRoot.activeElement)e=e.shadowRoot.activeElement;" +
+        "if(!e||!('value' in e))return;var d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),'value');" +
+        "var s,n;try{s=e.selectionStart;n=e.selectionEnd}catch(x){}if(s==null){s=n=e.value.length}" +
+        "d.set.call(e,e.value.slice(0,s)+t+e.value.slice(n));try{e.selectionStart=e.selectionEnd=s+t.length}catch(x){}" +
+        "e.dispatchEvent(new Event('input',{bubbles:true}));})($q)")
+  }
+
+  private fun backspace() {
+    val u = urlBox
+    if (typeIntoUrl && u != null) {
+      val s = maxOf(u.selectionStart, 0); val e = maxOf(u.selectionEnd, 0)
+      if (s != e) u.text.delete(s, e) else if (s > 0) u.text.delete(s - 1, s)
+      return
+    }
+    js("(function(){var e=document.activeElement;if(!e||!('value' in e))return;var d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),'value');" +
+        "var s,n;try{s=e.selectionStart;n=e.selectionEnd}catch(x){}if(s==null){s=n=e.value.length}if(s==n&&s>0)s--;" +
+        "d.set.call(e,e.value.slice(0,s)+e.value.slice(n));try{e.selectionStart=e.selectionEnd=s}catch(x){}" +
+        "e.dispatchEvent(new Event('input',{bubbles:true}));})()")
+  }
+
+  private fun enter() {
+    val u = urlBox
+    if (typeIntoUrl && u != null) { web?.loadUrl(fix(u.text.toString())); typeIntoUrl = false; return }
+    js("(function(){var e=document.activeElement;if(!e)return;" +
+        "['keydown','keypress','keyup'].forEach(function(t){e.dispatchEvent(new KeyboardEvent(t,{key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true}))});" +
+        "if(e.form){if(e.form.requestSubmit)e.form.requestSubmit();else e.form.submit();}})()")
+  }
+
+  private fun js(code: String) { web?.evaluateJavascript(code, null) }
 
   private fun fix(u: String): String {
     val t = u.trim()

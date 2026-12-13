@@ -10,6 +10,7 @@ on a TV inside VR before building the rest.
   sim rig, trophy cabinets. All placeholder boxes.
 - TV (3.2 m wide) on the front wall with a toolbar: Back, Reload, Kayo, Sign in, YouTube, address bar.
 - Location permission (Kayo's Australia check) and DRM (Widevine) permission are granted to the TV.
+- In-VR keyboard floating in front of the sofa: tap a field on the TV (or the address bar), then type. "Next" jumps to the next field, Enter submits.
 - Thumbsticks: teleport / move / turn (Meta's default locomotion). Point and pull the trigger to use the TV.
 - You start on the sofa facing the TV.
 

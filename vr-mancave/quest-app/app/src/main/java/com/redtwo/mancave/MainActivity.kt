@@ -23,6 +23,10 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import com.meta.spatial.core.Entity
 import com.meta.spatial.core.Pose
+import com.meta.spatial.core.Quaternion
+import com.meta.spatial.core.Query
+import com.meta.spatial.runtime.ButtonBits
+import com.meta.spatial.toolkit.Controller
 import com.meta.spatial.core.SpatialFeature
 import com.meta.spatial.core.Vector3
 import com.meta.spatial.core.Color4
@@ -96,21 +100,45 @@ class MainActivity : AppSystemActivity() {
         sunDirection = Vector3(-0.3f, -1f, 0.25f),
         environmentIntensity = 0.35f,
     )
+    // Which yaw turns a panel's front (it faces -Z by default) to face east (+X)? Work it out from the
+    // SDK's own maths so we don't depend on the handedness convention.
+    val probe = Quaternion(0f, 90f, 0f) * Vector3(0f, 0f, -1f)
+    eastYaw = if (probe.x > 0f) 90f else -90f
     buildRoom()
-    // TV on the front wall, lounge in front of it.
-    Entity.create(listOf(Panel(R.id.tv_panel), Transform(Pose(Vector3(-6f, 2.25f, d / 2 - 0.2f)))))
-    // Keyboard floats in front of the sofa, at lap/desk height.
-    Entity.create(listOf(Panel(R.id.keyboard_panel), Transform(Pose(Vector3(-6f, 0.95f, 4.25f)))))
-    // Start on the sofa, facing the TV.
-    scene.setViewOrigin(-6f, 0f, 3.4f)
+    // TV on the west wall (faces east, towards the sofa). Plan point x 0.14, z 9.5, centre 1.9 m high.
+    Entity.create(listOf(Panel(R.id.tv_panel), Transform(Pose(p(0.16f, 1.9f, 9.5f), Quaternion(0f, eastYaw, 0f)))))
+    // Keyboard floats between the sofa and the coffee table, facing the seat.
+    Entity.create(listOf(Panel(R.id.keyboard_panel), Transform(Pose(p(4.85f, 0.95f, 9.5f), Quaternion(0f, eastYaw, 0f)))))
+    goEntrance()
   }
 
-  // ---------------------------------------------------------------- room blockout
+  override fun onSceneTick() {
+    super.onSceneTick()
+    // B = jump to the sofa seat (facing the TV). Y = jump back to the entrance.
+    for (e in Query.where { has(Controller.id) }.eval()) {
+      val c = e.getComponent<Controller>()
+      if (!c.isActive) continue
+      val pressed = c.changedButtons and c.buttonState
+      if (pressed and ButtonBits.ButtonB != 0) goSofa()
+      if (pressed and ButtonBits.ButtonY != 0) goEntrance()
+    }
+  }
 
-  private fun box(x0: Float, y0: Float, z0: Float, x1: Float, y1: Float, z1: Float, m: Material, walkable: Boolean = false) {
+  private var eastYaw = 90f
+  private fun goSofa() { val s = p(5.8f, 0f, 9.5f); scene.setViewOrigin(s.x, 0f, s.z, eastYaw) }       // faces west (-X): same turn as a panel facing east
+  private fun goEntrance() { val s = p(12f, 0f, 16f); scene.setViewOrigin(s.x, 0f, s.z) }               // faces north (+Z)
+
+  // ---------------------------------------------------------------- room blockout
+  // Plan coordinates (PLAN.md): x 0..24 west->east, z 0..18 north->south, metres.
+  // Scene: +X east, +Z north, centred. So scene x = plan x - 12, scene z = 9 - plan z.
+  private fun p(x: Float, y: Float, z: Float) = Vector3(x - w / 2, y, d / 2 - z)
+
+  /** Axis-aligned box between two plan corners. */
+  private fun pb(x0: Float, y0: Float, z0: Float, x1: Float, y1: Float, z1: Float, m: Material, walkable: Boolean = false) {
+    val a = p(x0, y0, z0); val b = p(x1, y1, z1)
     val parts = mutableListOf(
         Mesh(Uri.parse("mesh://box")),
-        Box(Vector3(x0, y0, z0), Vector3(x1, y1, z1)),
+        Box(Vector3(minOf(a.x, b.x), minOf(a.y, b.y), minOf(a.z, b.z)), Vector3(maxOf(a.x, b.x), maxOf(a.y, b.y), maxOf(a.z, b.z))),
         m,
         Transform(Pose(Vector3(0f, 0f, 0f))),
     )
@@ -124,81 +152,135 @@ class MainActivity : AppSystemActivity() {
   private fun glow(r: Float, g: Float, b: Float) = Material(baseColor = Color4(r, g, b, 1f), unlit = true)
 
   private fun buildRoom() {
-    val hw = w / 2
-    val hd = d / 2
     val concrete = mat(0.16f, 0.16f, 0.17f, rough = 0.2f, metal = 0.1f)
     val timber = mat(0.48f, 0.29f, 0.16f, rough = 0.7f)
     val panel = mat(0.08f, 0.08f, 0.09f)
     val steel = mat(0.05f, 0.05f, 0.055f, rough = 0.5f, metal = 0.6f)
     val red = glow(1f, 0.16f, 0.1f)
     val warm = glow(1f, 0.85f, 0.62f)
-    val glass = glow(0.12f, 0.17f, 0.27f)
-
-    // shell
-    box(-hw, -0.1f, -hd, hw, 0f, hd, concrete, walkable = true)        // floor (teleport target)
-    box(-hw, h, -hd, hw, h + 0.1f, hd, steel)                            // roof
-    box(-hw - 0.2f, 0f, -hd, -hw, h, hd, timber)                         // left wall
-    box(hw, 0f, -hd, hw + 0.2f, h, hd, timber)                           // right wall
-    box(-hw, 0f, -hd - 0.2f, hw, h, -hd, panel)                          // back wall
-    box(-hw, 0f, hd, hw, h, hd + 0.2f, panel)                            // front wall (TV wall)
-    // high windows on the left wall
-    for (i in 0 until 5) { val z = -7f + i * 3.5f; box(-hw + 0.01f, 5.3f, z - 1.4f, -hw + 0.05f, 8.3f, z + 1.4f, glass) }
-    // trusses + columns
-    for (z in listOf(-6f, 0f, 6f)) {
-      box(-hw, h - 0.75f, z - 0.12f, hw, h - 0.5f, z + 0.12f, steel)
-      for (x in listOf(-4f, 6f)) box(x - 0.15f, 0f, z - 0.15f, x + 0.15f, h, z + 0.15f, steel)
-    }
-    // mezzanine across the back and right, with red LED under the edge
-    box(-hw, mz - 0.35f, -hd, hw, mz, -hd + 5f, steel)
-    box(hw - 5f, mz - 0.35f, -hd, hw, mz, hd - 4f, steel)
-    box(-hw, mz - 0.4f, -hd + 4.98f, hw - 5f, mz - 0.36f, -hd + 5.02f, red)
-    box(hw - 5.02f, mz - 0.4f, -hd + 5f, hw - 4.98f, mz - 0.36f, hd - 4f, red)
-    box(-hw, mz, -hd + 4.98f, hw - 5f, mz + 1.1f, -hd + 5.0f, glass)     // balustrade
-    // staircase up to the mezzanine
-    for (i in 0 until 14) { val z = -hd + 9.2f - 0.3f * i; box(0.9f, 0.3f * i + 0.22f, z - 0.15f, 2.1f, 0.3f * i + 0.3f, z + 0.15f, steel) }
-    // floor-edge red LED
-    box(-hw, 0f, hd - 0.06f, hw, 0.04f, hd, red)
-    box(-hw, 0f, -hd + 5f, -hw + 0.06f, 0.04f, hd, red)
-    box(hw - 0.06f, 0f, -hd, hw, 0.04f, hd, red)
-
-    // lounge
-    box(-9.5f, 0f, hd - 0.1f, -2.5f, 4.2f, hd, panel)                    // dark feature panel behind TV
-    box(-8f, 0f, hd - 0.6f, -4f, 0.5f, hd - 0.1f, panel)                 // media cabinet
-    box(-9f, 0f, 5.6f, -3f, 0.01f, 8f, mat(0.1f, 0.1f, 0.1f))           // rug
-    box(-7f, 0f, 6.2f, -5f, 0.4f, 7.2f, timber)                          // coffee table
+    val sky = glow(0.16f, 0.22f, 0.36f)
+    val glass = glow(0.10f, 0.12f, 0.14f)
     val leather = mat(0.54f, 0.31f, 0.15f, rough = 0.55f)
-    box(-7.6f, 0f, 3.9f, -4.4f, 0.45f, 4.9f, leather)                    // sofa seat
-    box(-7.6f, 0.45f, 3.6f, -4.4f, 0.95f, 3.9f, leather)                 // sofa back
-    box(-3.8f, 0f, 5.2f, -2.8f, 0.45f, 6.2f, leather)                    // armchair
-    box(-11.95f, 1.8f, 4.3f, -11.9f, 2.8f, 5.7f, mat(0.13f, 0.13f, 0.14f, metal = 0.4f)) // wheel plaque
 
-    // centrepiece car on lit plinth (placeholder volumes)
-    box(-1.8f, 0f, -1.4f, 3.8f, 0.25f, 1.4f, panel)
-    box(-1.85f, 0f, -1.45f, 3.85f, 0.03f, 1.45f, warm)
-    box(-1.4f, 0.25f, -0.95f, 3.4f, 0.95f, 0.95f, mat(0.07f, 0.07f, 0.07f, rough = 0.3f, metal = 0.5f))
-    box(-0.4f, 0.95f, -0.85f, 2.2f, 1.5f, 0.85f, mat(0.05f, 0.05f, 0.06f, rough = 0.2f))
-    box(1.8f, 0.6f, -0.96f, 3.0f, 0.75f, 0.96f, glow(0.78f, 0.13f, 0.1f))  // livery stripe
+    // ---- shell: floor, roof, walls
+    pb(0f, -0.1f, 0f, 24f, 0f, 18f, concrete, walkable = true)
+    pb(0f, h, 0f, 24f, h + 0.1f, 18f, steel)
+    pb(-0.2f, 0f, 0f, 0f, h, 18f, timber)                       // west
+    pb(24f, 0f, 0f, 24.2f, h, 18f, timber)                      // east
+    pb(0f, 0f, -0.2f, 24f, h, 0f, panel)                        // north
+    pb(0f, 0f, 18f, 24f, h, 18.2f, panel)                       // south
+    // high steel-framed windows, west wall above 5 m
+    for (i in 0 until 5) {
+      val z0 = 0.6f + i * 3.4f
+      pb(0.01f, 5.2f, z0, 0.04f, 8.4f, z0 + 3f, sky)
+      pb(0.04f, 6.75f, z0, 0.1f, 6.85f, z0 + 3f, steel)         // transom
+      pb(0.04f, 5.2f, z0 + 1.45f, 0.1f, 8.4f, z0 + 1.55f, steel) // mullion
+    }
+    // roof trusses (span west-east) and columns
+    for (z in listOf(3f, 9f, 15f)) {
+      pb(0f, 8.25f, z - 0.12f, 24f, 8.45f, z + 0.12f, steel)   // bottom chord
+      pb(0f, 8.85f, z - 0.12f, 24f, 9f, z + 0.12f, steel)      // top chord
+      for (x in 0..24 step 2) pb(x - 0.05f, 8.45f, z - 0.05f, x + 0.05f, 8.85f, z + 0.05f, steel)
+    }
+    for ((cx, cz) in listOf(8f to 5f, 16f to 5f, 19f to 5f, 19f to 11f)) pb(cx - 0.15f, 0f, cz - 0.15f, cx + 0.15f, h, cz + 0.15f, steel)
 
-    // helmet wall (right wall, under mezzanine) + sim rig
+    // ---- mezzanine: north band + east band, slab top at 4.2 m, slatted timber underside, glass balustrade, red LED under the edge
+    pb(0f, mz - 0.35f, 0f, 24f, mz, 5f, steel)
+    pb(19f, mz - 0.35f, 5f, 24f, mz, 11f, steel)
+    pb(0f, mz - 0.4f, 0f, 24f, mz - 0.35f, 5f, timber)
+    pb(19f, mz - 0.4f, 5f, 24f, mz - 0.35f, 11f, timber)
+    pb(0f, mz, 4.96f, 19f, mz + 1.1f, 5f, glass); pb(0f, mz + 1.08f, 4.94f, 19f, mz + 1.14f, 5.02f, steel)
+    pb(18.96f, mz, 5f, 19f, mz + 1.1f, 11f, glass); pb(18.94f, mz + 1.08f, 5f, 19.02f, mz + 1.14f, 11f, steel)
+    pb(19f, mz, 10.96f, 24f, mz + 1.1f, 11f, glass)
+    pb(0f, mz - 0.44f, 4.97f, 19f, mz - 0.4f, 5f, red)
+    pb(18.97f, mz - 0.44f, 5f, 19f, mz - 0.4f, 11f, red)
+    pb(19f, mz - 0.44f, 10.97f, 24f, mz - 0.4f, 11f, red)
+    // upstairs office backdrop: lit back wall, desks, chairs, framed prints
+    pb(0.5f, mz, 0.02f, 23.5f, mz + 3f, 0.06f, mat(0.55f, 0.53f, 0.5f))
+    for (x in listOf(3f, 8f, 15f, 20f)) { pb(x, mz, 1.2f, x + 1.8f, mz + 0.75f, 2f, timber); pb(x + 0.6f, mz, 2.2f, x + 1.2f, mz + 1.1f, 2.8f, panel) }
+    for (x in listOf(2f, 6f, 12f, 17f)) pb(x, mz + 1.3f, 0.06f, x + 1.4f, mz + 2.3f, 0.1f, panel)
+    for (x in listOf(1f, 5f, 9f, 13f, 17f, 21f)) pb(x, mz + 2.95f, 1f, x + 0.25f, mz + 2.97f, 1.25f, warm)
+
+    // ---- stairs: x 9.5-13.7, z 5-6.2, rising to the west onto the mezzanine
+    for (i in 0 until 14) {
+      val x1 = 13.7f - 0.3f * i
+      pb(x1 - 0.3f, 0.3f * (i + 1) - 0.06f, 5.05f, x1, 0.3f * (i + 1), 6.2f, steel)
+    }
+    pb(9.4f, 0f, 6.2f, 13.8f, 0.04f, 6.24f, steel)              // floor rail line (stringer stand-in)
+
+    // ---- kitchenette / bar under the mezzanine
+    pb(9f, 0f, 0.1f, 14.5f, 0.9f, 0.75f, panel)                 // back counter
+    pb(9f, 0.9f, 0.1f, 14.5f, 0.94f, 0.75f, mat(0.6f, 0.6f, 0.62f, rough = 0.3f))
+    pb(9f, 1.5f, 0.05f, 14.5f, 1.53f, 0.35f, warm)              // backlit shelf
+    pb(9.5f, 0f, 1.8f, 14f, 1.05f, 2.4f, timber)                // island / bar
+    for (x in listOf(10f, 11.2f, 12.4f, 13.6f)) pb(x - 0.2f, 0f, 2.6f, x + 0.2f, 0.75f, 3f, leather)
+
+    // ---- lounge (west): TV wall, rug, sofa, armchair, coffee table, lamp
+    pb(0f, 0f, 7f, 0.12f, 3.6f, 12f, panel)                     // dark feature panel
+    pb(0f, 0f, 6.6f, 0.15f, 3.6f, 7f, timber); pb(0f, 0f, 12f, 0.15f, 3.6f, 12.4f, timber)
+    pb(0.12f, 0f, 8.4f, 0.6f, 0.5f, 10.6f, panel)               // media cabinet
+    pb(0.12f, 0.02f, 8.0f, 0.16f, 0.05f, 11f, red)              // LED under the wall panel
+    pb(1.5f, 0f, 7f, 6.5f, 0.01f, 12f, mat(0.1f, 0.1f, 0.1f))   // rug
+    pb(2.9f, 0f, 9.05f, 4.5f, 0.42f, 9.95f, timber)             // live-edge coffee table
+    pb(5.3f, 0f, 8.2f, 6.3f, 0.45f, 10.8f, leather)             // sofa seat
+    pb(6.0f, 0.45f, 8.2f, 6.3f, 0.95f, 10.8f, leather)          // sofa back (east side)
+    pb(5.3f, 0.45f, 8.2f, 6.0f, 0.65f, 8.45f, leather); pb(5.3f, 0.45f, 10.55f, 6.0f, 0.65f, 10.8f, leather)
+    pb(2.6f, 0f, 6.3f, 3.6f, 0.45f, 7.3f, leather)              // armchair
+    pb(2.6f, 0.45f, 6.3f, 3.6f, 0.9f, 6.55f, leather)
+    pb(5.7f, 0f, 11.6f, 5.8f, 1.5f, 11.7f, steel); pb(5.5f, 1.5f, 11.4f, 6.0f, 1.8f, 11.9f, warm) // floor lamp
+    // lounge soffit (timber, with downlights) under the west windows
+    pb(0f, 4.0f, 5f, 7f, 4.4f, 14f, timber)
+    for (z in listOf(6.5f, 9.5f, 12.5f)) for (x in listOf(2f, 5f)) pb(x - 0.08f, 3.98f, z - 0.08f, x + 0.08f, 4.0f, z + 0.08f, warm)
+    // steering-wheel plaque (backlit carbon)
+    pb(0f, 1.55f, 12.55f, 0.05f, 2.55f, 13.85f, warm)
+    pb(0f, 1.6f, 12.6f, 0.08f, 2.5f, 13.8f, mat(0.12f, 0.12f, 0.13f, metal = 0.4f))
+    pb(0.08f, 1.85f, 12.95f, 0.18f, 2.2f, 13.45f, panel)        // the wheel
+
+    // ---- north wall: posters, track maps, flags, trophy cabinets
+    for (i in 0 until 4) { val x = 0.5f + i * 0.95f; pb(x, 1.3f, 0f, x + 0.75f, 2.35f, 0.04f, mat(0.7f, 0.62f, 0.5f)) }
+    for (i in 0 until 4) { val x = 0.6f + i * 0.95f; pb(x, 2.55f, 0f, x + 0.55f, 3.1f, 0.03f, mat(0.85f, 0.85f, 0.83f)) }
+    for (x in listOf(4.8f, 6.3f)) {
+      pb(x, 0f, 0.2f, x + 1.2f, 0.15f, 0.8f, panel)
+      pb(x, 0.15f, 0.2f, x + 1.2f, 2.2f, 0.8f, glass)
+      for (y in listOf(0.7f, 1.2f, 1.7f)) pb(x + 0.05f, y, 0.25f, x + 1.15f, y + 0.02f, 0.75f, warm)
+    }
+
+    // ---- centrepiece: car on a lit plinth (x 9-15, z 8-11); car placeholder 4.9 m, nose to the west
+    pb(9f, 0f, 8f, 15f, 0.25f, 11f, panel)
+    pb(8.95f, 0f, 7.95f, 15.05f, 0.03f, 11.05f, warm)
+    pb(9.55f, 0.25f, 8.55f, 14.45f, 0.95f, 10.45f, mat(0.07f, 0.07f, 0.07f, rough = 0.3f, metal = 0.5f))
+    pb(10.6f, 0.95f, 8.65f, 13.4f, 1.45f, 10.35f, mat(0.05f, 0.05f, 0.06f, rough = 0.2f))
+    pb(11f, 0.6f, 8.54f, 12.6f, 0.78f, 10.46f, glow(0.78f, 0.13f, 0.1f))   // livery stripe
+    pb(14.05f, 1.3f, 8.65f, 14.45f, 1.36f, 10.35f, panel)                  // rear wing
+    for (z in listOf(9.0f, 10.0f)) pb(14.2f, 0.95f, z, 14.3f, 1.3f, z + 0.05f, panel)
+
+    // ---- east: helmet wall (hex cells stand-in), race suit case, sim rig
+    pb(23.7f, 0.8f, 6.1f, 24f, 3.6f, 9.9f, panel)
     for (r in 0 until 5) for (c in 0 until 5) {
-      val z = -2f + c * 0.66f + (r % 2) * 0.33f
-      val y = 1f + r * 0.6f
-      box(hw - 0.08f, y - 0.26f, z - 0.26f, hw, y + 0.26f, z + 0.26f, warm)
+      val z = 6.5f + c * 0.68f + (r % 2) * 0.34f
+      val y = 1.15f + r * 0.55f
+      pb(23.66f, y - 0.24f, z - 0.27f, 23.7f, y + 0.24f, z + 0.27f, warm)
+      pb(23.4f, y - 0.14f, z - 0.14f, 23.66f, y + 0.14f, z + 0.14f, if ((r + c) % 3 == 0) red else panel)
     }
-    box(hw - 3.8f, 0f, 2.3f, hw - 2.2f, 0.2f, 4.7f, panel)
-    box(hw - 3.85f, 0f, 2.25f, hw - 2.15f, 0.03f, 4.75f, warm)
-    box(hw - 3.5f, 0.2f, 3.2f, hw - 2.9f, 1.2f, 3.8f, steel)
-    box(hw - 2.0f, 0.9f, 2.4f, hw - 1.95f, 1.6f, 4.6f, glow(0.2f, 0.27f, 0.33f))
+    pb(22.6f, 0f, 5.3f, 23.4f, 0.15f, 6.1f, panel)
+    pb(22.6f, 0.15f, 5.3f, 23.4f, 2.2f, 6.1f, glass)
+    pb(22.85f, 0.15f, 5.55f, 23.15f, 1.85f, 5.85f, glow(0.35f, 0.06f, 0.05f))
+    pb(20f, 0f, 11f, 23.5f, 0.2f, 13.6f, panel)
+    pb(19.95f, 0f, 10.95f, 23.55f, 0.03f, 13.65f, warm)
+    pb(20.9f, 0.2f, 12f, 21.6f, 1.2f, 12.6f, panel)            // seat
+    pb(21.9f, 0.75f, 12.1f, 22.3f, 1.05f, 12.5f, steel)        // wheelbase
+    pb(22.2f, 0.2f, 12.05f, 22.5f, 0.35f, 12.55f, steel)       // pedals
+    pb(22.9f, 1.0f, 11.7f, 22.95f, 1.7f, 12.9f, glow(0.25f, 0.32f, 0.4f))  // triple screens
+    pb(22.6f, 1.0f, 11.1f, 22.65f, 1.7f, 11.7f, glow(0.22f, 0.28f, 0.36f))
+    pb(22.6f, 1.0f, 12.9f, 22.65f, 1.7f, 13.5f, glow(0.22f, 0.28f, 0.36f))
 
-    // trophy cabinets (back wall, ground floor)
-    for (x in listOf(-7f, -5f)) {
-      box(x - 0.6f, 0f, -hd + 0.2f, x + 0.6f, 2.2f, -hd + 0.8f, glass)
-      box(x - 0.55f, 2.08f, -hd + 0.25f, x + 0.55f, 2.1f, -hd + 0.75f, warm)
-    }
-
-    // warm downlight "pools" (cheap stand-in until baked lighting)
-    for ((x, z) in listOf(-6f to 6f, 1f to 0f, 8f to 3f, -3f to -5f, 5f to -5f))
-      box(x - 0.08f, mz - 0.37f, z - 0.08f, x + 0.08f, mz - 0.36f, z + 0.08f, warm)
+    // ---- red LED floor edges (west from the mezzanine edge, south, east from the mezzanine edge)
+    pb(0f, 0f, 5f, 0.06f, 0.04f, 18f, red)
+    pb(0f, 0f, 17.94f, 24f, 0.04f, 18f, red)
+    pb(23.94f, 0f, 11f, 24f, 0.04f, 18f, red)
+    // downlights under the mezzanine (warm pools until baked lighting)
+    for (x in 1..23 step 3) pb(x - 0.08f, mz - 0.42f, 2.5f - 0.08f, x + 0.08f, mz - 0.4f, 2.5f + 0.08f, warm)
+    for (z in listOf(6.5f, 9.5f)) pb(21.5f - 0.08f, mz - 0.42f, z - 0.08f, 21.5f + 0.08f, mz - 0.4f, z + 0.08f, warm)
   }
 
   // ---------------------------------------------------------------- the TV: toolbar + WebView
@@ -399,8 +481,8 @@ class MainActivity : AppSystemActivity() {
   }
 
   companion object {
-    const val TV_W = 3.2f
-    const val TV_H = 1.9f
+    const val TV_W = 3.0f
+    const val TV_H = 1.78f
     const val KAYO = "https://kayosports.com.au/"
   }
 }

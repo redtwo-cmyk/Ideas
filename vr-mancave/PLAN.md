@@ -17,7 +17,7 @@ Positions are in metres from the north-west corner: x runs east, z runs south.
 | Mezzanine | North band z 0–5, plus east band x 19–24, z 5–11 | floor at +4.2 m, 1.1 m glass balustrade | Office and lounge upstairs, seen from below only (not walkable in v1) |
 | Stairs | x 9.5–13.7, z 5–6.2, rising west | 1.2 m wide, 14 risers × 0.3 m | Black steel stringers, open treads, glass balustrade |
 | Kitchenette / bar | Under the mezzanine, x 9–14.5, z 0.3–2.5 | 5.5 m run | Backdrop only: bar stools, pendant lights, backlit shelves |
-| Lounge | West side, rug x 1.5–6.5, z 7–12 | rug 5 × 5 m | Sofa faces west towards the TV. Armchair, live-edge coffee table, floor lamp |
+| Lounge | West side, rug x 1.5–6.5, z 7–12; timber soffit above (x 0–7, z 5–14, underside 4.0 m) with downlights | rug 5 × 5 m | Sofa faces west towards the TV. Armchair, live-edge coffee table, floor lamp |
 | TV wall | West wall, z 7–12, dark panelled, timber slat strips either side | TV 3.0 m wide (≈135"), centre 1.9 m high | Low media cabinet under it. Seat point is on the sofa at x 5.8, z 9.5, facing the TV |
 | Wheel plaque | West wall, z 12.6–13.8 | 1.2 × 0.9 m backlit carbon plaque | Wheel is grabbable |
 | Posters, track maps, flags | North wall, x 0.3–4.2, under the mezzanine | 4 posters, 4 track maps, crossed flags | Original art via Nano Banana |

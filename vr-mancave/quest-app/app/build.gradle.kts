@@ -2,7 +2,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
   namespace = "com.redtwo.mancave"
   compileSdk = 34
-  defaultConfig { applicationId = "com.redtwo.mancave"; minSdk = 29; targetSdk = 32; versionCode = 2; versionName = "0.2-kayo-test" }
+  defaultConfig { applicationId = "com.redtwo.mancave"; minSdk = 29; targetSdk = 32; versionCode = 3; versionName = "0.3-kayo-test" }
   buildTypes { getByName("debug") { isMinifyEnabled = false } }
   compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = "17" }
@@ -13,4 +13,5 @@ dependencies {
   implementation("com.meta.spatial:meta-spatial-sdk:$spatial")
   implementation("com.meta.spatial:meta-spatial-sdk-toolkit:$spatial")
   implementation("com.meta.spatial:meta-spatial-sdk-vr:$spatial")
+  implementation("androidx.webkit:webkit:1.12.1")
 }

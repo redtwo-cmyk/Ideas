@@ -246,11 +246,32 @@ class MainActivity : AppSystemActivity() {
       setGeolocationEnabled(true)
       loadWithOverviewMode = true
       useWideViewPort = true
-      // Some streaming sites refuse embedded WebViews; present as the regular browser.
-      userAgentString = userAgentString.replace("; wv", "")
+      // Kayo sends anything that says "Android" to the Play Store app. Present as desktop Chrome
+      // (same engine version), like the Quest Browser does, so the web player is used instead.
+      val chrome = Regex("Chrome/([\\d.]+)").find(userAgentString)?.groupValues?.get(1) ?: "132.0.0.0"
+      userAgentString = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chrome Safari/537.36"
+    }
+    // Hide the other "I'm Android" signals (client hints, platform, touch) before any page script runs.
+    if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) {
+      androidx.webkit.WebViewCompat.addDocumentStartJavaScript(web,
+          "try{Object.defineProperty(navigator,'platform',{get:()=>'Linux x86_64'});" +
+          "Object.defineProperty(navigator,'maxTouchPoints',{get:()=>0});" +
+          "if(navigator.userAgentData){var b=navigator.userAgentData.brands;" +
+          "Object.defineProperty(navigator,'userAgentData',{get:()=>({brands:b,mobile:false,platform:'Linux'," +
+          "getHighEntropyValues:()=>Promise.resolve({brands:b,mobile:false,platform:'Linux',platformVersion:'6.0.0',architecture:'x86',model:''})," +
+          "toJSON:()=>({brands:b,mobile:false,platform:'Linux'})})});}}catch(e){}",
+          setOf("*"))
     }
     web.webViewClient = object : WebViewClient() {
       override fun onPageFinished(view: WebView, u: String) { url.setText(u) }
+      // Never leave the TV for app-store / app links.
+      override fun shouldOverrideUrlLoading(view: WebView, req: android.webkit.WebResourceRequest): Boolean {
+        val u = req.url
+        val scheme = u.scheme ?: ""
+        if (scheme != "http" && scheme != "https") return true             // intent://, market://, kayo:// ...
+        if (u.host?.endsWith("play.google.com") == true) return true
+        return false
+      }
     }
     web.webChromeClient = object : WebChromeClient() {
       // DRM (Widevine "protected media ID"), autoplay etc.

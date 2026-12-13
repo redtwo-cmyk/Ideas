@@ -46,6 +46,8 @@ import com.meta.spatial.toolkit.Light
 import com.meta.spatial.toolkit.LightType
 import com.meta.spatial.runtime.AlphaMode
 import com.meta.spatial.toolkit.UIPanelSettings
+import com.meta.spatial.toolkit.Grabbable
+import com.meta.spatial.toolkit.GrabbableType
 import com.meta.spatial.toolkit.Visible
 import com.meta.spatial.toolkit.ViewPanelRegistration
 import com.meta.spatial.vr.LocomotionControls
@@ -92,7 +94,7 @@ class MainActivity : AppSystemActivity() {
               { _, ctx -> buildKeyboard(ctx) },
               {
                 UIPanelSettings(
-                    shape = QuadShapeOptions(width = 1.0f, height = 0.5f),
+                    shape = QuadShapeOptions(width = KB_W, height = KB_W / 2f),
                     display = DpDisplayOptions(width = 1100f, height = 550f),
                 )
               },
@@ -120,7 +122,8 @@ class MainActivity : AppSystemActivity() {
     tvSize = getPreferences(MODE_PRIVATE).getInt("tvSize", 0).coerceIn(0, TV_SIZES.size - 1)
     applyTvSize()
     // Keyboard floats between the sofa and the coffee table, facing the seat.
-    keyboardEntity = Entity.create(listOf(Panel(R.id.keyboard_panel), Visible(false), Transform(Pose(p(3.55f, 0.95f, 9.5f), Quaternion(0f, eastYaw, 0f)))))
+    keyboardEntity = Entity.create(listOf(Panel(R.id.keyboard_panel), Visible(false),
+        Grabbable(enabled = true, type = GrabbableType.FACE, minHeight = 0.4f, maxHeight = 2.2f), Transform(Pose(p(3.55f, 0.95f, 9.5f), Quaternion(0f, eastYaw, 0f)))))
     goEntrance()
   }
 
@@ -148,6 +151,7 @@ class MainActivity : AppSystemActivity() {
   override fun onSceneTick() {
     super.onSceneTick()
     if (keyboardPending) { keyboardPending = false; applyKeyboard() }
+    keyboardAutoHide()
     if (tvSizePending) {
       tvSizePending = false
       tvSize = (tvSize + 1) % TV_SIZES.size
@@ -479,7 +483,11 @@ class MainActivity : AppSystemActivity() {
       androidx.webkit.WebViewCompat.addDocumentStartJavaScript(web,
           "document.addEventListener('focusin',function(e){var t=e.composedPath?e.composedPath()[0]:e.target;" +
           "if(t&&(t.isContentEditable||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&!/^(button|submit|checkbox|radio|range|color|file|image|reset)$/i.test(t.type))))" +
-          "{try{MCBridge.textFocus()}catch(x){}}},true);", setOf("*"))
+          "{try{MCBridge.textFocus()}catch(x){}}},true);" +
+          "document.addEventListener('focusout',function(){setTimeout(function(){var a=document.activeElement;" +
+          "while(a&&a.shadowRoot&&a.shadowRoot.activeElement)a=a.shadowRoot.activeElement;" +
+          "if(a&&(a.isContentEditable||a.tagName==='TEXTAREA'||a.tagName==='INPUT'))return;" +   // still in a box (e.g. window lost focus)
+          "try{MCBridge.textBlur()}catch(x){}},300)},true);", setOf("*"))
     }
     web.webViewClient = object : WebViewClient() {
       override fun onPageFinished(view: WebView, u: String) { url.setText(u) }
@@ -612,13 +620,29 @@ class MainActivity : AppSystemActivity() {
   @Volatile private var keyboardShow = false
   private var keyboardEntity: Entity? = null
 
+  @Volatile private var lastFocus = 0L
   inner class PageBridge {
-    @android.webkit.JavascriptInterface fun textFocus() { keyboardShow = true; keyboardPending = true }
+    @android.webkit.JavascriptInterface fun textFocus() { lastFocus = System.nanoTime(); keyboardShow = true; keyboardPending = true }
+    // the page left its text box (e.g. form submitted, clicked elsewhere): tuck the keyboard away
+    @android.webkit.JavascriptInterface fun textBlur() {
+      val at = System.nanoTime()
+      web?.postDelayed({ if (lastFocus < at && !typeIntoUrl) { keyboardShow = false; keyboardPending = true } }, 500)
+    }
+  }
+  private var keyboardAt: Vector3? = null
+
+  /** Put the keyboard away if you walk off and leave it. */
+  private fun keyboardAutoHide() {
+    val at = keyboardAt ?: return
+    if (!keyboardShow) return
+    val h = scene.getViewerPose().t
+    val dx = h.x - at.x; val dz = h.z - at.z
+    if (dx * dx + dz * dz > 2.5f * 2.5f) { keyboardShow = false; applyKeyboard() }
   }
 
   private fun applyKeyboard() {
     val e = keyboardEntity ?: return
-    if (!keyboardShow) { e.setComponent(Visible(false)); return }
+    if (!keyboardShow) { e.setComponent(Visible(false)); keyboardAt = null; return }
     val head = scene.getViewerPose()
     val f = head.forward()
     val len = kotlin.math.sqrt(f.x * f.x + f.z * f.z).coerceAtLeast(1e-3f)
@@ -630,7 +654,9 @@ class MainActivity : AppSystemActivity() {
       val dot = -(v.x * fx + v.z * fz)
       if (dot > bestDot) { bestDot = dot; best = a.toFloat() }
     }
-    val pos = Vector3(head.t.x + fx * 0.62f, (head.t.y - 0.42f).coerceAtLeast(0.6f), head.t.z + fz * 0.62f)
+    // ~arm's length, below your line of sight so it doesn't cover the TV; grab it (grip) to move it
+    val pos = Vector3(head.t.x + fx * 0.5f, (head.t.y - 0.5f).coerceAtLeast(0.5f), head.t.z + fz * 0.5f)
+    keyboardAt = pos
     e.setComponents(listOf(Visible(true), Transform(Pose(pos, Quaternion(0f, best, 0f)))))
     refreshPreview()
   }
@@ -678,7 +704,7 @@ class MainActivity : AppSystemActivity() {
 
   private fun enter() {
     val u = urlBox
-    if (typeIntoUrl && u != null) { web?.loadUrl(fix(u.text.toString())); typeIntoUrl = false; return }
+    if (typeIntoUrl && u != null) { web?.loadUrl(fix(u.text.toString())); typeIntoUrl = false; keyboardShow = false; keyboardPending = true; return }
     js("(function(){var e=document.activeElement;if(!e)return;" +
         "['keydown','keypress','keyup'].forEach(function(t){e.dispatchEvent(new KeyboardEvent(t,{key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true}))});" +
         "if(e.form){if(e.form.requestSubmit)e.form.requestSubmit();else e.form.submit();}})()")
@@ -697,6 +723,7 @@ class MainActivity : AppSystemActivity() {
     val TV_SIZES = floatArrayOf(3.0f, 3.6f, 4.2f, 5.0f)
     const val WALK_SPEED = 2.0f
     const val TURN_SPEED = 100f      // degrees per second
+    const val KB_W = 0.7f            // keyboard width, metres (was 1.1 m)
     val LIGHT_LEVELS = floatArrayOf(0.5f, 1f, 1.8f, 3f)   // A button cycles these
     const val KAYO = "https://kayosports.com.au/"
   }

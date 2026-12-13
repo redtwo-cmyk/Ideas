@@ -26,7 +26,8 @@ on a TV inside VR before building the rest.
 - Location permission (Kayo's Australia check) and DRM (Widevine) permission are granted to the TV.
 - In-VR keyboard: tap a text box on the TV (or the address bar) and it appears in front of you; ⌨ on the TV toolbar
   also toggles it. It shows what you've typed (passwords as dots). ⇧ shift, #+= symbols, Next ⇥ jumps to the next
-  field, Enter submits, Hide ✕ puts it away.
+  field, Enter submits, Hide ✕ puts it away. It's 0.7 m wide, sits below your line of sight, can be
+  grabbed (grip) and moved, and tucks itself away when the page leaves the text box or you walk off.
 - Fullscreen: the player's fullscreen button fills the whole TV with the video; "Exit fullscreen" (top right) returns.
 - Left stick: smooth walk where you look (2 m/s). Right stick left/right: smooth turn around your head (100°/s).
   (The SDK's snap turn / teleport is switched off.) Point and pull the trigger to use the TV.

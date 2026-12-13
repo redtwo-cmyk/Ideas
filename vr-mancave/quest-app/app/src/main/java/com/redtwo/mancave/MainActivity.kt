@@ -210,6 +210,16 @@ class MainActivity : AppSystemActivity() {
   @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
   private fun buildTv(ctx: Context): View {
     val root = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.BLACK) }
+    // Fullscreen layer: when a page asks for fullscreen (Kayo's player button), the video view goes here
+    // and fills the whole TV, hiding the toolbar and the site's navigation.
+    val screen = android.widget.FrameLayout(ctx).apply { setBackgroundColor(Color.BLACK) }
+    val full = android.widget.FrameLayout(ctx).apply { setBackgroundColor(Color.BLACK); visibility = View.GONE }
+    var fullView: View? = null
+    var fullCallback: WebChromeClient.CustomViewCallback? = null
+    val exitFull = Button(ctx).apply {
+      text = "✕ Exit fullscreen"; textSize = 18f; isAllCaps = false; alpha = 0.55f
+      setOnClickListener { fullCallback?.onCustomViewHidden() ?: web?.evaluateJavascript("document.exitFullscreen&&document.exitFullscreen()", null) }
+    }
     val bar = LinearLayout(ctx).apply {
       orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
       setBackgroundColor(Color.rgb(20, 20, 22)); setPadding(12, 8, 12, 8)
@@ -279,14 +289,28 @@ class MainActivity : AppSystemActivity() {
         runOnUiThread { request.grant(request.resources) }
       }
       // Kayo's Australia check.
+      override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+        if (fullView != null) { callback.onCustomViewHidden(); return }
+        fullView = view; fullCallback = callback
+        full.addView(view, 0, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        full.visibility = View.VISIBLE; root.visibility = View.GONE
+      }
+      override fun onHideCustomView() {
+        fullView?.let { full.removeView(it) }
+        fullView = null; fullCallback = null
+        full.visibility = View.GONE; root.visibility = View.VISIBLE
+      }
       override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
         callback.invoke(origin, true, false)
       }
     }
     root.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     root.addView(web, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+    full.addView(exitFull, android.widget.FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.END))
+    screen.addView(root, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+    screen.addView(full, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     web.loadUrl(KAYO)
-    return root
+    return screen
   }
 
   // ---------------------------------------------------------------- in-VR keyboard

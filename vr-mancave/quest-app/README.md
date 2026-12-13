@@ -12,6 +12,10 @@ on a TV inside VR before building the rest.
   (north + east) with glass balustrade and upstairs office backdrop, stairs, kitchenette, lounge with
   timber soffit, TV wall (west), wheel plaque, posters, trophy cabinets, car on lit plinth, helmet
   wall, race suit case, sim rig, red LED strips. All placeholder boxes.
+- Lighting (v0.10): dark evening ambient; ~45 real-time lamps (theatre spots on the car, soffit and
+  mezzanine downlights, helmet-wall washers, cabinet and shelf lights, red LED points, cool sim-screen
+  light) plus additive glow pools/halos for the LED strips and downlights. **A** cycles the light level
+  (0.5× / 1× / 1.8× / 3×, remembered). Floor and walls are tiled so each tile picks its nearest 4 lamps.
 - You start at the entrance (south, facing north). **B** = jump to the sofa seat facing the TV,
   **Y** = back to the entrance.
 - TV on the west wall with a toolbar: Back, Reload, Kayo, Sign in, YouTube, Size (3.0 / 3.6 / 4.2 / 5.0 m, remembered), address bar.
@@ -25,7 +29,7 @@ on a TV inside VR before building the rest.
    Developer mode). Needs a free Meta developer account.
 2. On your Mac, install **Meta Quest Developer Hub** (MQDH), connect the headset by USB-C, accept
    the "Allow USB debugging" prompt in the headset.
-3. Drag `dist/mancave.apk` onto the device in MQDH (or `adb install -r dist/mancave.apk`).
+3. Drag the APK (sent in chat; not kept in git any more, too big) onto the device in MQDH (or `adb install -r mancave.apk`). To build it yourself see below; it lands in `app/build/outputs/apk/debug/`.
 4. In the headset: Library → filter **Unknown sources** → "Man Cave".
 5. Allow location when asked.
 

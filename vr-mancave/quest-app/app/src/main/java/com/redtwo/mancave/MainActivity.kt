@@ -41,6 +41,9 @@ import com.meta.spatial.toolkit.QuadShapeOptions
 import com.meta.spatial.toolkit.Scale
 import com.meta.spatial.toolkit.SupportsLocomotion
 import com.meta.spatial.toolkit.Transform
+import com.meta.spatial.toolkit.Light
+import com.meta.spatial.toolkit.LightType
+import com.meta.spatial.runtime.AlphaMode
 import com.meta.spatial.toolkit.UIPanelSettings
 import com.meta.spatial.toolkit.ViewPanelRegistration
 import com.meta.spatial.vr.LocomotionControls
@@ -95,17 +98,20 @@ class MainActivity : AppSystemActivity() {
 
   override fun onSceneReady() {
     super.onSceneReady()
+    // Evening mood: low ambient, the room is lit by its own fixtures (Light entities + glow pools, see buildLights).
     scene.setLightingEnvironment(
-        ambientColor = Vector3(0.30f, 0.26f, 0.23f),
-        sunColor = Vector3(0.55f, 0.45f, 0.35f),
+        ambientColor = Vector3(0.12f, 0.105f, 0.095f),
+        sunColor = Vector3(0.16f, 0.13f, 0.11f),
         sunDirection = Vector3(-0.3f, -1f, 0.25f),
-        environmentIntensity = 0.35f,
+        environmentIntensity = 0.22f,
     )
+    lightLevel = getPreferences(MODE_PRIVATE).getInt("lightLevel", 1).coerceIn(0, LIGHT_LEVELS.size - 1)
     // Which yaw turns a panel's front (it faces -Z by default) to face east (+X)? Work it out from the
     // SDK's own maths so we don't depend on the handedness convention.
     val probe = Quaternion(0f, 90f, 0f) * Vector3(0f, 0f, -1f)
     eastYaw = if (probe.x > 0f) 90f else -90f
     buildRoom()
+    buildLights()
     // TV on the west wall (faces east, towards the sofa). Plan point x 0.14, z 9.5, centre 1.9 m high.
     tvEntity = Entity.create(listOf(Panel(R.id.tv_panel), Transform(Pose(p(0.16f, 1.9f, 9.5f), Quaternion(0f, eastYaw, 0f)))))
     tvSize = getPreferences(MODE_PRIVATE).getInt("tvSize", 0).coerceIn(0, TV_SIZES.size - 1)
@@ -146,6 +152,7 @@ class MainActivity : AppSystemActivity() {
       val pressed = c.changedButtons and c.buttonState
       if (pressed and ButtonBits.ButtonB != 0) goSofa()
       if (pressed and ButtonBits.ButtonY != 0) goEntrance()
+      if (pressed and ButtonBits.ButtonA != 0) cycleLightLevel()
       held = held or c.buttonState
     }
     smoothWalk(held)
@@ -177,7 +184,9 @@ class MainActivity : AppSystemActivity() {
     // keep the head (not just the origin) inside the walls
     val nx = (o.x + mx * step).coerceIn(-w / 2 + 0.4f - (head.t.x - o.x), w / 2 - 0.4f - (head.t.x - o.x))
     val nz = (o.z + mz * step).coerceIn(-d / 2 + 0.4f - (head.t.z - o.z), d / 2 - 0.4f - (head.t.z - o.z))
-    scene.setViewOrigin(nx, o.y, nz, scene.getViewSceneRotation())
+    // Position only: passing getViewSceneRotation() back in re-applied the turn in a different convention
+    // every frame, which twisted the view against your head (v0.9 bug).
+    scene.setViewOrigin(nx, o.y, nz)
   }
   private fun goSofa() { val s = p(4.3f, 0f, 9.5f); scene.setViewOrigin(s.x, 0f, s.z, eastYaw) }       // faces west (-X): same turn as a panel facing east
   private fun goEntrance() { val s = p(12f, 0f, 16f); scene.setViewOrigin(s.x, 0f, s.z) }               // faces north (+Z)
@@ -217,12 +226,19 @@ class MainActivity : AppSystemActivity() {
     val leather = mat(0.54f, 0.31f, 0.15f, rough = 0.55f)
 
     // ---- shell: floor, roof, walls
-    pb(0f, -0.1f, 0f, 24f, 0f, 18f, concrete, walkable = true)
+    // Floor and walls are tiled: the SDK lights each object with its 4 strongest/nearest lights only,
+    // so one big floor box would only ever see 4 lamps.
+    for (tx in 0 until 12) for (tz in 0 until 9)
+      pb(tx * 2f, -0.1f, tz * 2f, tx * 2f + 2f, 0f, tz * 2f + 2f, concrete, walkable = true)
     pb(0f, h, 0f, 24f, h + 0.1f, 18f, steel)
-    pb(-0.2f, 0f, 0f, 0f, h, 18f, timber)                       // west
-    pb(24f, 0f, 0f, 24.2f, h, 18f, timber)                      // east
-    pb(0f, 0f, -0.2f, 24f, h, 0f, panel)                        // north
-    pb(0f, 0f, 18f, 24f, h, 18.2f, panel)                       // south
+    for (i in 0 until 6) {
+      pb(-0.2f, 0f, i * 3f, 0f, h, i * 3f + 3f, timber)          // west
+      pb(24f, 0f, i * 3f, 24.2f, h, i * 3f + 3f, timber)         // east
+    }
+    for (i in 0 until 8) {
+      pb(i * 3f, 0f, -0.2f, i * 3f + 3f, h, 0f, panel)          // north
+      pb(i * 3f, 0f, 18f, i * 3f + 3f, h, 18.2f, panel)         // south
+    }
     // high steel-framed windows, west wall above 5 m
     for (i in 0 until 5) {
       val z0 = 0.6f + i * 3.4f
@@ -340,6 +356,114 @@ class MainActivity : AppSystemActivity() {
     }
   }
 
+  // ---------------------------------------------------------------- lighting
+  private val lights = mutableListOf<Pair<Entity, Float>>()        // light entity, base intensity
+  private val glows = mutableListOf<Pair<Entity, FloatArray>>()        // additive glow pool, base colour
+  private var lightLevel = 1
+
+  /** Real-time lamp at plan point (x, y, z). [dir] is a plan-space direction for spots (null = point light). */
+  private fun lamp(x: Float, y: Float, z: Float, r: Float, g: Float, b: Float, intensity: Float, range: Float,
+                   dir: Vector3? = null, outer: Float = 40f, inner: Float = 25f) {
+    val k = LIGHT_LEVELS[lightLevel]
+    val light = if (dir == null) Light(type = LightType.POINT, color = Vector3(r, g, b), intensity = intensity * k, range = range)
+    else Light(type = LightType.SPOT, color = Vector3(r, g, b), intensity = intensity * k, range = range,
+        direction = Vector3(dir.x, dir.y, -dir.z).normalize(), spotOuterAngle = outer, spotInnerAngle = inner)
+    lights += Entity.create(listOf(light, Transform(Pose(p(x, y, z))))) to intensity
+  }
+
+  /** Fake light pool / halo: a thin additive box carrying a soft radial gradient, between two plan corners. */
+  private fun pool(x0: Float, y0: Float, z0: Float, x1: Float, y1: Float, z1: Float, r: Float, g: Float, b: Float) {
+    val a = p(x0, y0, z0); val c = p(x1, y1, z1); val k = minOf(LIGHT_LEVELS[lightLevel], 1.8f)
+    val base = floatArrayOf(r, g, b)
+    val m = Material(baseColor = Color4(r * k, g * k, b * k, 1f), unlit = true,
+        alphaMode = AlphaMode.ADDITIVE.ordinal, baseTextureAndroidResourceId = R.drawable.glow_radial)
+    glows += Entity.create(listOf(
+        Mesh(Uri.parse("mesh://box")),
+        Box(Vector3(minOf(a.x, c.x), minOf(a.y, c.y), minOf(a.z, c.z)), Vector3(maxOf(a.x, c.x), maxOf(a.y, c.y), maxOf(a.z, c.z))),
+        m, Transform(Pose(Vector3(0f, 0f, 0f))),
+    )) to base
+  }
+  private fun floorPool(x: Float, z: Float, rx: Float, rz: Float, r: Float, g: Float, b: Float, y: Float = 0.004f) =
+      pool(x - rx, y, z - rz, x + rx, y + 0.002f, z + rz, r, g, b)
+
+  /** A cycles the light level (saved). */
+  private fun cycleLightLevel() {
+    lightLevel = (lightLevel + 1) % LIGHT_LEVELS.size
+    getPreferences(MODE_PRIVATE).edit().putInt("lightLevel", lightLevel).apply()
+    val k = LIGHT_LEVELS[lightLevel]; val kg = minOf(k, 1.8f)
+    for ((e, i) in lights) { val l = e.getComponent<Light>(); l.intensity = i * k; e.setComponent(l) }
+    for ((e, c) in glows) { val m = e.getComponent<Material>(); m.baseColor = Color4(c[0] * kg, c[1] * kg, c[2] * kg, 1f); e.setComponent(m) }
+  }
+
+  private fun buildLights() {
+    val down = Vector3(0f, -1f, 0f)
+    // warm 2700K-ish, neutral 3500K-ish, LED red, screen blue
+    val wr = 1f; val wg = 0.78f; val wb = 0.52f
+
+    // ---- car: three tight theatre spots from the truss + a soft fill, and a warm pool round the plinth
+    for (x in listOf(10.3f, 12f, 13.7f)) lamp(x, 8.2f, 9.5f, 1f, 0.92f, 0.8f, 14f, 12f, down, outer = 24f, inner = 12f)
+    lamp(12f, 3.2f, 12.5f, 1f, 0.9f, 0.78f, 3f, 7f)
+    floorPool(12f, 9.5f, 4.6f, 3.2f, 0.28f, 0.22f, 0.15f)
+    floorPool(12f, 9.5f, 3.4f, 2.0f, 0.22f, 0.18f, 0.12f, y = 0.258f)        // hot spot on the plinth top
+
+    // ---- lounge: six soffit downlights, TV wash, lamp, wheel plaque
+    for (z in listOf(6.5f, 9.5f, 12.5f)) for (x in listOf(2f, 5f)) {
+      lamp(x, 3.9f, z, wr, wg, wb, 6f, 7f, down, outer = 50f, inner = 30f)
+      floorPool(x, z, 1.3f, 1.3f, 0.2f, 0.15f, 0.09f, y = 0.014f)
+      pool(x - 0.35f, 3.955f, z - 0.35f, x + 0.35f, 3.97f, z + 0.35f, 0.9f, 0.7f, 0.45f)   // fixture halo
+    }
+    lamp(1.2f, 1.9f, 9.5f, 0.55f, 0.65f, 1f, 2.2f, 6f)                        // TV spill (cool)
+    floorPool(1.4f, 9.5f, 1.4f, 2.2f, 0.05f, 0.07f, 0.12f, y = 0.014f)
+    lamp(4.25f, 1.6f, 11.65f, 1f, 0.75f, 0.45f, 2.5f, 4f)                    // floor lamp
+    floorPool(4.25f, 11.65f, 0.9f, 0.9f, 0.3f, 0.2f, 0.1f, y = 0.016f)
+    lamp(0.5f, 2.05f, 13.2f, 1f, 0.8f, 0.55f, 1.6f, 3f)                      // wheel plaque backlight
+    pool(0f, 1.2f, 12.2f, 0.06f, 2.9f, 14.2f, 0.45f, 0.33f, 0.2f)
+
+    // ---- under the mezzanine: downlights over the bar and back wall, trophy cabinets, kitchen shelf
+    for (x in 1..23 step 3) {
+      lamp(x.toFloat(), 3.75f, 2.5f, wr, wg, wb, 5f, 6f, down, outer = 48f, inner = 28f)
+      floorPool(x.toFloat(), 2.5f, 1.2f, 1.2f, 0.18f, 0.13f, 0.08f)
+      pool(x - 0.3f, mz - 0.445f, 2.5f - 0.3f, x + 0.3f, mz - 0.43f, 2.5f + 0.3f, 0.9f, 0.7f, 0.45f)
+    }
+    for (z in listOf(6.5f, 9.5f)) {
+      lamp(21.5f, 3.75f, z, wr, wg, wb, 5f, 6f, down, outer = 48f, inner = 28f)
+      floorPool(21.5f, z, 1.2f, 1.2f, 0.18f, 0.13f, 0.08f)
+    }
+    for (x in listOf(5.4f, 6.9f)) lamp(x, 1.9f, 0.5f, 1f, 0.85f, 0.65f, 2.2f, 2.2f)   // inside each cabinet
+    lamp(11.75f, 1.45f, 0.4f, 1f, 0.8f, 0.55f, 2f, 3.5f)                             // backlit shelf
+
+    // ---- helmet wall + race-suit case: two wall-washers aimed from the ceiling line, plus the cell glow
+    for (z in listOf(7.0f, 9.0f)) lamp(21.2f, 3.6f, z, 1f, 0.88f, 0.7f, 9f, 6f, Vector3(2.4f, -1.5f, 0f), outer = 42f, inner = 26f)
+    pool(23.6f, 0.4f, 5.8f, 23.66f, 4.0f, 10.2f, 0.35f, 0.26f, 0.15f)
+    lamp(22.4f, 2.6f, 5.7f, 1f, 0.9f, 0.75f, 2.5f, 3f, Vector3(1f, -1.2f, 0f), outer = 35f, inner = 20f)
+
+    // ---- sim rig: cool screen light on the driver + a blue floor spill
+    lamp(22.4f, 1.4f, 12.3f, 0.45f, 0.6f, 1f, 3f, 4f)
+    floorPool(21.8f, 12.3f, 1.8f, 1.4f, 0.06f, 0.09f, 0.16f, y = 0.204f)
+
+    // ---- red LED runs: floor washes + wall washes + a few red point lights so props pick up the red rim
+    val (rr, rg, rb) = Triple(1f, 0.12f, 0.06f)
+    pool(0f, 0.004f, 5f, 0.7f, 0.006f, 18f, 0.5f, 0.06f, 0.03f)                    // west floor wash
+    pool(0f, 0.004f, 17.3f, 24f, 0.006f, 18f, 0.5f, 0.06f, 0.03f)                  // south
+    pool(23.3f, 0.004f, 11f, 24f, 0.006f, 18f, 0.5f, 0.06f, 0.03f)                 // east
+    pool(0.0f, -0.9f, 5f, 0.02f, 0.9f, 18f, 0.55f, 0.07f, 0.03f)                   // west wall glow up from the strip
+    pool(0f, -0.9f, 17.98f, 24f, 0.9f, 18f, 0.55f, 0.07f, 0.03f)                   // south wall
+    pool(23.98f, -0.9f, 11f, 24f, 0.9f, 18f, 0.55f, 0.07f, 0.03f)                  // east wall
+    pool(0.12f, -0.4f, 7.6f, 0.17f, 0.5f, 11.4f, 0.6f, 0.08f, 0.04f)               // under the TV panel
+    pool(0f, mz - 1.4f, 5.0f, 19f, mz - 0.43f, 5.02f, 0.4f, 0.05f, 0.02f)          // mezzanine edge, down-glow
+    pool(19.0f, mz - 1.4f, 5f, 19.02f, mz - 0.43f, 11f, 0.4f, 0.05f, 0.02f)
+    for (z in listOf(8f, 13f, 16.5f)) lamp(0.4f, 0.3f, z, rr, rg, rb, 1.6f, 3.5f)
+    for (x in listOf(4f, 12f, 20f)) lamp(x, 0.3f, 17.6f, rr, rg, rb, 1.6f, 3.5f)
+    lamp(23.6f, 0.3f, 15f, rr, rg, rb, 1.6f, 3.5f)
+    for (x in listOf(4f, 11f, 17f)) lamp(x, 3.7f, 5.2f, rr, rg, rb, 1.4f, 3f)
+    lamp(19.2f, 3.7f, 8f, rr, rg, rb, 1.4f, 3f)
+    // plinth edge LED: warm floor ring
+    pool(8.4f, 0.005f, 7.4f, 15.6f, 0.007f, 11.6f, 0.3f, 0.22f, 0.12f)
+
+    // ---- upstairs office: warm spill over the balustrade
+    for (x in listOf(4f, 12f, 20f)) lamp(x, 6.8f, 1.5f, 1f, 0.85f, 0.65f, 3f, 6f)
+  }
+
   // Bounds (min y, max y) of each model as exported by Meshy (all are ~1.9 units on their longest side).
   private val modelY = mapOf(
       "car" to (-0.285f to 0.297f), "sofa" to (-0.368f to 0.367f), "armchair" to (-0.8f to 0.799f),
@@ -350,10 +474,10 @@ class MainActivity : AppSystemActivity() {
   )
 
   /**
-   * Facing directions in the plan. A model's front (glTF +Z) is assumed to land like a panel's front (-Z here);
-   * MODEL_YAW_FIX flips everything if the headset shows them backwards.
+   * Facing directions in the plan. On the headset a Meshy model's front (glTF +Z) lands on scene +Z, i.e. the
+   * opposite of a panel's front (-Z), so models get an extra half turn compared with panels (v0.10 fix).
    */
-  private fun face(dir: String) = when (dir) { "south" -> 0f; "north" -> 180f; "east" -> eastYaw; else -> -eastYaw }
+  private fun face(dir: String) = 180f + when (dir) { "south" -> 0f; "north" -> 180f; "east" -> eastYaw; else -> -eastYaw }
 
   /** Place a model with its base at plan height [floorY], scaled to [height] metres, turned [yaw] degrees. */
   private fun prop(name: String, x: Float, z: Float, floorY: Float, height: Float, yaw: Float) {
@@ -570,6 +694,7 @@ class MainActivity : AppSystemActivity() {
     val TV_SIZES = floatArrayOf(3.0f, 3.6f, 4.2f, 5.0f)
     const val WALK_SPEED = 2.0f
     const val MODEL_YAW_FIX = 0f
+    val LIGHT_LEVELS = floatArrayOf(0.5f, 1f, 1.8f, 3f)   // A button cycles these
     val HELMETS = listOf("helmet") + (1..8).map { "helmet-livery-$it" }
     val TROPHIES = listOf("trophy-cup" to 0.36f, "trophy-plate" to 0.28f, "trophy-figure" to 0.4f)
     const val KAYO = "https://kayosports.com.au/"

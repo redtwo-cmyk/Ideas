@@ -52,7 +52,7 @@ p{margin:8px 0;color:#bbb;font-size:13.5px}
     <button id="stand">Stand by car</button>
   </div>
   <div id="diag">Checking DRM support…</div>
-  <p>Look: drag on the room. Move: WASD / arrow keys or the pad. Results guide: a blank or "refused to connect" TV = Kayo blocks framing; sign-in loops = third-party cookies blocked; picture loads but video is black or errors = DRM blocked inside a frame.</p>
+  <p>In VR: left stick moves, right stick snap-turns, A jumps to the sofa, B to the car. Flat view: drag on the room to look. Move: WASD / arrow keys or the pad. Results guide: a blank or "refused to connect" TV = Kayo blocks framing; sign-in loops = third-party cookies blocked; picture loads but video is black or errors = DRM blocked inside a frame.</p>
 </div>
 
 <div id="pad" aria-label="Move">
@@ -66,12 +66,18 @@ p{margin:8px 0;color:#bbb;font-size:13.5px}
 <script type="module">
 import * as THREE from 'three';
 import {CSS3DRenderer, CSS3DObject} from 'three/addons/renderers/CSS3DRenderer.js';
+import {VRButton} from 'three/addons/webxr/VRButton.js';
 {
 // ---------- renderers ----------
 const canvas = document.getElementById('gl');
 const gl = new THREE.WebGLRenderer({canvas, antialias:true});
 gl.setPixelRatio(Math.min(devicePixelRatio, 2));
 gl.toneMapping = THREE.ACESFilmicToneMapping;
+gl.xr.enabled = true;
+gl.xr.setReferenceSpaceType('local-floor');
+const vrBtn = VRButton.createButton(gl);
+vrBtn.style.cssText += ';left:auto;right:14px;bottom:auto;top:14px;transform:none';
+document.body.appendChild(vrBtn);
 const css = new CSS3DRenderer();
 document.getElementById('css').appendChild(css.domElement);
 
@@ -80,6 +86,7 @@ scene.background = new THREE.Color(0x07070a);
 scene.fog = new THREE.Fog(0x07070a, 20, 45);
 const cssScene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(70, 1, 0.05, 100);
+const rig = new THREE.Group(); rig.add(cam); scene.add(rig);
 
 // ---------- room blockout (metres) : 24 wide (x) x 18 deep (z) x 9 high ----------
 const W = 24, D = 18, H = 9, MZ = 4.2; // mezzanine floor height
@@ -160,6 +167,17 @@ tv.position.set(-W/2+.22, 2.15, 2);
 tv.rotation.y = Math.PI/2;
 cssScene.add(tv);
 box(.06, TVW*PY/PX+.08, TVW+.08, mat(0x050505), -W/2+.19, 2.15, 2);   // bezel
+// what the TV shows inside immersive VR (web pages can't be drawn there)
+{ const c = document.createElement('canvas'); c.width = 1024; c.height = 576; const x = c.getContext('2d');
+  x.fillStyle = '#0d0d10'; x.fillRect(0,0,1024,576); x.fillStyle = '#e23a2e'; x.fillRect(0,540,1024,36);
+  x.fillStyle = '#fff'; x.font = 'bold 54px system-ui,sans-serif'; x.textAlign = 'center';
+  x.fillText('Kayo test runs in the flat view', 512, 250);
+  x.font = '34px system-ui,sans-serif'; x.fillStyle = '#bbb';
+  x.fillText('Web pages can\'t be shown inside immersive VR.', 512, 320);
+  x.fillText('Exit VR to use the browser on this TV.', 512, 370);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const tvFace = new THREE.Mesh(new THREE.PlaneGeometry(TVW, TVW*PY/PX), new THREE.MeshBasicMaterial({map:t}));
+  tvFace.position.set(-W/2+.23, 2.15, 2); tvFace.rotation.y = Math.PI/2; scene.add(tvFace); }
 
 // ---------- camera control ----------
 let yaw = Math.PI/2, pitch = 0;      // facing -x (towards TV)
@@ -223,9 +241,44 @@ gl.setAnimationLoop(() => {
   if (k('d')||padHeld.has('r')) pos.addScaledVector(right, s);
   if (k('arrowleft')) yaw += 1.6*dt; if (k('arrowright')) yaw -= 1.6*dt;
   pos.x = Math.max(-W/2+.6, Math.min(W/2-.6, pos.x)); pos.z = Math.max(-D/2+.6, Math.min(D/2-.6, pos.z));
-  cam.position.copy(pos); cam.rotation.set(pitch, yaw, 0, 'YXZ');
+  if (gl.xr.isPresenting) { xrMove(dt); gl.render(scene, cam); return; }
+  rig.position.set(pos.x, 0, pos.z); rig.rotation.set(0, yaw, 0);
+  cam.position.set(0, pos.y, 0); cam.rotation.set(pitch, 0, 0);
   gl.render(scene, cam); css.render(cssScene, cam);
 });
+// ---------- VR locomotion: left stick moves (head-relative), right stick snap-turns, A = sofa, B = car ----------
+let snapReady = true, btnReady = true;
+const head = new THREE.Vector3(), dir = new THREE.Vector3();
+gl.xr.addEventListener('sessionstart', () => { rig.position.set(pos.x, 0, pos.z); rig.rotation.set(0, yaw, 0); cam.position.set(0,0,0); cam.rotation.set(0,0,0); document.getElementById('css').style.display = 'none'; });
+gl.xr.addEventListener('sessionend', () => { pos.x = rig.position.x; pos.z = rig.position.z; yaw = rig.rotation.y; document.getElementById('css').style.display = ''; resize(); });
+const jumpTo = (x, z, ry) => { rig.position.set(x, 0, z); rig.rotation.set(0, ry, 0); };
+function xrMove(dt) {
+  const ses = gl.xr.getSession(); if (!ses) return;
+  let anyBtn = false;
+  for (const src of ses.inputSources) {
+    const gp = src.gamepad; if (!gp) continue;
+    const ax = gp.axes[2] || 0, ay = gp.axes[3] || 0;
+    if (src.handedness === 'left' && Math.hypot(ax, ay) > .15) {
+      cam.getWorldDirection(dir); dir.y = 0; dir.normalize();
+      const rx = -dir.z, rz = dir.x;
+      rig.position.x += (dir.x * -ay + rx * ax) * 2.2 * dt;
+      rig.position.z += (dir.z * -ay + rz * ax) * 2.2 * dt;
+    }
+    if (src.handedness === 'right') {
+      if (Math.abs(ax) > .7 && snapReady) {
+        snapReady = false; cam.getWorldPosition(head);
+        const a = ax > 0 ? -Math.PI/6 : Math.PI/6, ox = rig.position.x - head.x, oz = rig.position.z - head.z;
+        rig.position.x = head.x + ox*Math.cos(a) + oz*Math.sin(a); rig.position.z = head.z - ox*Math.sin(a) + oz*Math.cos(a);
+        rig.rotation.y += a;
+      } else if (Math.abs(ax) < .3) snapReady = true;
+      const a = gp.buttons[4]?.pressed, b = gp.buttons[5]?.pressed;
+      if ((a || b) && btnReady) { btnReady = false; a ? jumpTo(-6.6, 2, Math.PI/2) : jumpTo(5, 4, Math.PI/4); }
+      anyBtn = anyBtn || a || b;
+    }
+  }
+  if (!anyBtn) btnReady = true;
+  rig.position.x = Math.max(-W/2+.6, Math.min(W/2-.6, rig.position.x)); rig.position.z = Math.max(-D/2+.6, Math.min(D/2-.6, rig.position.z));
+}
 seat(); load(url.value);
 }
 </script>

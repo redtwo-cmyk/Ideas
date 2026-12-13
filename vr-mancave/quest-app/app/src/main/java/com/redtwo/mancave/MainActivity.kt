@@ -61,7 +61,7 @@ class MainActivity : AppSystemActivity() {
   private val mz = 4.2f
 
   override fun registerFeatures(): List<SpatialFeature> =
-      listOf(VRFeature(this, LocomotionControls.LeftAndRight))
+      listOf(VRFeature(this, LocomotionControls.Right))   // right stick: Meta turn/teleport. Left stick: our smooth walk (onSceneTick)
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -139,16 +139,46 @@ class MainActivity : AppSystemActivity() {
       applyTvSize()
     }
     // B = jump to the sofa seat (facing the TV). Y = jump back to the entrance.
+    var held = 0
     for (e in Query.where { has(Controller.id) }.eval()) {
       val c = e.getComponent<Controller>()
       if (!c.isActive) continue
       val pressed = c.changedButtons and c.buttonState
       if (pressed and ButtonBits.ButtonB != 0) goSofa()
       if (pressed and ButtonBits.ButtonY != 0) goEntrance()
+      held = held or c.buttonState
     }
+    smoothWalk(held)
   }
 
   private var eastYaw = 90f
+  private var lastTick = 0L
+
+  /** Left stick walks in the direction you're looking (2 m/s), kept inside the room. */
+  private fun smoothWalk(buttons: Int) {
+    val now = System.nanoTime()
+    val dt = if (lastTick == 0L) 0f else ((now - lastTick) / 1e9f).coerceAtMost(0.05f)
+    lastTick = now
+    var fwd = 0f; var side = 0f
+    if (buttons and ButtonBits.ButtonThumbLU != 0) fwd += 1f
+    if (buttons and ButtonBits.ButtonThumbLD != 0) fwd -= 1f
+    if (buttons and ButtonBits.ButtonThumbLR != 0) side += 1f
+    if (buttons and ButtonBits.ButtonThumbLL != 0) side -= 1f
+    if ((fwd == 0f && side == 0f) || dt == 0f) return
+    val head = scene.getViewerPose()
+    val f = head.forward(); val rgt = head.right()
+    var mx = f.x * fwd + rgt.x * side
+    var mz = f.z * fwd + rgt.z * side
+    val len = kotlin.math.sqrt(mx * mx + mz * mz)
+    if (len < 1e-4f) return
+    mx /= len; mz /= len
+    val step = WALK_SPEED * dt
+    val o = scene.getViewOrigin()
+    // keep the head (not just the origin) inside the walls
+    val nx = (o.x + mx * step).coerceIn(-w / 2 + 0.4f - (head.t.x - o.x), w / 2 - 0.4f - (head.t.x - o.x))
+    val nz = (o.z + mz * step).coerceIn(-d / 2 + 0.4f - (head.t.z - o.z), d / 2 - 0.4f - (head.t.z - o.z))
+    scene.setViewOrigin(nx, o.y, nz, scene.getViewSceneRotation())
+  }
   private fun goSofa() { val s = p(4.3f, 0f, 9.5f); scene.setViewOrigin(s.x, 0f, s.z, eastYaw) }       // faces west (-X): same turn as a panel facing east
   private fun goEntrance() { val s = p(12f, 0f, 16f); scene.setViewOrigin(s.x, 0f, s.z) }               // faces north (+Z)
 
@@ -512,6 +542,7 @@ class MainActivity : AppSystemActivity() {
     const val TV_W = 3.0f
     const val TV_H = 1.78f
     val TV_SIZES = floatArrayOf(3.0f, 3.6f, 4.2f, 5.0f)
+    const val WALK_SPEED = 2.0f
     const val KAYO = "https://kayosports.com.au/"
   }
 }

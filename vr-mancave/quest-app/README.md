@@ -16,7 +16,7 @@ on a TV inside VR before building the rest.
 - Location permission (Kayo's Australia check) and DRM (Widevine) permission are granted to the TV.
 - In-VR keyboard floating in front of the sofa: tap a field on the TV (or the address bar), then type. "Next" jumps to the next field, Enter submits.
 - Fullscreen: the player's fullscreen button fills the whole TV with the video; "Exit fullscreen" (top right) returns.
-- Thumbsticks: teleport / move / turn (Meta's default locomotion). Point and pull the trigger to use the TV.
+- Left stick: smooth walk where you look (2 m/s). Right stick: Meta turn / teleport. Point and pull the trigger to use the TV.
 
 ## Install on the Quest (sideload)
 1. Turn on developer mode for the headset (Meta Horizon phone app → Devices → your headset →

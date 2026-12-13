@@ -582,13 +582,15 @@ def car_and_feature_lights():
         POINTS.append(((x, 6.0, 2.5), 60, (1.0, 0.9, 0.78), 0.5))
 
 
-def import_props(hide_for_bake=False):
+def import_props(only=None, decimate=None):
     """Import Meshy props at their app positions (for shadows/occlusion in the bake and previews)."""
     data = json.load(open(os.path.join(APP, "props.json")))
     bounds = data["bounds"]
     cache = {}
     for p in data["props"]:
         name = p["name"]
+        if only is not None and not only(p):
+            continue
         lo, hi = bounds.get(name, bounds["helmet"] if name.startswith("helmet") else bounds["trophy-cup"])
         k = p["height"] / (hi - lo)
         if name not in cache:
@@ -598,6 +600,11 @@ def import_props(hide_for_bake=False):
             meshes = [o for o in new if o.type == "MESH"]
             for o in new:
                 o.select_set(False)
+            if decimate:
+                for o in meshes:
+                    mod = o.modifiers.new("dec", "DECIMATE"); mod.ratio = decimate
+                    bpy.context.view_layer.objects.active = o
+                    bpy.ops.object.modifier_apply(modifier="dec")
             # make a single linked-dup template
             cache[name] = meshes
             src = meshes
@@ -863,7 +870,6 @@ def export():
     objs["mirror"] = mirror
     for g, ob in objs.items():
         export_obj(ob, os.path.join(out_dir, f"room-{g}.glb"), mirror_x=True)
-        export_obj(ob, os.path.join(out_dir, f"room-{g}-alt.glb"), mirror_x=False)
     export_car_mirror(out_dir)
 
 
@@ -898,6 +904,27 @@ def export_car_mirror(out_dir):
     print("exported car-mirror", flush=True)
 
 
+def export_merged(group, decimate):
+    """Join every prop of a 'merged' group (props.json) into one pre-placed GLB: one load, few draw calls."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    import_props(only=lambda p: p.get("merged") == group, decimate=decimate)
+    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in meshes:
+        o.data = o.data.copy()      # linked duplicates -> real copies before applying transforms
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.ops.object.join()
+    ob = bpy.context.view_layer.objects.active
+    ob.name = group
+    for o in list(bpy.data.objects):
+        if o is not ob:
+            bpy.data.objects.remove(o)
+    export_obj(ob, os.path.join(APP, "models", f"{group}.glb"), mirror_x=True)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     cmd = args[0] if args else "preview"
@@ -907,3 +934,6 @@ if __name__ == "__main__":
         bake(args[1:] or list(GROUPS), samples=int(os.environ.get("SAMPLES", "256")))
     elif cmd == "export":
         export()
+    elif cmd == "merge":
+        export_merged("helmets", 0.3)
+        export_merged("trophies", 0.5)

@@ -32,7 +32,9 @@ for (const g of ['mirror', 'floor', 'walls', 'mezz', 'fit', 'roof'])
 const data = await (await fetch(base + 'props.json')).json();
 const yawOf = f => f.startsWith('raw:') ? (+f.slice(4)) * Math.PI / 180 : { south: Math.PI, north: 0, east: -Math.PI / 2, west: Math.PI / 2 }[f];
 const cache = {};
+for (const g of ['helmets', 'trophies']) jobs.push(load(`${base}models/${g}.glb`).then(s => scene.add(s)));
 for (const p of data.props) {
+  if (p.merged) continue;
   const b = data.bounds[p.name] || data.bounds[p.name.startsWith('helmet') ? 'helmet' : 'trophy-cup'];
   const k = p.height / (b[1] - b[0]);
   const add = (name, y, mirrored) => {

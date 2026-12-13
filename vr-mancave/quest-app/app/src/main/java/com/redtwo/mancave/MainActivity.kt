@@ -46,6 +46,7 @@ import com.meta.spatial.toolkit.Light
 import com.meta.spatial.toolkit.LightType
 import com.meta.spatial.runtime.AlphaMode
 import com.meta.spatial.toolkit.UIPanelSettings
+import com.meta.spatial.toolkit.Visible
 import com.meta.spatial.toolkit.ViewPanelRegistration
 import com.meta.spatial.vr.LocomotionControls
 import com.meta.spatial.vr.VRFeature
@@ -91,8 +92,8 @@ class MainActivity : AppSystemActivity() {
               { _, ctx -> buildKeyboard(ctx) },
               {
                 UIPanelSettings(
-                    shape = QuadShapeOptions(width = 1.1f, height = 0.46f),
-                    display = DpDisplayOptions(width = 1100f, height = 460f),
+                    shape = QuadShapeOptions(width = 1.0f, height = 0.5f),
+                    display = DpDisplayOptions(width = 1100f, height = 550f),
                 )
               },
           ))
@@ -111,14 +112,15 @@ class MainActivity : AppSystemActivity() {
     // SDK's own maths so we don't depend on the handedness convention.
     val probe = Quaternion(0f, 90f, 0f) * Vector3(0f, 0f, -1f)
     eastYaw = if (probe.x > 0f) 90f else -90f
-    mirrorX = getPreferences(MODE_PRIVATE).getBoolean("mirrorX", true)
     buildWorld()
+    // Our own movement: left stick walks, right stick turns smoothly. The SDK's snap turn / teleport is off.
+    systemManager.findSystem<com.meta.spatial.vr.LocomotionSystem>().enableLocomotion(false)
     // TV on the west wall (faces east, towards the sofa). Plan point x 0.14, z 9.5, centre 1.9 m high.
     tvEntity = Entity.create(listOf(Panel(R.id.tv_panel), Transform(Pose(p(0.16f, 1.9f, 9.5f), Quaternion(0f, eastYaw, 0f)))))
     tvSize = getPreferences(MODE_PRIVATE).getInt("tvSize", 0).coerceIn(0, TV_SIZES.size - 1)
     applyTvSize()
     // Keyboard floats between the sofa and the coffee table, facing the seat.
-    Entity.create(listOf(Panel(R.id.keyboard_panel), Transform(Pose(p(3.55f, 0.95f, 9.5f), Quaternion(0f, eastYaw, 0f)))))
+    keyboardEntity = Entity.create(listOf(Panel(R.id.keyboard_panel), Visible(false), Transform(Pose(p(3.55f, 0.95f, 9.5f), Quaternion(0f, eastYaw, 0f)))))
     goEntrance()
   }
 
@@ -145,6 +147,7 @@ class MainActivity : AppSystemActivity() {
 
   override fun onSceneTick() {
     super.onSceneTick()
+    if (keyboardPending) { keyboardPending = false; applyKeyboard() }
     if (tvSizePending) {
       tvSizePending = false
       tvSize = (tvSize + 1) % TV_SIZES.size
@@ -160,10 +163,36 @@ class MainActivity : AppSystemActivity() {
       if (pressed and ButtonBits.ButtonB != 0) goSofa()
       if (pressed and ButtonBits.ButtonY != 0) goEntrance()
       if (pressed and ButtonBits.ButtonA != 0) cycleLightLevel()
-      if (pressed and ButtonBits.ButtonX != 0) toggleMirror()
       held = held or c.buttonState
     }
     smoothWalk(held)
+    smoothTurn(held)
+  }
+
+  private var viewYaw = 0f      // our record of the view rotation (we are the only ones who change it)
+  private var lastTurnTick = 0L
+
+  /** Right stick left/right turns smoothly around your head (not around the play-space centre). */
+  private fun smoothTurn(buttons: Int) {
+    val now = System.nanoTime()
+    val dt = if (lastTurnTick == 0L) 0f else ((now - lastTurnTick) / 1e9f).coerceAtMost(0.05f)
+    lastTurnTick = now
+    var dir = 0f
+    if (buttons and ButtonBits.ButtonThumbRR != 0) dir += 1f
+    if (buttons and ButtonBits.ButtonThumbRL != 0) dir -= 1f
+    if (dir == 0f || dt == 0f) return
+    val head = scene.getViewerPose()
+    val f = head.forward(); val r = head.right()
+    // which sign of rotation turns the view towards your right? (avoids relying on the SDK's handedness)
+    val probe = Quaternion(0f, 1f, 0f) * Vector3(f.x, 0f, f.z)
+    val sign = if (probe.x * r.x + probe.z * r.z > 0f) 1f else -1f
+    val delta = dir * sign * TURN_SPEED * dt
+    // keep the head where it is: rotate the origin around it
+    val o = scene.getViewOrigin()
+    val off = Vector3(o.x - head.t.x, 0f, o.z - head.t.z)
+    val rot = Quaternion(0f, delta, 0f) * off
+    viewYaw += delta
+    scene.setViewOrigin(head.t.x + rot.x, o.y, head.t.z + rot.z, viewYaw)
   }
 
   private var eastYaw = 90f
@@ -196,8 +225,8 @@ class MainActivity : AppSystemActivity() {
     // every frame, which twisted the view against your head (v0.9 bug).
     scene.setViewOrigin(nx, o.y, nz)
   }
-  private fun goSofa() { val s = p(4.3f, 0f, 9.5f); scene.setViewOrigin(s.x, 0f, s.z, eastYaw) }       // faces west (-X): same turn as a panel facing east
-  private fun goEntrance() { val s = p(12f, 0f, 16f); scene.setViewOrigin(s.x, 0f, s.z) }               // faces north (+Z)
+  private fun goSofa() { val s = p(4.3f, 0f, 9.5f); viewYaw = eastYaw; scene.setViewOrigin(s.x, 0f, s.z, eastYaw) }       // faces west (-X): same turn as a panel facing east
+  private fun goEntrance() { val s = p(12f, 0f, 16f); viewYaw = 0f; scene.setViewOrigin(s.x, 0f, s.z, 0f) }               // faces north (+Z)
 
   // ---------------------------------------------------------------- the room
   // Plan coordinates (PLAN.md): x 0..24 west->east, z 0..18 north->south, metres.
@@ -220,19 +249,17 @@ class MainActivity : AppSystemActivity() {
    * floor (glossy, slightly see-through), walls, mezzanine, fitted joinery, roof. Under the floor sits a mirrored,
    * blurred copy of the room ("room-mirror"), which shows through the floor as its reflection.
    *
-   * mirrorX: the SDK converts glTF into its left-handed space; we believe it mirrors X, so the default GLBs are
-   * pre-mirrored. If the room comes out back to front, X swaps to the "-alt" set (and remembers it).
+   * The SDK converts glTF into its left-handed space by mirroring X, so the room GLBs are exported pre-mirrored
+   * (confirmed on the headset in v0.11).
    */
-  private var mirrorX = true
   private val sceneEntities = mutableListOf<Entity>()
 
   private fun buildWorld() {
     sceneEntities.forEach { it.destroy() }
     sceneEntities.clear()
     lights.clear(); glows.clear()
-    val sfx = if (mirrorX) "" else "-alt"
     for (g in listOf("mirror", "floor", "walls", "mezz", "fit", "roof")) {
-      val parts = mutableListOf<ComponentBase>(Mesh(Uri.parse("apk:///models/room-$g$sfx.glb")), Transform(Pose(Vector3(0f, 0f, 0f))))
+      val parts = mutableListOf<ComponentBase>(Mesh(Uri.parse("apk:///models/room-$g.glb")), Transform(Pose(Vector3(0f, 0f, 0f))))
       if (g == "floor") parts.add(SupportsLocomotion())
       sceneEntities += Entity.create(parts)
     }
@@ -264,12 +291,16 @@ class MainActivity : AppSystemActivity() {
     val j = org.json.JSONObject(assets.open("props.json").bufferedReader().readText())
     val bounds = j.getJSONObject("bounds")
     val arr = j.getJSONArray("props")
+    // helmets and trophies are pre-placed, decimated and merged into one model each (one load, few draw calls)
+    for (g in listOf("helmets", "trophies"))
+      sceneEntities += Entity.create(listOf(Mesh(Uri.parse("apk:///models/$g.glb")), Transform(Pose(Vector3(0f, 0f, 0f)))))
     for (i in 0 until arr.length()) {
       val o = arr.getJSONObject(i)
+      if (o.has("merged")) continue
       val name = o.getString("name")
       val b = bounds.optJSONArray(name) ?: bounds.getJSONArray(if (name.startsWith("helmet")) "helmet" else "trophy-cup")
       val f = o.getString("face")
-      val yaw = if (f.startsWith("raw:")) rawYaw(name, f.substring(4).toFloat()) else face(f)
+      val yaw = if (f.startsWith("raw:")) f.substring(4).toFloat() else face(f)
       prop(name, o.getDouble("x").toFloat(), o.getDouble("z").toFloat(), o.getDouble("floorY").toFloat(),
           o.getDouble("height").toFloat(), yaw, b.getDouble(0).toFloat(), b.getDouble(1).toFloat())
       if (name == "car") {   // its reflection under the glossy floor (pre-mirrored, self-lit copy)
@@ -278,9 +309,6 @@ class MainActivity : AppSystemActivity() {
       }
     }
   }
-
-  /** Models placed by raw angle were tuned for the X-mirror conversion; the sim rig needs a half turn otherwise. */
-  private fun rawYaw(name: String, v: Float) = if (!mirrorX && name == "sim-rig") v + 180f else v
 
   /**
    * Facing directions in the plan. On the headset a Meshy model's front (glTF +Z) lands on scene +Z, i.e. the
@@ -342,13 +370,6 @@ class MainActivity : AppSystemActivity() {
     for ((e, c) in glows) { val m = e.getComponent<Material>(); m.baseColor = Color4(c[0] * kg, c[1] * kg, c[2] * kg, 1f); e.setComponent(m) }
   }
 
-  /** X swaps between the two room orientations (see mirrorX). */
-  private fun toggleMirror() {
-    mirrorX = !mirrorX
-    getPreferences(MODE_PRIVATE).edit().putBoolean("mirrorX", mirrorX).apply()
-    buildWorld()
-  }
-
   private fun buildLights() {
     val down = Vector3(0f, -1f, 0f)
     val wr = 1f; val wg = 0.78f; val wb = 0.52f
@@ -406,8 +427,8 @@ class MainActivity : AppSystemActivity() {
     web.setOnTouchListener { _, _ -> typeIntoUrl = false; false }
     val url = EditText(ctx).also { urlBox = it }.apply {
       showSoftInputOnFocus = false
-      setOnFocusChangeListener { _, f -> if (f) typeIntoUrl = true }
-      setOnClickListener { typeIntoUrl = true }
+      setOnFocusChangeListener { _, f -> if (f) { typeIntoUrl = true; keyboardShow = true; keyboardPending = true } }
+      setOnClickListener { typeIntoUrl = true; keyboardShow = true; keyboardPending = true }
       setSingleLine(); textSize = 22f; setTextColor(Color.WHITE); setHintTextColor(Color.GRAY)
       hint = "Address"; imeOptions = EditorInfo.IME_ACTION_GO
       setOnEditorActionListener { v, action, ev ->
@@ -423,6 +444,7 @@ class MainActivity : AppSystemActivity() {
     bar.addView(btn("Sign in") { web.loadUrl("https://kayosports.com.au/login") })
     bar.addView(btn("YouTube") { web.loadUrl("https://m.youtube.com/") })
     bar.addView(btn("Size") { tvSizePending = true })
+    bar.addView(btn("⌨") { keyboardShow = !keyboardShow; keyboardPending = true })
     bar.addView(url, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
     bar.addView(btn("Go") { web.loadUrl(fix(url.text.toString())) })
 
@@ -450,6 +472,14 @@ class MainActivity : AppSystemActivity() {
           "getHighEntropyValues:()=>Promise.resolve({brands:b,mobile:false,platform:'Linux',platformVersion:'6.0.0',architecture:'x86',model:''})," +
           "toJSON:()=>({brands:b,mobile:false,platform:'Linux'})})});}}catch(e){}",
           setOf("*"))
+    }
+    // When a text box on the page gets focus, bring the keyboard over.
+    web.addJavascriptInterface(PageBridge(), "MCBridge")
+    if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) {
+      androidx.webkit.WebViewCompat.addDocumentStartJavaScript(web,
+          "document.addEventListener('focusin',function(e){var t=e.composedPath?e.composedPath()[0]:e.target;" +
+          "if(t&&(t.isContentEditable||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&!/^(button|submit|checkbox|radio|range|color|file|image|reset)$/i.test(t.type))))" +
+          "{try{MCBridge.textFocus()}catch(x){}}},true);", setOf("*"))
     }
     web.webViewClient = object : WebViewClient() {
       override fun onPageFinished(view: WebView, u: String) { url.setText(u) }
@@ -496,45 +526,129 @@ class MainActivity : AppSystemActivity() {
 
   private var shift = false
   private val letterKeys = mutableListOf<Button>()
+  private var preview: android.widget.TextView? = null
+
+  private fun keyBg(ctx: Context, base: Int) = android.graphics.drawable.StateListDrawable().apply {
+    fun shape(c: Int) = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 14f; setColor(c) }
+    addState(intArrayOf(android.R.attr.state_pressed), shape(Color.rgb(200, 40, 30)))
+    addState(intArrayOf(android.R.attr.state_hovered), shape(Color.rgb(90, 90, 98)))
+    addState(intArrayOf(), shape(base))
+  }
 
   private fun buildKeyboard(ctx: Context): View {
     val root = LinearLayout(ctx).apply {
-      orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.rgb(18, 18, 20)); setPadding(8, 8, 8, 8)
+      orientation = LinearLayout.VERTICAL; setPadding(14, 12, 14, 14)
+      background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 28f; setColor(Color.argb(235, 14, 14, 16)) }
     }
+    // what you're typing (passwords shown as dots), plus a hide button
+    val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+    preview = android.widget.TextView(ctx).apply {
+      textSize = 24f; setTextColor(Color.WHITE); setPadding(18, 0, 18, 0); isSingleLine = true
+      ellipsize = android.text.TextUtils.TruncateAt.START; text = "Tap a box on the TV, then type"
+      background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 12f; setColor(Color.rgb(34, 34, 38)) }
+      gravity = Gravity.CENTER_VERTICAL
+    }
+    top.addView(preview, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply { setMargins(4, 4, 8, 4) })
+    top.addView(Button(ctx).apply {
+      text = "Hide ✕"; textSize = 20f; isAllCaps = false; setTextColor(Color.WHITE); background = keyBg(ctx, Color.rgb(60, 60, 66))
+      setOnClickListener { keyboardShow = false; keyboardPending = true }
+    }, LinearLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT).apply { setMargins(4, 4, 4, 4) })
+    root.addView(top, LinearLayout.LayoutParams(MATCH_PARENT, 0, 0.9f))
     val rows = listOf(
-        "! # $ % & * ( ) + = ? / : ; '",
-        "1 2 3 4 5 6 7 8 9 0",
-        "q w e r t y u i o p",
-        "a s d f g h j k l @",
-        "SHIFT z x c v b n m . BACK",
-        "TAB , _ - SPACE .com.au .com ENTER",
+        "1 2 3 4 5 6 7 8 9 0 BACK",
+        "q w e r t y u i o p @",
+        "a s d f g h j k l ENTER",
+        "SHIFT z x c v b n m . -",
+        "SYM _ SPACE .com .com.au TAB",
     )
     for (row in rows) {
       val line = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
       for (k in row.split(" ")) {
-        val weight = when (k) { "SPACE" -> 4f; "SHIFT", "BACK", "ENTER", "TAB", ".com.au" -> 1.6f; else -> 1f }
-        val label = when (k) { "SHIFT" -> "⇧"; "BACK" -> "⌫"; "ENTER" -> "⏎ Enter"; "TAB" -> "Next"; "SPACE" -> "space"; else -> k }
+        val weight = when (k) { "SPACE" -> 4.2f; "ENTER" -> 1.9f; "SHIFT", "BACK", "TAB", ".com.au", "SYM" -> 1.5f; ".com" -> 1.3f; else -> 1f }
+        val label = when (k) { "SHIFT" -> "⇧"; "BACK" -> "⌫"; "ENTER" -> "Enter ⏎"; "TAB" -> "Next ⇥"; "SPACE" -> ""; "SYM" -> "#+="; else -> k }
+        val special = k.length > 1
         val b = Button(ctx).apply {
-          text = label; textSize = 22f; isAllCaps = false; setPadding(0, 0, 0, 0)
+          text = label; textSize = if (special) 22f else 28f; isAllCaps = false; setPadding(0, 0, 0, 0)
+          setTextColor(Color.WHITE)
+          background = keyBg(ctx, when (k) { "ENTER" -> Color.rgb(170, 30, 24); else -> if (special) Color.rgb(52, 52, 58) else Color.rgb(36, 36, 41) })
           setOnClickListener { press(k) }
         }
-        if (k.length == 1 && k[0].isLetter()) letterKeys.add(b)
-        line.addView(b, LinearLayout.LayoutParams(0, MATCH_PARENT, weight).apply { setMargins(3, 3, 3, 3) })
+        if (k.length == 1) letterKeys.add(b)
+        line.addView(b, LinearLayout.LayoutParams(0, MATCH_PARENT, weight).apply { setMargins(5, 5, 5, 5) })
       }
       root.addView(line, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
     }
     return root
   }
 
+  private var symbols = false
+  private val SYM_MAP = mapOf("q" to "!", "w" to "#", "e" to "$", "r" to "%", "t" to "&", "y" to "*", "u" to "(", "i" to ")", "o" to "+",
+      "p" to "=", "a" to "?", "s" to "/", "d" to ":", "f" to ";", "g" to "'", "h" to "\"", "j" to ",", "k" to "<", "l" to ">",
+      "z" to "[", "x" to "]", "c" to "{", "v" to "}", "b" to "~", "n" to "^", "m" to "|")
+
+  private fun relabel() {
+    for (b in letterKeys) {
+      val base = b.tag as? String ?: b.text.toString().lowercase().also { b.tag = it }
+      b.text = when {
+        symbols && SYM_MAP.containsKey(base) -> SYM_MAP[base]
+        shift && base[0].isLetter() -> base.uppercase()
+        else -> base
+      }
+    }
+  }
+
+  /** Ask the page what's in the focused box and show it on the keyboard. */
+  private fun refreshPreview() {
+    val u = urlBox
+    if (typeIntoUrl && u != null) { preview?.text = u.text.toString(); return }
+    web?.evaluateJavascript("(function(){var e=document.activeElement;while(e&&e.shadowRoot&&e.shadowRoot.activeElement)e=e.shadowRoot.activeElement;" +
+        "if(!e||!('value' in e))return '';return (e.type==='password'?'•'.repeat(e.value.length):e.value);})()") { v ->
+      preview?.text = try { org.json.JSONArray("[$v]").getString(0) } catch (x: Exception) { "" }
+    }
+  }
+
+  // ---- show / hide: the keyboard comes to you (in front, below eye level) when a text box is tapped
+  @Volatile private var keyboardPending = false
+  @Volatile private var keyboardShow = false
+  private var keyboardEntity: Entity? = null
+
+  inner class PageBridge {
+    @android.webkit.JavascriptInterface fun textFocus() { keyboardShow = true; keyboardPending = true }
+  }
+
+  private fun applyKeyboard() {
+    val e = keyboardEntity ?: return
+    if (!keyboardShow) { e.setComponent(Visible(false)); return }
+    val head = scene.getViewerPose()
+    val f = head.forward()
+    val len = kotlin.math.sqrt(f.x * f.x + f.z * f.z).coerceAtLeast(1e-3f)
+    val fx = f.x / len; val fz = f.z / len
+    // panel front is -Z at yaw 0: pick the yaw that turns it to face back at you
+    var best = 0f; var bestDot = -2f
+    for (a in 0 until 360 step 3) {
+      val v = Quaternion(0f, a.toFloat(), 0f) * Vector3(0f, 0f, -1f)
+      val dot = -(v.x * fx + v.z * fz)
+      if (dot > bestDot) { bestDot = dot; best = a.toFloat() }
+    }
+    val pos = Vector3(head.t.x + fx * 0.62f, (head.t.y - 0.42f).coerceAtLeast(0.6f), head.t.z + fz * 0.62f)
+    e.setComponents(listOf(Visible(true), Transform(Pose(pos, Quaternion(0f, best, 0f)))))
+    refreshPreview()
+  }
+
   private fun press(k: String) {
     when (k) {
-      "SHIFT" -> { shift = !shift; for (b in letterKeys) b.text = if (shift) b.text.toString().uppercase() else b.text.toString().lowercase() }
+      "SHIFT" -> { shift = !shift; relabel() }
+      "SYM" -> { symbols = !symbols; relabel() }
       "BACK" -> backspace()
       "ENTER" -> enter()
       "TAB" -> js("(function(){var f=[...document.querySelectorAll('input,select,textarea,button')].filter(e=>!e.disabled&&e.offsetParent);var i=f.indexOf(document.activeElement);if(f[i+1])f[i+1].focus();})()")
       "SPACE" -> type(" ")
-      else -> { type(if (shift && k.length == 1) k.uppercase() else k); if (shift) press("SHIFT") }
+      else -> {
+        val t = when { symbols && SYM_MAP.containsKey(k) -> SYM_MAP.getValue(k); shift && k.length == 1 -> k.uppercase(); else -> k }
+        type(t); if (shift) press("SHIFT")
+      }
     }
+    web?.postDelayed({ refreshPreview() }, 60)
   }
 
   private fun type(t: String) {
@@ -582,6 +696,7 @@ class MainActivity : AppSystemActivity() {
     const val TV_H = 1.78f
     val TV_SIZES = floatArrayOf(3.0f, 3.6f, 4.2f, 5.0f)
     const val WALK_SPEED = 2.0f
+    const val TURN_SPEED = 100f      // degrees per second
     val LIGHT_LEVELS = floatArrayOf(0.5f, 1f, 1.8f, 3f)   // A button cycles these
     const val KAYO = "https://kayosports.com.au/"
   }

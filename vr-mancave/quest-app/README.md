@@ -17,20 +17,23 @@ on a TV inside VR before building the rest.
   Glass (balustrade, cabinets, suit case) is real-time translucent. Real-time lamps light the Meshy props.
   Textures: Poly Haven (CC0) walnut veneer, black painted planks, box-profile sheet, concrete, plaster.
 - Prop layout lives in `app/src/main/assets/props.json`, shared by the app and the Blender bake (shadows).
-- **A** cycles the prop light level (0.5× / 1× / 1.8× / 3×). **X** swaps the room's orientation if it ever
-  loads back to front (see "Orientation" below). Both are remembered.
+- **A** cycles the prop light level (0.5× / 1× / 1.8× / 3×, remembered).
+- Helmets and trophies are decimated and merged into one model each (`helmets.glb`, `trophies.glb`,
+  `blender/build_room.py merge`) – 25 helmets went from 150k triangles / 25 objects to 45k / 9 draw calls.
 - You start at the entrance (south, facing north). **B** = jump to the sofa seat facing the TV,
   **Y** = back to the entrance.
 - TV on the west wall with a toolbar: Back, Reload, Kayo, Sign in, YouTube, Size (3.0 / 3.6 / 4.2 / 5.0 m, remembered), address bar.
 - Location permission (Kayo's Australia check) and DRM (Widevine) permission are granted to the TV.
-- In-VR keyboard floating in front of the sofa: tap a field on the TV (or the address bar), then type. "Next" jumps to the next field, Enter submits.
+- In-VR keyboard: tap a text box on the TV (or the address bar) and it appears in front of you; ⌨ on the TV toolbar
+  also toggles it. It shows what you've typed (passwords as dots). ⇧ shift, #+= symbols, Next ⇥ jumps to the next
+  field, Enter submits, Hide ✕ puts it away.
 - Fullscreen: the player's fullscreen button fills the whole TV with the video; "Exit fullscreen" (top right) returns.
-- Left stick: smooth walk where you look (2 m/s). Right stick: Meta turn / teleport. Point and pull the trigger to use the TV.
+- Left stick: smooth walk where you look (2 m/s). Right stick left/right: smooth turn around your head (100°/s).
+  (The SDK's snap turn / teleport is switched off.) Point and pull the trigger to use the TV.
 
 ## Orientation
-The SDK converts glTF models into its left-handed space. We ship the room pre-mirrored for an X-axis
-conversion (which matches how the Meshy props turned out). If the TV isn't on the lounge's feature wall or
-the room looks back to front, press **X** once.
+The SDK converts glTF into its left-handed space by mirroring X, so the room GLBs are exported pre-mirrored
+(confirmed on the headset in v0.11).
 
 ## Rebuilding the room (Blender)
 ```bash

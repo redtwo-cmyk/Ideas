@@ -76,7 +76,8 @@
    "z": 6.5,
    "floorY": 1.0,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-1",
@@ -84,7 +85,8 @@
    "z": 7.18,
    "floorY": 1.0,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-2",
@@ -92,7 +94,8 @@
    "z": 7.86,
    "floorY": 1.0,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-3",
@@ -100,7 +103,8 @@
    "z": 8.54,
    "floorY": 1.0,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-4",
@@ -108,7 +112,8 @@
    "z": 9.22,
    "floorY": 1.0,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-5",
@@ -116,7 +121,8 @@
    "z": 6.84,
    "floorY": 1.55,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-6",
@@ -124,7 +130,8 @@
    "z": 7.52,
    "floorY": 1.55,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-7",
@@ -132,7 +139,8 @@
    "z": 8.2,
    "floorY": 1.55,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-8",
@@ -140,7 +148,8 @@
    "z": 8.88,
    "floorY": 1.55,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet",
@@ -148,7 +157,8 @@
    "z": 9.56,
    "floorY": 1.55,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-1",
@@ -156,7 +166,8 @@
    "z": 6.5,
    "floorY": 2.1,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-2",
@@ -164,7 +175,8 @@
    "z": 7.18,
    "floorY": 2.1,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-3",
@@ -172,7 +184,8 @@
    "z": 7.86,
    "floorY": 2.1,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-4",
@@ -180,7 +193,8 @@
    "z": 8.54,
    "floorY": 2.1,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-5",
@@ -188,7 +202,8 @@
    "z": 9.22,
    "floorY": 2.1,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-6",
@@ -196,7 +211,8 @@
    "z": 6.84,
    "floorY": 2.65,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-7",
@@ -204,7 +220,8 @@
    "z": 7.52,
    "floorY": 2.65,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-8",
@@ -212,7 +229,8 @@
    "z": 8.2,
    "floorY": 2.65,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet",
@@ -220,7 +238,8 @@
    "z": 8.88,
    "floorY": 2.65,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-1",
@@ -228,7 +247,8 @@
    "z": 9.56,
    "floorY": 2.65,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-2",
@@ -236,7 +256,8 @@
    "z": 6.5,
    "floorY": 3.2,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-3",
@@ -244,7 +265,8 @@
    "z": 7.18,
    "floorY": 3.2,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-4",
@@ -252,7 +274,8 @@
    "z": 7.86,
    "floorY": 3.2,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-5",
@@ -260,7 +283,8 @@
    "z": 8.54,
    "floorY": 3.2,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "helmet-livery-6",
@@ -268,7 +292,8 @@
    "z": 9.22,
    "floorY": 3.2,
    "height": 0.3,
-   "face": "west"
+   "face": "west",
+   "merged": "helmets"
   },
   {
    "name": "race-suit",
@@ -404,7 +429,8 @@
    "z": 0.5,
    "floorY": 0.15,
    "height": 0.36,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-plate",
@@ -412,7 +438,8 @@
    "z": 0.5,
    "floorY": 0.15,
    "height": 0.28,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-figure",
@@ -420,7 +447,8 @@
    "z": 0.5,
    "floorY": 0.72,
    "height": 0.4,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-cup",
@@ -428,7 +456,8 @@
    "z": 0.5,
    "floorY": 0.72,
    "height": 0.36,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-plate",
@@ -436,7 +465,8 @@
    "z": 0.5,
    "floorY": 1.22,
    "height": 0.28,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-figure",
@@ -444,7 +474,8 @@
    "z": 0.5,
    "floorY": 1.22,
    "height": 0.4,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-cup",
@@ -452,7 +483,8 @@
    "z": 0.5,
    "floorY": 1.72,
    "height": 0.36,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-plate",
@@ -460,7 +492,8 @@
    "z": 0.5,
    "floorY": 1.72,
    "height": 0.28,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-figure",
@@ -468,7 +501,8 @@
    "z": 0.5,
    "floorY": 0.15,
    "height": 0.4,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-cup",
@@ -476,7 +510,8 @@
    "z": 0.5,
    "floorY": 0.15,
    "height": 0.36,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-plate",
@@ -484,7 +519,8 @@
    "z": 0.5,
    "floorY": 0.72,
    "height": 0.28,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-figure",
@@ -492,7 +528,8 @@
    "z": 0.5,
    "floorY": 0.72,
    "height": 0.4,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-cup",
@@ -500,7 +537,8 @@
    "z": 0.5,
    "floorY": 1.22,
    "height": 0.36,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-plate",
@@ -508,7 +546,8 @@
    "z": 0.5,
    "floorY": 1.22,
    "height": 0.28,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-figure",
@@ -516,7 +555,8 @@
    "z": 0.5,
    "floorY": 1.72,
    "height": 0.4,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   },
   {
    "name": "trophy-cup",
@@ -524,7 +564,8 @@
    "z": 0.5,
    "floorY": 1.72,
    "height": 0.36,
-   "face": "south"
+   "face": "south",
+   "merged": "trophies"
   }
  ]
 }

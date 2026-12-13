@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Westgold Racing · A Supercars partnership proposal</title>
+<meta name="description" content="An internal proposal for a Westgold Supercars sponsorship built around recruitment, employee engagement and national brand recognition. A concept by Chris, not an official Westgold publication.">
+<meta name="claude:search" content="A scroll-driven proposal site for a Westgold Supercars sponsorship. A 3D Westgold-liveried Camaro Supercar drives a blueprint version of a Gold Coast street-circuit chicane and the right-hander after it as you scroll, while the business case unfolds: recruitment, national reach, eastern-states markets, employee pride, investors, suppliers, an illustrative break-even and a 12-month pilot.">
+<meta property="og:title" content="Westgold Racing · A Supercars partnership proposal"><meta property="og:image" content="assets/og-hero.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a confident internal pitch, plain-spoken and honest about the caveats.
+   IDEA: the business case laid out as a lap of a street circuit, drawn as an engineering blueprint.
+   PICTURE: the liveried car, live in 3D, driving a blueprint of a Gold Coast chicane and the corner after it.
+   COLOUR and TYPE: blueprint navy, drafting white, Westgold metallic gold; Archivo (expanded) + IBM Plex Sans/Mono.
+   LAYOUT: the track along the bottom of the screen, the argument in pinned drawing-sheet panels above it. */
+:root{
+  --navy:#0E1B2E;--navy-2:#132640;--navy-3:#1A3152;--line:#9CC3E6;--line-soft:#9cc3e633;--ink:#EEF3F8;--ink-soft:#A9BACB;
+  --gold:#C9A24B;--gold-2:#E2C27A;--olive:#7C8A4A;--red:#C8423A;
+  --display:"Archivo",system-ui,sans-serif;--text:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+  --gut:clamp(18px,3.6vw,56px);--ease:cubic-bezier(.22,.8,.24,1)
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--navy);color:var(--ink);font-family:var(--text);overflow-x:clip}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 900ms var(--ease)}
+.ready #cv{opacity:1}
+.load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;z-index:30;font:500 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);transition:opacity 500ms}
+.load .bar{width:200px;height:2px;background:#ffffff1f;overflow:hidden}.load .bar i{display:block;height:100%;background:var(--gold);transform-origin:left;transform:scaleX(0);transition:transform 200ms}
+.ready .load{opacity:0;pointer-events:none}
+/* masthead + title block */
+.mast{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:clamp(12px,2vw,22px) var(--gut);pointer-events:none}
+.mast::before{content:"";position:absolute;z-index:-1;inset:0 0 auto 0;height:clamp(70px,11vh,104px);background:linear-gradient(180deg,#0e1b2ef2,#0e1b2eb0 60%,transparent);pointer-events:none}
+.brand{font:800 15px/1 var(--display);font-stretch:125%;letter-spacing:.08em;color:var(--ink);text-decoration:none;pointer-events:auto}
+.brand b{color:var(--gold);font-weight:800}
+.brand small{display:block;margin-top:6px;font:500 10px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-stretch:100%}
+/* the lap map: a small drawing of the circuit section, doubling as navigation */
+.lap{pointer-events:auto;width:228px;border:1px solid var(--line-soft);background:#0e1b2ecc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:10px 12px 10px}
+.lap h2{margin:0 0 6px;display:flex;justify-content:space-between;font:500 9.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+.lap h2 b{color:var(--gold);font-weight:600}
+.lap svg{display:block;width:100%;height:auto}
+.lap .now{margin-top:6px;font:600 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);min-height:1.2em}
+.lap button{all:unset;cursor:pointer}
+.lap button:focus-visible circle{stroke:var(--gold-2);stroke-width:3}
+/* the argument */
+main{position:relative;z-index:5}
+.sec{position:relative;min-height:170vh;padding:0 var(--gut)}
+.sec--tall{min-height:260vh}
+.panel{position:sticky;top:clamp(84px,13vh,128px);width:min(36rem,42vw);margin-left:auto;padding:clamp(20px,2.2vw,30px);background:linear-gradient(180deg,#0e1b2ee8,#0e1b2ed4);border:1px solid var(--line-soft);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transform:translateY(16px);transition:opacity 600ms var(--ease),transform 600ms var(--ease)}
+.panel.in{opacity:1;transform:none}
+.panel::before,.panel::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--gold);pointer-events:none}
+.panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0}.panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.tagline{display:flex;gap:10px;align-items:center;margin:0 0 14px;font:500 10.5px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-2)}
+.tagline::before{content:"";width:22px;height:1px;background:currentColor}
+h1,h2.h{font-family:var(--display);font-stretch:118%;font-weight:800;letter-spacing:-.01em;line-height:.98;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,1.4rem + 4.4vw,5.6rem);text-transform:uppercase}
+h1 span{display:block;font-stretch:100%;font-weight:400;font-size:.42em;letter-spacing:0;text-transform:none;color:var(--gold-2);margin-top:.35em}
+h2.h{font-size:clamp(1.65rem,1.1rem + 1.7vw,2.6rem)}
+h2.h em{font-style:normal;color:var(--gold-2)}
+p{margin:14px 0 0;font:400 clamp(15px,.92rem + .18vw,17px)/1.6 var(--text);color:var(--ink-soft);text-wrap:pretty;max-width:60ch}
+p strong{color:var(--ink);font-weight:600}
+.lede{color:var(--ink)}
+.fine{font:400 12px/1.5 var(--mono);color:#8DA2B8;letter-spacing:.02em}
+blockquote{margin:0;font:600 clamp(1.35rem,1rem + 1.2vw,2rem)/1.2 var(--display);font-stretch:105%;color:var(--ink);text-wrap:balance}
+blockquote::before{content:"“";color:var(--gold)}blockquote::after{content:"”";color:var(--gold)}
+.spec{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line-soft)}
+.spec li{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line-soft);font:500 14.5px/1.3 var(--text);color:var(--ink)}
+.spec li:nth-child(odd){padding-right:14px}
+.spec li::before{content:"";flex:none;width:6px;height:6px;background:var(--gold);transform:rotate(45deg) translateY(-2px)}
+.ads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.ad{padding:14px;border:1px dashed var(--line-soft);font:400 13px/1.45 var(--text);color:var(--ink-soft)}
+.ad b{display:block;font:600 14px/1.25 var(--text);color:var(--ink)}
+.ad i{display:block;margin:4px 0 8px;font:500 10.5px/1 var(--mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#7F94AA}
+.ad--wg{border:1px solid var(--gold);background:linear-gradient(180deg,#c9a24b14,transparent)}
+.ad--wg i{color:var(--gold-2)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:20px;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+.stats div{padding:14px 12px 14px 0}
+.stats div+div{padding-left:14px;border-left:1px solid var(--line-soft)}
+.stats dd{margin:0;font:800 clamp(1.4rem,.9rem + 1.3vw,2.2rem)/1 var(--display);font-stretch:100%;color:var(--gold-2);font-variant-numeric:tabular-nums}
+.stats dt{margin-top:8px;font:500 10.5px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.names span{padding:7px 11px;border:1px solid var(--line-soft);font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.names span.q{border-color:var(--gold);color:var(--gold-2)}
+.rows{margin:16px 0 0;padding:0;list-style:none;border-top:1px solid var(--line-soft)}
+.rows li{display:grid;grid-template-columns:3.2rem 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-soft);font:400 14.5px/1.4 var(--text);color:var(--ink)}
+.rows li b{font:600 11px/1.9 var(--mono);letter-spacing:.1em;color:var(--gold-2)}
+.note{margin-top:16px;padding:12px 14px;border-left:2px solid var(--gold);background:#c9a24b10;font:400 14px/1.55 var(--text);color:var(--ink-soft)}
+.note strong{color:var(--ink)}
+.ticks{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+.ticks li{position:relative;padding-left:24px;font:400 15px/1.45 var(--text);color:var(--ink)}
+.ticks li::before{content:"";position:absolute;left:2px;top:.42em;width:11px;height:6px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 0;padding:0;list-style:none;counter-reset:f}
+.flow li{position:relative;padding:12px 10px;border:1px solid var(--line-soft);font:500 13px/1.35 var(--text);color:var(--ink)}
+.flow li+li::before{content:"";position:absolute;left:-9px;top:50%;width:9px;height:1px;background:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chips span{padding:6px 10px;background:var(--navy-3);font:500 12.5px/1 var(--text);color:var(--ink)}
+figure{margin:18px 0 0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line-soft)}
+figcaption{margin-top:7px;font:400 11px/1.4 var(--mono);color:#7F94AA;letter-spacing:.03em}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table{width:100%;border-collapse:collapse;margin-top:16px;font:400 14px/1.35 var(--text)}
+th,td{padding:8px 0;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top}
+th{font:500 10.5px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;padding-left:12px}
+tfoot td{font-weight:600;color:var(--gold-2)!important;border-bottom:0}
+.bars{margin-top:18px;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:5.6rem 1fr;gap:10px;align-items:center;font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.track{display:flex;height:22px;background:#ffffff0a;outline:1px solid var(--line-soft)}
+.track i{display:block;height:100%;width:0;transition:width 1100ms var(--ease)}
+.in .track i{width:var(--w)}
+.track .c{background:repeating-linear-gradient(135deg,#9cc3e655 0 6px,#9cc3e622 6px 12px)}
+.track .b1{background:var(--gold)}.track .b2{background:#B48A35}.track .b3{background:var(--olive)}.track .b4{background:#5E6B3A}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font:400 11px/1.3 var(--mono);color:var(--ink-soft)}
+.key span{display:inline-flex;gap:6px;align-items:center}.key span::before{content:"";width:10px;height:10px;background:var(--c)}
+.big{margin-top:16px;font:800 clamp(1.6rem,1rem + 1.9vw,2.8rem)/1.02 var(--display);font-stretch:118%;color:var(--gold-2);text-transform:uppercase;text-wrap:balance}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;border:1px solid var(--gold);background:var(--gold);color:#1A1406;font:600 14px/1 var(--text);text-decoration:none;cursor:pointer;transition:background 200ms,transform 200ms var(--ease)}
+.btn--ghost{background:transparent;color:var(--gold-2)}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:var(--gold-2);color:#1A1406;transform:translateY(-1px)}}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--line);outline-offset:3px}
+.sign{margin-top:18px;font:500 13px/1.4 var(--mono);color:var(--ink-soft)}
+.sources{margin:14px 0 0;padding:0 0 0 18px;font:400 12.5px/1.6 var(--text);color:var(--ink-soft)}
+.sources a{color:var(--line)}
+.hero .panel{top:auto;position:absolute;left:var(--gut);bottom:clamp(40px,10vh,110px);width:min(40rem,46vw);background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
+.hero .panel::before,.hero .panel::after{display:none}
+.hero{min-height:100vh}
+.disclaim{display:inline-block;margin-top:18px;padding:7px 10px;border:1px solid var(--line-soft);font:500 10.5px/1.4 var(--mono);letter-spacing:.06em;color:var(--ink-soft);background:#0e1b2eb3}
+.scrim{position:fixed;inset:0;z-index:2;pointer-events:none;background:linear-gradient(270deg,#0e1b2e80 0%,#0e1b2e30 40%,transparent 60%)}
+@media (max-width:760px){
+  .lap{display:none}
+  .sec{min-height:auto;padding:58vh 14px 46vh}
+  .sec--tall{padding-bottom:80vh}
+  .panel{position:relative;top:auto;width:auto;padding:18px}
+  .hero{min-height:100vh;padding:0}
+  .hero .panel{left:16px;right:16px;bottom:28px;width:auto}
+  .spec{grid-template-columns:1fr}.spec li:nth-child(odd){padding-right:0}
+  .ads,.duo{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr 1fr}.flow li+li::before{display:none}
+  .stats dd{font-size:1.5rem}
+  .scrim{background:none}
+}
+@media print{
+  #cv,.load,.lap,.scrim{display:none!important}
+  body{background:#fff;color:#111}
+  .sec,.sec--tall{min-height:0;padding:0 0 18px}
+  .panel,.hero .panel{position:static;width:auto;opacity:1;transform:none;background:#fff;border:1px solid #ccc;backdrop-filter:none;break-inside:avoid;margin:0 0 14px}
+  .hero .panel{border:0}
+  p,.ad,.rows li,.ticks li,.spec li,td,th,.note,.fine,figcaption,.sign,.sources{color:#222!important}
+  h1,h2.h,blockquote,.big,.stats dd{color:#111!important}
+  .in .track i,.track i{width:var(--w)}
+  .cta-row{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div class="scrim" aria-hidden="true"></div>
+<div class="load" role="status" aria-live="polite"><span id="loadMsg">Drafting the circuit…</span><span class="bar"><i id="loadBar"></i></span></div>
+<header class="mast">
+  <a class="brand" href="#top">WESTGOLD <b>RACING</b><small>Internal proposal · by Chris</small></a>
+  <nav class="lap" aria-label="Sections of the proposal">
+    <h2><span>The lap</span><b id="lapPct">0%</b></h2>
+    <svg id="lapMap" viewBox="0 0 220 110" role="list"></svg>
+    <div class="now" id="lapNow">Grid</div>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="sec hero" data-at="x:-128" data-cam="hero" data-name="Grid">
+    <div class="panel in">
+      <p class="tagline">A Supercars partnership proposal</p>
+      <h1>Westgold Racing<span>Driven by Western Australia.</span></h1>
+      <p class="lede">Why a Supercars sponsorship, done properly, could be one of the smartest people investments Westgold makes.</p>
+      <span class="disclaim">Concept proposal by Chris. Not an official Westgold publication. Livery and photography are illustrative.</span>
+    </div>
+  </section>
+
+  <section class="sec" data-at="x:-104" data-cam="chase" data-name="The question">
+    <div class="panel">
+      <p class="tagline">The obvious question</p>
+      <blockquote>Why are we spending money advertising gold when nobody watching Bathurst is going to buy it from us?</blockquote>
+      <p>Fair question. And the honest answer is: we aren't selling gold.</p>
+      <p class="lede"><strong>Westgold has something else it needs to sell: itself, as an employer.</strong></p>
+    </div>
+  </section>
+
+  <section class="sec" data-at="x:-78" data-cam="high" data-name="Recruitment">
+    <div class="panel">
+      <p class="tagline">Recruitment, the biggest opportunity</p>
+      <h2 class="h">The people mining runs on are <em>already watching.</em></h2>
+      <p>Think about the overlap between Supercars fans and the trades this industry depends on.</p>
+      <ul class="spec">
+        <li>Heavy diesel mechanics</li><li>Electricians</li><li>Boilermakers</li><li>Engineers</li>
+        <li>Mobile plant operators</li><li>Truck drivers</li><li>Apprentices</li><li>FIFO workers</li>
+      </ul>
+      <p>I'd expect considerable overlap, although I'd want audience research to quantify it before committing money. Westgold already runs graduate and apprenticeship programmes, so the pipeline exists to plug into.</p>
+      <div class="ads" aria-label="Two otherwise identical job advertisements">
+        <div class="ad"><i>SEEK · FIFO · Heavy diesel mechanic</i><b>A mining company you've barely heard of.</b>Same roster. Same pay. Same site.</div>
+        <div class="ad ad--wg"><i>SEEK · FIFO · Heavy diesel mechanic</i><b>Westgold.</b>The car you watched at Bathurst, the merch your mates wear, the drivers you followed all season.</div>
+      </div>
+      <p><strong>There's an immediate familiarity advantage.</strong></p>
+      <figure><img src="assets/garage-tour.webp" alt="Three apprentices in yellow hi-vis being shown the engine bay of the Westgold race car by a race engineer in a pit garage" loading="lazy" width="1600" height="1200"><figcaption>Illustrative: pit garage tours for outstanding apprentices.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="sec sec--tall" data-at0="x:-44" data-at1="x:16" data-cam="kerb" data-name="Chicane: national reach">
+    <div class="panel">
+      <p class="tagline">National brand recognition</p>
+      <h2 class="h">A top-five gold producer that most Australians <em>couldn't name.</em></h2>
+      <p>Westgold describes itself as one of Australia's top five gold companies. But walk down Murray Street Mall and ask 100 people whether they've heard of:</p>
+      <div class="names" aria-label="Four mining companies"><span>BHP</span><span>Rio Tinto</span><span>Fortescue</span><span class="q">Westgold ?</span></div>
+      <p>I'd wager recognition drops off considerably at the last one. Now look at the platform:</p>
+      <dl class="stats">
+        <div><dd data-count="5.5" data-dec="1" data-suf="M">5.5M</dd><dt>Total broadcast reach</dt></div>
+        <div><dd data-count="2.0" data-dec="1" data-suf="M">2.0M</dd><dt>Average national TV audience</dt></div>
+        <div><dd data-count="198203" data-dec="0">198,203</dd><dt>Trackside across four days</dt></div>
+      </dl>
+      <p class="fine">2025 Repco Bathurst 1000, figures as reported by Supercars (reach across Seven, VOZ and Foxtel).</p>
+      <p>An enormous national platform for a WA-based business, although only a proportion of those viewers would actually notice and remember an individual sponsor.</p>
+    </div>
+  </section>
+
+  <section class="sec" data-at="x:34" data-cam="chase" data-name="Eastern states">
+    <div class="panel">
+      <p class="tagline">Does eastern-states exposure matter?</p>
+      <h2 class="h">Yes. But its value <em>varies.</em></h2>
+      <ul class="rows">
+        <li><b>WA</b>Direct recruitment and employee engagement</li>
+        <li><b>QLD</b>An experienced mining workforce</li>
+        <li><b>NSW</b>Mining, engineering and industrial trades</li>
+        <li><b>VIC</b>Automotive, manufacturing and engineering talent</li>
+        <li><b>SA</b>Experienced mining and resources workforce</li>
+        <li><b>NZ</b>Potential skilled migrants and recruits</li>
+      </ul>
+      <p>Even if Westgold operated exclusively in WA forever, its potential workforce doesn't exclusively live here.</p>
+      <div class="note"><strong>The limitation:</strong> someone in Newcastle might love the idea of working for Westgold until they discover they need to get themselves to Perth for every swing. That reduces the value of national recruitment exposure.</div>
+    </div>
+  </section>
+
+  <section class="sec" data-at="x:50" data-cam="high" data-name="Employee pride">
+    <div class="panel">
+      <p class="tagline">Employee pride and retention</p>
+      <h2 class="h">Company gear people wear <em>on their days off.</em></h2>
+      <p>I think this is an underrated benefit. Imagine offering employees:</p>
+      <ul class="ticks">
+        <li>Corporate tickets to the Perth round</li>
+        <li>An annual employee competition to attend Bathurst</li>
+        <li>Driver visits to mine sites</li>
+        <li>A Supercar on display at the Perth office</li>
+        <li>Westgold Racing merchandise</li>
+        <li>Pit garage tours for outstanding apprentices</li>
+        <li>A racing simulator competition across all sites</li>
+      </ul>
+      <figure><img src="assets/merch.webp" alt="Four mine workers in black and gold team shirts laughing beside the Westgold race car at a red-dirt open-pit mine" loading="lazy" width="1600" height="1200"><figcaption>Illustrative: Westgold Racing merch, on site.</figcaption></figure>
+      <p>That's something most mining companies would struggle to achieve with standard corporate merchandise.</p>
+    </div>
+  </section>
+
+  <section class="sec" data-at="x:63" data-cam="chase" data-name="Investors">
+    <div class="panel">
+      <p class="tagline">Investor recognition</p>
+      <h2 class="h">From the bonnet to <em>the share register.</em></h2>
+      <ol class="flow">
+        <li>Sees WESTGOLD across the bonnet</li>
+        <li>Googles the company</li>
+        <li>Finds an Australian gold producer</li>
+        <li>Looks at the shares</li>
+      </ol>
+      <p>For a listed company, it could lift awareness among retail investors.</p>
+      <div class="note"><strong>But I wouldn't build the case on this.</strong> Institutional investors care far more about production, reserves, costs, management and profitability. A Supercars sponsorship isn't going to compensate for poor operational results.</div>
+    </div>
+  </section>
+
+  <section class="sec" data-at="x:74" data-cam="high" data-name="Suppliers">
+    <div class="panel">
+      <p class="tagline">Supplier and contractor relationships</p>
+      <h2 class="h">A hospitality platform <em>with a pit lane.</em></h2>
+      <p>Westgold could host representatives from:</p>
+      <div class="chips"><span>Caterpillar and WesTrac</span><span>Sandvik</span><span>Epiroc</span><span>Komatsu</span><span>Mining contractors</span><span>Technology partners</span><span>Engineering suppliers</span></div>
+      <figure><img src="assets/hospitality.webp" alt="Guests in a corporate hospitality suite above a beachside street-circuit pit lane, the Westgold car parked below" loading="lazy" width="1600" height="1200"><figcaption>Illustrative: corporate hospitality above the pit lane.</figcaption></figure>
+      <p>There's genuine relationship-building potential, particularly if suppliers were willing to <strong>co-sponsor the car and share costs.</strong></p>
+    </div>
+  </section>
+
+  <section class="sec" data-at="x:84" data-cam="chase" data-name="The numbers">
+    <div class="panel" id="money">
+      <p class="tagline">What the financial case could look like</p>
+      <h2 class="h">Break-even <em>before</em> any brand value.</h2>
+      <p class="fine">Hypothetical scenario. Illustrative figures, not actual Westgold recruitment costs or sponsorship quotes.</p>
+      <p>Assume an annual programme costing <strong>$750,000</strong>, including promotional activities.</p>
+      <table>
+        <thead><tr><th>Potential annual benefit</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>25 fewer agency placements at $15,000 each</td><td>$375,000</td></tr>
+          <tr><td>10 avoided employee departures at $25,000 each</td><td>$250,000</td></tr>
+          <tr><td>Reduced recruitment advertising</td><td>$75,000</td></tr>
+          <tr><td>Replaced corporate entertainment spend</td><td>$50,000</td></tr>
+        </tbody>
+        <tfoot><tr><td>Total</td><td>$750,000</td></tr></tfoot>
+      </table>
+      <div class="bars" role="img" aria-label="Bar chart: the $750,000 programme cost equals the $750,000 of illustrative benefits: $375,000 agency placements, $250,000 avoided departures, $75,000 advertising, $50,000 entertainment.">
+        <div class="bar"><span>Cost</span><div class="track"><i class="c" style="--w:100%"></i></div></div>
+        <div class="bar"><span>Benefit</span><div class="track"><i class="b1" style="--w:50%"></i><i class="b2" style="--w:33.33%"></i><i class="b3" style="--w:10%"></i><i class="b4" style="--w:6.67%"></i></div></div>
+      </div>
+      <div class="key" aria-hidden="true"><span style="--c:var(--gold)">Agency placements</span><span style="--c:#B48A35">Avoided departures</span><span style="--c:var(--olive)">Advertising</span><span style="--c:#5E6B3A">Entertainment</span></div>
+      <p>The difficult part is proving the sponsorship actually caused those savings, and avoiding double-counting them.</p>
+    </div>
+  </section>
+
+  <section class="sec sec--tall" data-at0="x:92" data-at1="z:46" data-cam="corner" data-name="Turn: the pilot">
+    <div class="panel">
+      <p class="tagline">What I'd recommend Westgold actually do</p>
+      <h2 class="h">Not a naming-rights deal. <em>A 12-month pilot.</em></h2>
+      <p>I wouldn't jump straight into a multimillion-dollar naming rights deal. I'd propose:</p>
+      <ul class="ticks">
+        <li>Associate sponsorship throughout the championship</li>
+        <li>Major branding at the Perth round and Bathurst</li>
+        <li>A dedicated recruitment campaign</li>
+        <li>Employee experiences and competitions</li>
+        <li>Driver appearances at Westgold operations</li>
+        <li>A measurable recruitment landing page</li>
+        <li>A review of recruitment costs, applications and brand awareness after 12 months</li>
+      </ul>
+      <figure><img src="assets/site-visit.webp" alt="Mine workers in yellow hi-vis photographing the Westgold race car parked on red dirt at an open-pit gold mine" loading="lazy" width="1600" height="900"><figcaption>Illustrative: a driver appearance at a Westgold operation.</figcaption></figure>
+      <p>I'd also explore partnering with a <strong>WA-connected driver or team</strong> to strengthen the local identity.</p>
+    </div>
+  </section>
+
+  <section class="sec" data-at="z:72" data-cam="front" data-name="The branding">
+    <div class="panel">
+      <p class="tagline">The branding practically writes itself</p>
+      <h2 class="h">Metallic gold and black. WESTGOLD down the doors.</h2>
+      <p class="big">Westgold Racing.<br>Driven by Western Australia.</p>
+      <p>Or, for the recruitment campaign:</p>
+      <p class="big">From the pit lane to the pit floor.</p>
+      <figure><img src="assets/pitlane-pitfloor.webp" alt="Blueprint-style split image: a Supercars mechanic at the Westgold car's wheel mirrored by a Westgold heavy diesel mechanic in yellow hi-vis at a haul truck wheel" loading="lazy" width="1800" height="1013"><figcaption>A Supercars mechanic alongside a Westgold heavy diesel mechanic.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="sec" data-at="z:100" data-cam="front2" data-name="Chequered flag">
+    <div class="panel">
+      <p class="tagline">My honest assessment</p>
+      <p class="lede">If Westgold simply paid to stick a logo on a rear quarter panel and called it a day, I'd consider it a questionable use of shareholders' money.</p>
+      <h2 class="h" style="margin-top:16px">Built as an integrated recruitment, engagement and recognition programme, <em>it's a business case worth putting in front of the executive team.</em></h2>
+      <div class="cta-row">
+        <button class="btn" type="button" id="printBtn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6V2h8v4M4 12H2.5V7h11v5H12M4 10h8v4H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Save as PDF for the exec team</button>
+        <a class="btn btn--ghost" href="#top">Back to the grid</a>
+      </div>
+      <p class="sign">Chris</p>
+      <p class="fine" style="margin-top:22px">Sources</p>
+      <ol class="sources">
+        <li><a href="https://www.supercars.com/news/supercars-news-2025-broadcast-digital-online-streaming-numbers-repco-bathurst-1000-record-announcement" rel="noopener">Supercars: 2025 Repco Bathurst 1000 broadcast numbers</a> (5.515M total reach, about 2.0M average national audience)</li>
+        <li><a href="https://speedcafe.com/supercars-news-2025-bathurst-1000-crowd-figure-attendance-james-warburton-ceo/" rel="noopener">Speedcafe: 2025 Bathurst 1000 crowd of 198,203</a></li>
+        <li><a href="https://westgold.com.au/annualreport/2024/10" rel="noopener">Westgold 2024 Annual Report</a> (top five Australian gold company)</li>
+      </ol>
+      <p class="fine">Financial figures are illustrative only. Images are AI-generated concepts.</p>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
+const setLoad=(t,p)=>{if(t)$('loadMsg').textContent=t;if(p!=null)$('loadBar').style.transform=`scaleX(${p})`};
+const small=Math.min(innerWidth,innerHeight)<760,port=()=>innerWidth<761||innerHeight>innerWidth*1.1;
+
+/* ------------ renderer ------------ */
+THREE.ColorManagement.legacyMode=false;
+const NAVY=new THREE.Color('#0E1B2E');
+const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true});
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.background=NAVY;scene.fog=new THREE.Fog(NAVY,90,330);
+const camera=new THREE.PerspectiveCamera(32,1,.3,900);
+{const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture}
+scene.add(new THREE.HemisphereLight('#BFD6EE','#0B1424',.55));
+const key=new THREE.DirectionalLight('#FFF1D8',1.6);key.position.set(-30,40,30);scene.add(key);
+const rim=new THREE.DirectionalLight('#E2C27A',1.3);rim.position.set(20,10,-40);scene.add(rim);
+
+/* ------------ blueprint paper ------------ */
+const gridTex=(()=>{const n=1024,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.fillStyle='#0E1B2E';g.fillRect(0,0,n,n);
+  const ln=(step,a,w)=>{g.strokeStyle=`rgba(156,195,230,${a})`;g.lineWidth=w;for(let i=0;i<=n;i+=step){g.beginPath();g.moveTo(i,0);g.lineTo(i,n);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(n,i);g.stroke()}};
+  ln(32,.08,1);ln(256,.22,1.6);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.encoding=THREE.sRGBEncoding;t.repeat.set(30,30);return t})();
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),new THREE.MeshBasicMaterial({map:gridTex}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+
+/* ------------ the circuit: a chicane, a short straight, then a right-hander ------------ */
+const PTS=[[-230,0],[-150,0],[-80,0],[-46,0],[-34,-1.2],[-24,-6.5],[-14,-9.2],[-4,-8],[5,-3.2],[14,-.2],[28,0],[62,0],[78,0],[91,4],[100,14],[104,28],[105,46],[105,90],[105,170]];
+const curve=new THREE.CatmullRomCurve3(PTS.map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal');
+const NS=1400,TW=12,HW=TW/2;
+const P=[],TG=[],LF=[];for(let i=0;i<=NS;i++){const u=i/NS,p=curve.getPointAt(u),t=curve.getTangentAt(u);P.push(p);TG.push(t);LF.push(new THREE.Vector3(t.z,0,-t.x))}
+const LEN=curve.getLength();
+// signed curvature (left turns positive), smoothed: drives kerb placement and the racing line
+const K=new Float32Array(NS+1);for(let i=1;i<NS;i++){const a=TG[i-1],b=TG[i+1];K[i]=(a.z*b.x-a.x*b.z)}
+const KS=new Float32Array(NS+1);{const r=26;for(let i=0;i<=NS;i++){let s=0,w=0;for(let k=-r;k<=r;k++){const j=clamp(i+k,0,NS),ww=Math.exp(-k*k/(r*r/3));s+=K[j]*ww;w+=ww}KS[i]=s/w}}
+let KMAX=0;for(let i=0;i<=NS;i++)KMAX=Math.max(KMAX,Math.abs(KS[i]));
+const LAT=new Float32Array(NS+1);for(let i=0;i<=NS;i++)LAT[i]=clamp(KS[i]/KMAX*5.4,-4.9,4.9); // inside at each apex, over the kerb
+const idx=u=>clamp(Math.round(u*NS),0,NS);
+const uAt=spec=>{const [ax,v]=spec.split(':'),val=+v;for(let i=0;i<=NS;i++){if(ax=='x'&&P[i].x>=val&&TG[i].x>.5)return i/NS;if(ax=='z'&&P[i].z>=val&&TG[i].z>.5)return i/NS}return 1};
+// track surface
+{const pos=[],ix=[];for(let i=0;i<=NS;i++){const p=P[i],l=LF[i];pos.push(p.x+l.x*HW,.02,p.z+l.z*HW,p.x-l.x*HW,.02,p.z-l.z*HW);if(i<NS)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);
+ scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#152A48',side:THREE.DoubleSide})))}
+const lineAlong=(off,y,c,o,dash)=>{const pts=[];for(let i=0;i<=NS;i+=2){const p=P[i],l=LF[i];pts.push(new THREE.Vector3(p.x+l.x*off,y,p.z+l.z*off))}const g=new THREE.BufferGeometry().setFromPoints(pts);
+  const m=dash?new THREE.LineDashedMaterial({color:c,transparent:true,opacity:o,dashSize:2,gapSize:2.4}):new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o});const L=new THREE.Line(g,m);if(dash)L.computeLineDistances();scene.add(L);return L};
+lineAlong(HW,.04,'#E6EEF6',.95);lineAlong(-HW,.04,'#E6EEF6',.95);lineAlong(0,.04,'#9CC3E6',.35,true);
+lineAlong(HW+3.2,.04,'#9CC3E6',.45);lineAlong(-HW-3.2,.04,'#9CC3E6',.45);
+// concrete walls and catch fence, drawn as elevation lines
+{const seg=[];for(let i=0;i<=NS;i+=6){const p=P[i],l=LF[i];[1,-1].forEach(sd=>{const x=p.x+l.x*(HW+3.2)*sd,z=p.z+l.z*(HW+3.2)*sd;seg.push(x,0,z,x,sd>0?3.4:1.1,z)})}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(seg,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#9CC3E6',transparent:true,opacity:.28})))}
+lineAlong(HW+3.2,3.4,'#9CC3E6',.3);lineAlong(-HW-3.2,1.1,'#9CC3E6',.4);
+// kerbs: red and white, on the inside of every apex
+const KERB=[];
+{const pos=[],colr=[],R=new THREE.Color('#C8423A'),Wc=new THREE.Color('#E9EEF2');let i=0;
+ while(i<=NS){if(Math.abs(KS[i])>KMAX*.42){const side=Math.sign(KS[i]);let j=i;while(j<=NS&&Math.abs(KS[j])>KMAX*.42&&Math.sign(KS[j])==side)j++;KERB.push([i/NS,j/NS,side]);
+   for(let q=i;q<j;q++){const p=P[q],l=LF[q],a=HW-1.5,b=HW+.15,y=.06,s=Math.floor(q*LEN/NS/1.6)%2?R:Wc,q2=Math.min(NS,q+1),p2=P[q2],l2=LF[q2],o=pos.length/3;
+     pos.push(p.x+l.x*a*side,y,p.z+l.z*a*side,p.x+l.x*b*side,y,p.z+l.z*b*side,p2.x+l2.x*a*side,y,p2.z+l2.z*a*side,p2.x+l2.x*b*side,y,p2.z+l2.z*b*side);for(let k=0;k<4;k++)colr.push(s.r,s.g,s.b)}
+   i=j}else i++}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colr,3));const ix=[];for(let k=0;k<pos.length/12;k++){const o=k*4;ix.push(o,o+1,o+2,o+1,o+3,o+2)}g.setIndex(ix);
+ scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})))}
+// the racing line, drawn in gold behind the car
+const RL=[];for(let i=0;i<=NS;i++){const p=P[i],l=LF[i];RL.push(new THREE.Vector3(p.x+l.x*LAT[i],0,p.z+l.z*LAT[i]))}
+const gold=(()=>{const pos=[],ix=[],w=.22;for(let i=0;i<=NS;i++){const p=RL[i],l=LF[i];pos.push(p.x+l.x*w,.05,p.z+l.z*w,p.x-l.x*w,.05,p.z-l.z*w);if(i<NS)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#E2C27A',side:THREE.DoubleSide,transparent:true,opacity:.95}));scene.add(m);return m})();
+lineAlong(0,.045,'#E2C27A',0); // keeps the dashed centre under the gold
+// Surfers Paradise in wireframe: towers beside the circuit
+{const segs=[];let r=7;const rn=()=>(r=(r*16807)%2147483647)/2147483647;const em=new THREE.LineBasicMaterial({color:'#9CC3E6',transparent:true,opacity:.26});
+ for(let k=0;k<60;k++){const x=-250+k*5.8+rn()*4,z=34+rn()*(x>-20?150:80),w=7+rn()*9,d=7+rn()*9,h=14+rn()*rn()*95;if(x>88)continue;
+   const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),em);e.position.set(x,h/2,z);scene.add(e);
+   const fl=[];for(let y=4;y<h;y+=3.2)fl.push(-w/2,y-h/2,-d/2-.01,w/2,y-h/2,-d/2-.01);const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fl,3));const f=new THREE.LineSegments(fg,new THREE.LineBasicMaterial({color:'#9CC3E6',transparent:true,opacity:.1}));f.position.copy(e.position);scene.add(f)}
+ for(let k=0;k<14;k++){const x=-200+k*22+rn()*8,z=-60-rn()*60,w=8+rn()*8,h=10+rn()*30;const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,w)),em);e.position.set(x,h/2,z);scene.add(e)}}
+// trackside boards: one per part of the argument, plus braking markers
+function board(text,sub,w=7){const c=document.createElement('canvas');c.width=512;c.height=150;const g=c.getContext('2d');g.fillStyle='rgba(14,27,46,.92)';g.fillRect(0,0,512,150);g.strokeStyle='#C9A24B';g.lineWidth=4;g.strokeRect(2,2,508,146);
+  g.fillStyle='#EEF3F8';g.font='800 56px Archivo, sans-serif';g.textBaseline='middle';g.fillText(text,24,sub?62:76);if(sub){g.fillStyle='#E2C27A';g.font='500 26px "IBM Plex Mono", monospace';g.fillText(sub,26,116)}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*150/512),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,transparent:true}));return m}
+const boards=[];
+function placeBoard(u,text,sub,side=-1,w=7){const i=idx(u),p=P[i],l=LF[i],t=TG[i],m=board(text,sub,w),off=(HW+5.2)*side;m.material.side=THREE.FrontSide;const bk=board(text,sub,w);bk.material.side=THREE.FrontSide;bk.rotation.y=Math.PI;m.add(bk);m.position.set(p.x+l.x*off,2.8+w*.15,p.z+l.z*off);m.rotation.y=Math.atan2(t.z,-t.x);scene.add(m);
+  const post=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(m.position.x,0,m.position.z),new THREE.Vector3(m.position.x,m.position.y-1,m.position.z)]),new THREE.LineBasicMaterial({color:'#9CC3E6',transparent:true,opacity:.6}));scene.add(post);boards.push(m);return m}
+
+/* ------------ sections, anchors and the lap map ------------ */
+const secs=[...document.querySelectorAll('.sec')];
+const SEC=secs.map(el=>({el,name:el.dataset.name,cam:el.dataset.cam,u0:uAt(el.dataset.at||el.dataset.at0),u1:uAt(el.dataset.at||el.dataset.at1)}));
+// boards before each section's spot on the track
+SEC.slice(1).forEach(S=>{const u=Math.max(0,S.u0-18/LEN);placeBoard(u,S.name.replace(/^.*: /,'').toUpperCase(),null,-1,5.4)});
+{const ch=SEC.find(S=>S.cam=='kerb').u0;[150,100,50].forEach(d=>placeBoard(ch-(d+6)/LEN,String(d),null,-1,2.6))}
+// lap map
+const MAP=(()=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const lo=uAt('x:-140'),hi=uAt('z:118');for(let i=idx(lo);i<=idx(hi);i++){x0=Math.min(x0,P[i].x);x1=Math.max(x1,P[i].x);z0=Math.min(z0,P[i].z);z1=Math.max(z1,P[i].z)}
+  const sc=Math.min(200/(x1-x0),92/(z1-z0)),ox=10-x0*sc,oz=9-z0*sc,pt=i=>[ox+P[i].x*sc,oz+P[i].z*sc];
+  let d='';for(let i=idx(lo);i<=idx(hi);i+=4){const [x,y]=pt(i);d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
+  const svg=$('lapMap');svg.innerHTML=`<path d="${d}" fill="none" stroke="#9CC3E6" stroke-opacity=".5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#0E1B2E" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path id="lapDone" d="${d}" fill="none" stroke="#E2C27A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`+
+    SEC.map((S,k)=>{const [x,y]=pt(idx(S.u0));return `<g role="listitem"><button aria-label="Go to ${S.name}" data-k="${k}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="#0E1B2E" stroke="#9CC3E6" stroke-width="1.4"/></button></g>`}).join('')+`<circle id="lapCar" r="4.6" fill="#E2C27A" stroke="#0E1B2E" stroke-width="1.5"/>`;
+  const done=$('lapDone'),L=done.getTotalLength();done.style.strokeDasharray=L;done.style.strokeDashoffset=L;
+  svg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const S=SEC[+b.dataset.k];scrollTo({top:S.el.offsetTop+(S.el.offsetHeight-innerHeight)*.35,behavior:RM?'auto':'smooth'})}));
+  return{lo,hi,pt,done,L}})();
+
+/* ------------ camera rigs, in the car's frame: [ahead, left, up, look ahead, look up, view shift x, view shift y, fov] ------------ */
+const RIG={hero:[9,6.2,1.25,0,.75,-.17,.12,30],chase:[-1,17,6.5,-1.5,.3,.08,-.2,30],high:[-4,23,17,-2,0,.08,-.22,30],kerb:[7.2,7.2,1.7,-1.5,.55,.05,-.1,34],corner:[-3,16,8.5,-1,0,.08,-.2,32],front:[15,5,3.6,0,.8,.06,-.14,32],front2:[22,8,5.5,0,.8,.06,-.16,30]};
+const RIGP={hero:[11,6,2.4,0,.6,0,.16,44],chase:[-4,30,13,0,0,0,-.2,44],high:[-8,34,26,0,0,0,-.22,44],kerb:[9,9,3,-1.5,.5,0,-.18,46],corner:[-2,24,14,0,0,0,-.2,44],front:[17,6,5,0,.8,0,-.18,44],front2:[26,10,8,0,.8,0,-.2,44]};
+const rigOf=n=>(port()?RIGP:RIG)[n];
+let anchors=[];
+function layout(){const vh=innerHeight;anchors=[];
+  if(innerWidth>760)document.querySelectorAll('.sec:not(.hero) .panel').forEach(p=>{const base=Math.max(84,Math.min(128,vh*.13));p.style.top=Math.min(base,vh-p.offsetHeight-28)+'px'});
+  SEC.forEach((S,k)=>{const top=S.el.offsetTop,h=S.el.offsetHeight;if(k==0){anchors.push({y:0,u:S.u0,cam:S.cam,k});return}
+    if(S.u0!==S.u1){anchors.push({y:top+h*.12-vh*.3,u:S.u0,cam:S.cam,k});anchors.push({y:top+h*.72-vh*.5,u:S.u1,cam:S.cam,k})}else anchors.push({y:top+h*.4-vh*.5,u:S.u0,cam:S.cam,k})});
+  for(let i=1;i<anchors.length;i++)anchors[i].y=Math.max(anchors[i].y,anchors[i-1].y+40)}
+function stateAt(y){let i=0;while(i<anchors.length-1&&anchors[i+1].y<=y)i++;const A=anchors[i],B=anchors[Math.min(anchors.length-1,i+1)];const f=B===A?0:clamp((y-A.y)/(B.y-A.y));
+  return{u:lerp(A.u,B.u,f),ra:rigOf(A.cam),rb:rigOf(B.cam),f:A.cam===B.cam?0:ease(f),k:f>.5?B.k:A.k}}
+
+/* ------------ the car ------------ */
+const car=new THREE.Group();scene.add(car);let carBody=null;
+const shadowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),rg=g.createRadialGradient(64,64,6,64,64,62);rg.addColorStop(0,'rgba(0,0,0,.75)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+const blob=new THREE.Mesh(new THREE.PlaneGeometry(3.4,6.4),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=.07;car.add(blob);
+const glowL=new THREE.PointLight('#E2C27A',.0,14,2);glowL.position.set(0,3,0);car.add(glowL);
+const CAR_LEN=4.9;
+function loadCar(){return new Promise(ok=>{new THREE.GLTFLoader().load('assets/car.glb',gl=>{const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3());
+  const along=sz.x>sz.z?'x':'z',L=Math.max(sz.x,sz.z),s=CAR_LEN/L;m.scale.setScalar(s);bb.setFromObject(m);const c=bb.getCenter(new THREE.Vector3());m.position.set(-c.x,-bb.min.y,-c.z);
+  const wrap=new THREE.Group();wrap.add(m);wrap.userData.along=along;wrap.rotation.y=(along=='x'?-Math.PI/2:0)+Math.PI+(window.__yaw||0);
+  m.traverse(o=>{if(o.isMesh){o.material.envMapIntensity=1.1;o.frustumCulled=false}});car.add(wrap);carBody=wrap;ok()},e=>{const p=e.total?e.loaded/e.total:0;setLoad(null,.2+p*.75)},err=>{console.warn('car failed',err);ok()})})}
+
+/* ------------ frame ------------ */
+let VO=[0,0];
+function frame(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.6:1.8));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();layout();need=true}
+const tmp=new THREE.Vector3(),look=new THREE.Vector3();
+let y=0,yT=0,need=true,lastK=-1;
+function carAt(u){const fi=clamp(u*NS,0,NS),i=Math.floor(fi),j=Math.min(NS,i+1),f=fi-i;const p=RL[i].clone().lerp(RL[j],f),t=TG[i].clone().lerp(TG[j],f).normalize(),lat=lerp(LAT[i],LAT[j],f);return{p,t,lat,i}}
+function update(){
+  const st=stateAt(y),c=carAt(st.u),now=performance.now();
+  // the car: on the racing line, riding the kerbs where it clips them
+  let onK=0;for(const [a,b,side] of KERB)if(st.u>a-.002&&st.u<b+.002&&Math.sign(c.lat)==side&&Math.abs(c.lat)>3.6)onK=1;
+  const dist=st.u*LEN,bump=RM?0:onK*(Math.abs(Math.sin(dist*2.4))*.09),roll=RM?0:onK*Math.sin(dist*2.4)*.035*Math.sign(c.lat);
+  car.position.set(c.p.x,bump,c.p.z);car.rotation.set(0,Math.atan2(c.t.x,c.t.z),0);if(carBody){carBody.rotation.z=roll;carBody.rotation.x=onK?-.012:0}
+  // camera: blend between the two rigs either side of here
+  const r=st.ra.map((v,k)=>lerp(v,st.rb[k],st.f)),fw=c.t,lf=new THREE.Vector3(fw.z,0,-fw.x);
+  tmp.copy(car.position).addScaledVector(fw,r[0]).addScaledVector(lf,r[1]);tmp.y=r[2];
+  look.copy(car.position).addScaledVector(fw,r[3]);look.y=r[4];
+  camera.position.copy(tmp);camera.lookAt(look);if(camera.fov!==r[7]){camera.fov=r[7];camera.updateProjectionMatrix()}
+  const w=innerWidth,h=innerHeight;camera.setViewOffset(w,h,r[5]*w,r[6]*h,w,h);
+  // gold line up to the car
+  gold.geometry.setDrawRange(0,Math.max(0,c.i)*6);
+  glowL.intensity=onK?1.2:.35;
+  // lap map + section label
+  const lp=clamp((st.u-MAP.lo)/(MAP.hi-MAP.lo));MAP.done.style.strokeDashoffset=(MAP.L*(1-lp)).toFixed(1);const [mx,my]=MAP.pt(idx(clamp(st.u,MAP.lo,MAP.hi)));const lc=$('lapCar');lc.setAttribute('cx',mx.toFixed(1));lc.setAttribute('cy',my.toFixed(1));
+  $('lapPct').textContent=Math.round(lp*100)+'%';if(st.k!==lastK){lastK=st.k;$('lapNow').textContent=SEC[st.k].name}
+}
+function onScroll(){yT=scrollY}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',frame);
+// panels fade in once, counters count up, bars grow
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(countUp);io.unobserve(e.target)}}),{threshold:.18});
+document.querySelectorAll('.panel').forEach(p=>io.observe(p));
+function countUp(el){const to=+el.dataset.count,dec=+el.dataset.dec,suf=el.dataset.suf||'',fmt=v=>(dec?v.toFixed(dec):Math.round(v).toLocaleString('en-AU'))+suf;if(RM){el.textContent=fmt(to);return}const t0=performance.now();const tick=t=>{const k=ease((t-t0)/1400);el.textContent=fmt(to*k);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+$('printBtn').addEventListener('click',()=>{document.querySelectorAll('.panel').forEach(p=>p.classList.add('in'));print()});
+
+let lastT=performance.now();
+function loop(now){const dt=Math.min(.1,(now-lastT)/1000);lastT=now;const k=RM?1:1-Math.exp(-dt*7),d=yT-y;
+  if(Math.abs(d)>.3||need){y+=Math.abs(d)<.3?d:d*k;need=false;update();renderer.render(scene,camera)}requestAnimationFrame(loop)}
+setLoad(null,.15);
+Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,1500))]).then(()=>loadCar()).then(()=>{frame();onScroll();y=yT;update();renderer.render(scene,camera);setLoad(null,1);document.documentElement.classList.add('ready');requestAnimationFrame(loop)});
+window.__wg={setY:v=>{y=yT=v;need=true},anchors:()=>anchors,SEC};
+}
+</script>
+</body>
+</html>

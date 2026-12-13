@@ -5,6 +5,8 @@ working web browser (Android WebView) on the lounge TV, so we can find out wheth
 on a TV inside VR before building the rest.
 
 ## What's in it
+- Meshy props in place: sofa, armchair, coffee table, floor lamp, speakers, wheel on the plaque, bar stools,
+  plants, 16 trophies, race suit, sim rig, 25 helmets (9 designs). Compressed copies in `app/src/main/assets/models/`.
 - The race car on the plinth is the Meshy model (`app/src/main/assets/models/car.glb`, 60k tris, 2K PBR).
 - Phase 1 blockout at real scale, laid out per `../PLAN.md` (24 × 18 m, 9 m to trusses): mezzanine
   (north + east) with glass balustrade and upstairs office backdrop, stairs, kitchenette, lounge with
@@ -40,4 +42,7 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`.
 |---|---|---|---|
 | 2026-12-13 | Car reference views ×3 (2K) | Nano Banana Pro | ≈ $0.40 |
 | 2026-12-13 | Car: multi-image to 3D (4 views), PBR textures, remeshed to 60k tris | Meshy | 30 credits |
-| | **Total** | Meshy 30 credits (1,300 left) · Nano Banana ≈ $0.40 | |
+| 2026-12-13 | Prop product shots ×14 + helmet designs ×8 (1K) | Nano Banana (3.1 Flash) | ≈ $1.47 |
+| 2026-12-13 | Props ×14: image to 3D, PBR, remeshed to budget | Meshy | 420 credits |
+| 2026-12-13 | Helmet retextures ×8 | Meshy | 80 credits |
+| | **Total** | Meshy 530 credits (800 left) · Nano Banana ≈ $1.87 | |

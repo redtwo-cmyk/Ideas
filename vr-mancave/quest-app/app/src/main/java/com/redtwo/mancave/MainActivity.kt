@@ -267,7 +267,6 @@ class MainActivity : AppSystemActivity() {
     pb(9f, 0.9f, 0.1f, 14.5f, 0.94f, 0.75f, mat(0.6f, 0.6f, 0.62f, rough = 0.3f))
     pb(9f, 1.5f, 0.05f, 14.5f, 1.53f, 0.35f, warm)              // backlit shelf
     pb(9.5f, 0f, 1.8f, 14f, 1.05f, 2.4f, timber)                // island / bar
-    for (x in listOf(10f, 11.2f, 12.4f, 13.6f)) pb(x - 0.2f, 0f, 2.6f, x + 0.2f, 0.75f, 3f, leather)
 
     // ---- lounge (west): TV wall, rug, sofa, armchair, coffee table, lamp
     pb(0f, 0f, 7f, 0.12f, 3.6f, 12f, panel)                     // dark feature panel
@@ -275,20 +274,12 @@ class MainActivity : AppSystemActivity() {
     pb(0.12f, 0f, 8.4f, 0.6f, 0.5f, 10.6f, panel)               // media cabinet
     pb(0.12f, 0.02f, 8.0f, 0.16f, 0.05f, 11f, red)              // LED under the wall panel
     pb(1.5f, 0f, 7f, 6.5f, 0.01f, 12f, mat(0.1f, 0.1f, 0.1f))   // rug
-    pb(2.0f, 0f, 9.05f, 3.2f, 0.42f, 9.95f, timber)             // live-edge coffee table
-    pb(3.8f, 0f, 8.2f, 4.8f, 0.45f, 10.8f, leather)             // sofa seat (≈4 m from the TV)
-    pb(4.5f, 0.45f, 8.2f, 4.8f, 0.95f, 10.8f, leather)          // sofa back (east side)
-    pb(3.8f, 0.45f, 8.2f, 4.5f, 0.65f, 8.45f, leather); pb(3.8f, 0.45f, 10.55f, 4.5f, 0.65f, 10.8f, leather)
-    pb(1.6f, 0f, 6.3f, 2.6f, 0.45f, 7.3f, leather)              // armchair
-    pb(1.6f, 0.45f, 6.3f, 2.6f, 0.9f, 6.55f, leather)
-    pb(4.2f, 0f, 11.6f, 4.3f, 1.5f, 11.7f, steel); pb(4.0f, 1.5f, 11.4f, 4.5f, 1.8f, 11.9f, warm) // floor lamp
     // lounge soffit (timber, with downlights) under the west windows
     pb(0f, 4.0f, 5f, 7f, 4.4f, 14f, timber)
     for (z in listOf(6.5f, 9.5f, 12.5f)) for (x in listOf(2f, 5f)) pb(x - 0.08f, 3.98f, z - 0.08f, x + 0.08f, 4.0f, z + 0.08f, warm)
     // steering-wheel plaque (backlit carbon)
     pb(0f, 1.55f, 12.55f, 0.05f, 2.55f, 13.85f, warm)
     pb(0f, 1.6f, 12.6f, 0.08f, 2.5f, 13.8f, mat(0.12f, 0.12f, 0.13f, metal = 0.4f))
-    pb(0.08f, 1.85f, 12.95f, 0.18f, 2.2f, 13.45f, panel)        // the wheel
 
     // ---- north wall: posters, track maps, flags, trophy cabinets
     for (i in 0 until 4) { val x = 0.5f + i * 0.95f; pb(x, 1.3f, 0f, x + 0.75f, 2.35f, 0.04f, mat(0.7f, 0.62f, 0.5f)) }
@@ -304,12 +295,7 @@ class MainActivity : AppSystemActivity() {
     pb(8.95f, 0f, 7.95f, 15.05f, 0.03f, 11.05f, warm)
     // Meshy car (multi-image to 3D, 60k tris). Model is 1.905 units long, nose towards -X, base at y = -0.285:
     // scale to 4.9 m and sit the tyres on the plinth top (0.25 m).
-    val carScale = 4.9f / 1.905f
-    Entity.create(listOf(
-        Mesh(Uri.parse("apk:///models/car.glb")),
-        Scale(Vector3(carScale, carScale, carScale)),
-        Transform(Pose(p(12f, 0.25f + 0.285f * carScale, 9.5f))),
-    ))
+    prop("car", 12f, 9.5f, 0.25f, 1.495f, 0f)
 
     // ---- east: helmet wall (hex cells stand-in), race suit case, sim rig
     pb(23.7f, 0.8f, 6.1f, 24f, 3.6f, 9.9f, panel)
@@ -317,16 +303,14 @@ class MainActivity : AppSystemActivity() {
       val z = 6.5f + c * 0.68f + (r % 2) * 0.34f
       val y = 1.15f + r * 0.55f
       pb(23.66f, y - 0.24f, z - 0.27f, 23.7f, y + 0.24f, z + 0.27f, warm)
-      pb(23.4f, y - 0.14f, z - 0.14f, 23.66f, y + 0.14f, z + 0.14f, if ((r + c) % 3 == 0) red else panel)
+      prop(HELMETS[(r * 5 + c) % HELMETS.size], 23.5f, z, y - 0.15f, 0.3f, face("west"))
     }
     pb(22.6f, 0f, 5.3f, 23.4f, 0.15f, 6.1f, panel)
     pb(22.6f, 0.15f, 5.3f, 23.4f, 2.2f, 6.1f, glass)
-    pb(22.85f, 0.15f, 5.55f, 23.15f, 1.85f, 5.85f, glow(0.35f, 0.06f, 0.05f))
+    prop("race-suit", 23f, 5.7f, 0.15f, 1.9f, face("west"))
     pb(20f, 0f, 11f, 23.5f, 0.2f, 13.6f, panel)
     pb(19.95f, 0f, 10.95f, 23.55f, 0.03f, 13.65f, warm)
-    pb(20.9f, 0.2f, 12f, 21.6f, 1.2f, 12.6f, panel)            // seat
-    pb(21.9f, 0.75f, 12.1f, 22.3f, 1.05f, 12.5f, steel)        // wheelbase
-    pb(22.2f, 0.2f, 12.05f, 22.5f, 0.35f, 12.55f, steel)       // pedals
+    prop("sim-rig", 21.6f, 12.3f, 0.2f, 1.2f, 180f)            // modelled with the driver looking -X; turned to face the screens (east)
     pb(22.9f, 1.0f, 11.7f, 22.95f, 1.7f, 12.9f, glow(0.25f, 0.32f, 0.4f))  // triple screens
     pb(22.6f, 1.0f, 11.1f, 22.65f, 1.7f, 11.7f, glow(0.22f, 0.28f, 0.36f))
     pb(22.6f, 1.0f, 12.9f, 22.65f, 1.7f, 13.5f, glow(0.22f, 0.28f, 0.36f))
@@ -338,6 +322,48 @@ class MainActivity : AppSystemActivity() {
     // downlights under the mezzanine (warm pools until baked lighting)
     for (x in 1..23 step 3) pb(x - 0.08f, mz - 0.42f, 2.5f - 0.08f, x + 0.08f, mz - 0.4f, 2.5f + 0.08f, warm)
     for (z in listOf(6.5f, 9.5f)) pb(21.5f - 0.08f, mz - 0.42f, z - 0.08f, 21.5f + 0.08f, mz - 0.4f, z + 0.08f, warm)
+
+    // ---- Meshy props (models in assets/models; sizes in metres, facing as in the plan)
+    prop("sofa", 4.3f, 9.5f, 0f, 0.85f, face("west"))
+    prop("armchair", 2.1f, 6.8f, 0f, 0.85f, face("south"))
+    prop("coffee-table", 2.6f, 9.5f, 0f, 0.42f, face("east"))           // long side along the sofa
+    prop("floor-lamp", 4.25f, 11.65f, 0f, 1.65f, face("west"))
+    for (z in listOf(7.4f, 11.6f)) prop("speaker", 0.45f, z, 0f, 1.1f, face("east"))
+    prop("steering-wheel", 0.13f, 13.2f, 2.05f - 0.135f, 0.27f, face("east"))   // on the backlit plaque
+    for (x in listOf(10f, 11.2f, 12.4f, 13.6f)) prop("bar-stool", x, 2.8f, 0f, 0.95f, face("north"))
+    for ((x, z) in listOf(0.6f to 14.6f, 8.6f to 6.9f, 18.4f to 12.3f)) prop("plant", x, z, 0f, 1.3f, face("south"))
+    // trophies: two per level in each lit cabinet
+    var t = 0
+    for (cx in listOf(4.8f, 6.3f)) for (lvl in listOf(0.15f, 0.72f, 1.22f, 1.72f)) for (dx in listOf(0.3f, 0.9f)) {
+      val kind = TROPHIES[t++ % TROPHIES.size]
+      prop(kind.first, cx + dx, 0.5f, lvl, kind.second, face("south"))
+    }
+  }
+
+  // Bounds (min y, max y) of each model as exported by Meshy (all are ~1.9 units on their longest side).
+  private val modelY = mapOf(
+      "car" to (-0.285f to 0.297f), "sofa" to (-0.368f to 0.367f), "armchair" to (-0.8f to 0.799f),
+      "coffee-table" to (-0.309f to 0.304f), "floor-lamp" to (-0.951f to 0.951f), "speaker" to (-0.952f to 0.952f),
+      "steering-wheel" to (-0.606f to 0.603f), "bar-stool" to (-0.951f to 0.952f), "plant" to (-0.95f to 0.951f),
+      "race-suit" to (-0.952f to 0.952f), "sim-rig" to (-0.736f to 0.725f),
+      "trophy-cup" to (-0.952f to 0.952f), "trophy-plate" to (-0.947f to 0.952f), "trophy-figure" to (-0.952f to 0.951f),
+  )
+
+  /**
+   * Facing directions in the plan. A model's front (glTF +Z) is assumed to land like a panel's front (-Z here);
+   * MODEL_YAW_FIX flips everything if the headset shows them backwards.
+   */
+  private fun face(dir: String) = when (dir) { "south" -> 0f; "north" -> 180f; "east" -> eastYaw; else -> -eastYaw }
+
+  /** Place a model with its base at plan height [floorY], scaled to [height] metres, turned [yaw] degrees. */
+  private fun prop(name: String, x: Float, z: Float, floorY: Float, height: Float, yaw: Float) {
+    val (lo, hi) = modelY[name] ?: modelY.getValue("trophy-cup").let { if (name.startsWith("helmet")) (-0.812f to 0.809f) else it }
+    val k = height / (hi - lo)
+    Entity.create(listOf(
+        Mesh(Uri.parse("apk:///models/$name.glb")),
+        Scale(Vector3(k, k, k)),
+        Transform(Pose(p(x, floorY - lo * k, z), Quaternion(0f, yaw + MODEL_YAW_FIX, 0f))),
+    ))
   }
 
   // ---------------------------------------------------------------- the TV: toolbar + WebView
@@ -543,6 +569,9 @@ class MainActivity : AppSystemActivity() {
     const val TV_H = 1.78f
     val TV_SIZES = floatArrayOf(3.0f, 3.6f, 4.2f, 5.0f)
     const val WALK_SPEED = 2.0f
+    const val MODEL_YAW_FIX = 0f
+    val HELMETS = listOf("helmet") + (1..8).map { "helmet-livery-$it" }
+    val TROPHIES = listOf("trophy-cup" to 0.36f, "trophy-plate" to 0.28f, "trophy-figure" to 0.4f)
     const val KAYO = "https://kayosports.com.au/"
   }
 }

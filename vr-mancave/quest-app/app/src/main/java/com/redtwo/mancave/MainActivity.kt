@@ -272,11 +272,14 @@ class MainActivity : AppSystemActivity() {
     // ---- centrepiece: car on a lit plinth (x 9-15, z 8-11); car placeholder 4.9 m, nose to the west
     pb(9f, 0f, 8f, 15f, 0.25f, 11f, panel)
     pb(8.95f, 0f, 7.95f, 15.05f, 0.03f, 11.05f, warm)
-    pb(9.55f, 0.25f, 8.55f, 14.45f, 0.95f, 10.45f, mat(0.07f, 0.07f, 0.07f, rough = 0.3f, metal = 0.5f))
-    pb(10.6f, 0.95f, 8.65f, 13.4f, 1.45f, 10.35f, mat(0.05f, 0.05f, 0.06f, rough = 0.2f))
-    pb(11f, 0.6f, 8.54f, 12.6f, 0.78f, 10.46f, glow(0.78f, 0.13f, 0.1f))   // livery stripe
-    pb(14.05f, 1.3f, 8.65f, 14.45f, 1.36f, 10.35f, panel)                  // rear wing
-    for (z in listOf(9.0f, 10.0f)) pb(14.2f, 0.95f, z, 14.3f, 1.3f, z + 0.05f, panel)
+    // Meshy car (multi-image to 3D, 60k tris). Model is 1.905 units long, nose towards -X, base at y = -0.285:
+    // scale to 4.9 m and sit the tyres on the plinth top (0.25 m).
+    val carScale = 4.9f / 1.905f
+    Entity.create(listOf(
+        Mesh(Uri.parse("apk:///models/car.glb")),
+        Scale(Vector3(carScale, carScale, carScale)),
+        Transform(Pose(p(12f, 0.25f + 0.285f * carScale, 9.5f))),
+    ))
 
     // ---- east: helmet wall (hex cells stand-in), race suit case, sim rig
     pb(23.7f, 0.8f, 6.1f, 24f, 3.6f, 9.9f, panel)

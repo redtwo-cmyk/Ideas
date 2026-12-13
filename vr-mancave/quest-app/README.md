@@ -5,6 +5,7 @@ working web browser (Android WebView) on the lounge TV, so we can find out wheth
 on a TV inside VR before building the rest.
 
 ## What's in it
+- The race car on the plinth is the Meshy model (`app/src/main/assets/models/car.glb`, 60k tris, 2K PBR).
 - Phase 1 blockout at real scale, laid out per `../PLAN.md` (24 × 18 m, 9 m to trusses): mezzanine
   (north + east) with glass balustrade and upstairs office backdrop, stairs, kitchenette, lounge with
   timber soffit, TV wall (west), wheel plaque, posters, trophy cabinets, car on lit plinth, helmet
@@ -38,4 +39,5 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`.
 | Date | Job | Service | Cost |
 |---|---|---|---|
 | 2026-12-13 | Car reference views ×3 (2K) | Nano Banana Pro | ≈ $0.40 |
-| | **Total** | Meshy 0 credits · Nano Banana ≈ $0.40 | |
+| 2026-12-13 | Car: multi-image to 3D (4 views), PBR textures, remeshed to 60k tris | Meshy | 30 credits |
+| | **Total** | Meshy 30 credits (1,300 left) · Nano Banana ≈ $0.40 | |

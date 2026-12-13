@@ -363,6 +363,7 @@ tfoot td{font-weight:600;color:var(--gold-2)!important;border-bottom:0}
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/libs/meshopt_decoder.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
 <script>
 {
@@ -376,13 +377,13 @@ const small=Math.min(innerWidth,innerHeight)<760,port=()=>innerWidth<761||innerH
 THREE.ColorManagement.legacyMode=false;
 const NAVY=new THREE.Color('#0E1B2E');
 const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true});
-renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;
 const scene=new THREE.Scene();scene.background=NAVY;scene.fog=new THREE.Fog(NAVY,90,330);
 const camera=new THREE.PerspectiveCamera(32,1,.3,900);
 {const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture}
 scene.add(new THREE.HemisphereLight('#BFD6EE','#0B1424',.55));
 const key=new THREE.DirectionalLight('#FFF1D8',1.6);key.position.set(-30,40,30);scene.add(key);
-const rim=new THREE.DirectionalLight('#E2C27A',1.3);rim.position.set(20,10,-40);scene.add(rim);
+const rim=new THREE.DirectionalLight('#CFE0F2',.9);rim.position.set(20,10,-40);scene.add(rim);
 
 /* ------------ blueprint paper ------------ */
 const gridTex=(()=>{const n=1024,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.fillStyle='#0E1B2E';g.fillRect(0,0,n,n);
@@ -478,10 +479,44 @@ const shadowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=
 const blob=new THREE.Mesh(new THREE.PlaneGeometry(3.4,6.4),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=.07;car.add(blob);
 const glowL=new THREE.PointLight('#E2C27A',.0,14,2);glowL.position.set(0,3,0);car.add(glowL);
 const CAR_LEN=4.9;
-function loadCar(){return new Promise(ok=>{new THREE.GLTFLoader().load('assets/car.glb',gl=>{const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3());
+/* wheels: the generated body has its wheels baked in, so real ones are built here and laid over them.
+   Coordinates are in the model's own units (car 1.9 long), measured from the tyre contact patches. */
+const WHEEL={xs:[-.56,.525],z:.392,r:.137,w:.13};
+const faceTex=(()=>{const n=1024,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),C=n/2,R=C-2,RI=R*.096/.137;g.translate(C,C);
+  // tyre sidewall, with four gold sidewall marks so the roll is visible
+  const sg=g.createRadialGradient(0,0,RI,0,0,R);sg.addColorStop(0,'#141416');sg.addColorStop(.6,'#0d0d0e');sg.addColorStop(1,'#060607');g.fillStyle=sg;g.beginPath();g.arc(0,0,R,0,7);g.arc(0,0,RI,0,7,true);g.fill();
+  g.strokeStyle='#C9A24B';g.lineWidth=11;g.lineCap='round';for(let k=0;k<4;k++){const a0=k*Math.PI/2+.25;g.beginPath();g.arc(0,0,(R+RI)/2,a0,a0+.62);g.stroke()}
+  g.strokeStyle='#26272a';g.lineWidth=3;g.beginPath();g.arc(0,0,RI+10,0,7);g.stroke();
+  // wheel: lip, gold pin-stripe, ten twin spokes, centre lock
+  g.fillStyle='#18191c';g.beginPath();g.arc(0,0,RI,0,7);g.arc(0,0,RI-30,0,7,true);g.fill();
+  g.strokeStyle='#C9A24B';g.lineWidth=5;g.beginPath();g.arc(0,0,RI-15,0,7);g.stroke();
+  for(let k=0;k<10;k++){g.save();g.rotate(k*Math.PI/5);const grd=g.createLinearGradient(0,-RI+30,0,-60);grd.addColorStop(0,'#2a2d32');grd.addColorStop(1,'#1a1c20');g.fillStyle=grd;
+    g.beginPath();g.moveTo(-20,-64);g.lineTo(-36,-RI+30);g.lineTo(-9,-RI+30);g.lineTo(-4,-64);g.closePath();g.fill();g.beginPath();g.moveTo(4,-64);g.lineTo(9,-RI+30);g.lineTo(36,-RI+30);g.lineTo(20,-64);g.closePath();g.fill();g.restore()}
+  g.fillStyle='#202226';g.beginPath();g.arc(0,0,78,0,7);g.fill();
+  g.fillStyle='#C9A24B';g.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;g[k?'lineTo':'moveTo'](Math.cos(a)*42,Math.sin(a)*42)}g.closePath();g.fill();
+  g.fillStyle='#7a6128';g.beginPath();g.arc(0,0,15,0,7);g.fill();
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t})();
+function buildWheels(m){const {r,w}=WHEEL,spinners=[];
+  const prof=[[.094,-w/2],[.126,-w/2],[r,-w/2+.012],[r,w/2-.012],[.126,w/2],[.094,w/2]].map(([a,b])=>new THREE.Vector2(a,b));
+  const tyreG=new THREE.LatheGeometry(prof,64);tyreG.rotateX(Math.PI/2);
+  const tyreM=new THREE.MeshStandardMaterial({color:'#0b0b0c',roughness:.92,metalness:0,envMapIntensity:.3});
+  
+  const faceG=new THREE.CircleGeometry(r-.002,64);const faceM=new THREE.MeshStandardMaterial({map:faceTex,alphaTest:.5,metalness:.35,roughness:.5,envMapIntensity:.35});
+  const darkM=new THREE.MeshBasicMaterial({color:'#060708'});const rotorM=new THREE.MeshStandardMaterial({color:'#34373c',metalness:.7,roughness:.5,envMapIntensity:.4});
+  const calM=new THREE.MeshStandardMaterial({color:'#C9A24B',metalness:.4,roughness:.4});
+  WHEEL.xs.forEach(x=>[1,-1].forEach(side=>{const hub=new THREE.Group();hub.position.set(x,-.271+r,(WHEEL.z-w/2)*side);if(side<0)hub.rotation.y=Math.PI;
+    const back=new THREE.Mesh(new THREE.CircleGeometry(.095,40),darkM);back.position.z=-.01;hub.add(back);
+    const rotor=new THREE.Mesh(new THREE.RingGeometry(.035,.082,40),rotorM);rotor.position.z=.012;hub.add(rotor);
+    const cal=new THREE.Mesh(new THREE.BoxGeometry(.05,.03,.022),calM);cal.position.set(.055*Math.sign(x),.05,.03);cal.rotation.z=-.7*Math.sign(x);hub.add(cal);   // calliper stays put
+    const spin=new THREE.Group();hub.add(spin);spin.add(new THREE.Mesh(tyreG,tyreM));
+    const face=new THREE.Mesh(faceG,faceM);face.position.z=w/2+.001;spin.add(face);
+    spin.userData.dir=side;spin.userData.hub=hub;hub.userData.y0=hub.rotation.y;hub.userData.front=x<0;spinners.push(spin);m.add(hub)}));
+  return spinners}
+let spinners=[],wheelR=1;
+function loadCar(){return new Promise(ok=>{const ld=new THREE.GLTFLoader();if(window.MeshoptDecoder)ld.setMeshoptDecoder(MeshoptDecoder);ld.load(window.__CAR||'assets/car.glb',gl=>{const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3());
   const along=sz.x>sz.z?'x':'z',L=Math.max(sz.x,sz.z),s=CAR_LEN/L;m.scale.setScalar(s);bb.setFromObject(m);const c=bb.getCenter(new THREE.Vector3());m.position.set(-c.x,-bb.min.y,-c.z);
   const wrap=new THREE.Group();wrap.add(m);wrap.userData.along=along;wrap.rotation.y=(along=='x'?-Math.PI/2:0)+Math.PI+(window.__yaw||0);
-  m.traverse(o=>{if(o.isMesh){o.material.envMapIntensity=1.1;o.frustumCulled=false}});car.add(wrap);carBody=wrap;ok()},e=>{const p=e.total?e.loaded/e.total:0;setLoad(null,.2+p*.75)},err=>{console.warn('car failed',err);ok()})})}
+  m.traverse(o=>{if(o.isMesh){o.material.envMapIntensity=.5;o.frustumCulled=false}});spinners=buildWheels(m);wheelR=WHEEL.r*s;car.add(wrap);carBody=wrap;ok()},e=>{const p=e.total?e.loaded/e.total:0;setLoad(null,.2+p*.75)},err=>{console.warn('car failed',err);ok()})})}
 
 /* ------------ frame ------------ */
 let VO=[0,0];
@@ -494,7 +529,7 @@ function update(){
   // the car: on the racing line, riding the kerbs where it clips them
   let onK=0;for(const [a,b,side] of KERB)if(st.u>a-.002&&st.u<b+.002&&Math.sign(c.lat)==side&&Math.abs(c.lat)>3.6)onK=1;
   const dist=st.u*LEN,bump=RM?0:onK*(Math.abs(Math.sin(dist*2.4))*.09),roll=RM?0:onK*Math.sin(dist*2.4)*.035*Math.sign(c.lat);
-  car.position.set(c.p.x,bump,c.p.z);car.rotation.set(0,Math.atan2(c.t.x,c.t.z),0);if(carBody){carBody.rotation.z=roll;carBody.rotation.x=onK?-.012:0}
+  car.position.set(c.p.x,bump,c.p.z);const steer=RM?0:clamp(KS[c.i]/KMAX,-1,1)*.32;for(const w of spinners){w.rotation.z=w.userData.dir*dist/wheelR;const h=w.userData.hub;if(h.userData.front)h.rotation.y=h.userData.y0+steer}car.rotation.set(0,Math.atan2(c.t.x,c.t.z),0);if(carBody){carBody.rotation.z=roll;carBody.rotation.x=onK?-.012:0}
   // camera: blend between the two rigs either side of here
   const r=st.ra.map((v,k)=>lerp(v,st.rb[k],st.f)),fw=c.t,lf=new THREE.Vector3(fw.z,0,-fw.x);
   tmp.copy(car.position).addScaledVector(fw,r[0]).addScaledVector(lf,r[1]);tmp.y=r[2];
@@ -521,7 +556,7 @@ function loop(now){const dt=Math.min(.1,(now-lastT)/1000);lastT=now;const k=RM?1
   if(Math.abs(d)>.3||need){y+=Math.abs(d)<.3?d:d*k;need=false;update();renderer.render(scene,camera)}requestAnimationFrame(loop)}
 setLoad(null,.15);
 Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,1500))]).then(()=>loadCar()).then(()=>{frame();onScroll();y=yT;update();renderer.render(scene,camera);setLoad(null,1);document.documentElement.classList.add('ready');requestAnimationFrame(loop)});
-window.__wg={setY:v=>{y=yT=v;need=true},anchors:()=>anchors,SEC};
+window.__wg={setY:v=>{y=yT=v;need=true},anchors:()=>anchors,SEC,dbg:{camera,car,scene,renderer,THREE}};
 }
 </script>
 </body>

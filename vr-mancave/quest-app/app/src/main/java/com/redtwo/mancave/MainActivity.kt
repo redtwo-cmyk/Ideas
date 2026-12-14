@@ -152,6 +152,7 @@ class MainActivity : AppSystemActivity() {
     super.onSceneTick()
     if (keyboardPending) { keyboardPending = false; applyKeyboard() }
     keyboardAutoHide()
+    updateTvGlow()
     if (tvSizePending) {
       tvSizePending = false
       tvSize = (tvSize + 1) % TV_SIZES.size
@@ -270,6 +271,7 @@ class MainActivity : AppSystemActivity() {
     buildGlass()
     buildProps()
     buildLights()
+    buildTvGlow()
   }
 
   private fun buildGlass() {
@@ -386,7 +388,6 @@ class MainActivity : AppSystemActivity() {
       lamp(x, 3.95f, z, wr, wg, wb, 5f, 6f, down, outer = 50f, inner = 30f)
       ceilingHalo(x, 4.0f, z)
     }
-    lamp(1.2f, 1.9f, 9.5f, 0.55f, 0.65f, 1f, 1.6f, 5f)                   // TV spill (cool)
     lamp(4.25f, 1.55f, 11.65f, 1f, 0.75f, 0.45f, 2.2f, 4f)              // floor lamp
     // under-mezzanine downlights (bar stools, trophies)
     for (x in listOf(4.5f, 10.5f, 13.5f)) for (z in listOf(1.6f, 3.8f)) lamp(x, 3.75f, z, wr, wg, wb, 4f, 5f, down, outer = 48f, inner = 28f)
@@ -404,6 +405,117 @@ class MainActivity : AppSystemActivity() {
     lamp(23.6f, 0.3f, 14f, 1f, 0.12f, 0.06f, 1.2f, 3f)
   }
 
+  // ---------------------------------------------------------------- TV light: the screen lights the lounge a little
+  // The room's light is baked, so the TV's spill is drawn as additive glow (on the wall round the TV, the rug /
+  // floor in front and the soffit above) plus one real light for the sofa, table and speakers.
+  // Colour comes from sampling the TV panel ~6x a second. DRM video (Kayo etc.) can't be read - it samples as
+  // black - so while protected or unreadable video plays we fake a TV-ish flicker instead.
+  private var tvScreen: View? = null
+  @Volatile private var tvFullscreen = false
+  @Volatile private var lastPlaying = 0L
+  @Volatile private var lastProtected = 0L
+  @Volatile private var sampled = floatArrayOf(0f, 0f, 0f)     // linear rgb of the screen, 0..1
+  private var tvGlowOn = true
+  private val glowCur = floatArrayOf(0f, 0f, 0f)
+  private var tvGlowParts = listOf<Pair<Entity, Float>>()      // halo entity, weight
+  private var tvLight: Entity? = null
+  private var lastGlowTick = 0L
+  private var flickerLevel = 0.6f; private var flickerTarget = 0.6f; private var nextCut = 0L
+  private val rnd = java.util.Random()
+
+  private fun startScreenSampler() {
+    val bmp = android.graphics.Bitmap.createBitmap(24, 14, android.graphics.Bitmap.Config.ARGB_8888)
+    val px = IntArray(24 * 14)
+    val h = android.os.Handler(android.os.Looper.getMainLooper())
+    val task = object : Runnable {
+      override fun run() {
+        val v = tvScreen
+        if (tvGlowOn && v != null && v.width > 0 && v.height > 0) {
+          try {
+            bmp.eraseColor(Color.BLACK)
+            val c = android.graphics.Canvas(bmp)
+            c.scale(24f / v.width, 14f / v.height)
+            v.draw(c)
+            bmp.getPixels(px, 0, 24, 0, 0, 24, 14)
+            var r = 0f; var g = 0f; var b = 0f
+            for (p in px) {   // sRGB -> roughly linear, so bright areas dominate like real light
+              val rr = Color.red(p) / 255f; val gg = Color.green(p) / 255f; val bb = Color.blue(p) / 255f
+              r += rr * rr; g += gg * gg; b += bb * bb
+            }
+            val n = px.size.toFloat()
+            sampled = floatArrayOf(r / n, g / n, b / n)
+          } catch (e: Exception) { sampled = floatArrayOf(0f, 0f, 0f) }
+        }
+        h.postDelayed(this, 160)
+      }
+    }
+    getPreferences(MODE_PRIVATE).getBoolean("tvGlow", true).let { tvGlowOn = it }
+    h.postDelayed(task, 1000)
+  }
+
+  private fun tvHalo(x0: Float, y0: Float, z0: Float, x1: Float, y1: Float, z1: Float): Entity {
+    val a = p(x0, y0, z0); val c = p(x1, y1, z1)
+    val e = Entity.create(listOf(
+        Mesh(Uri.parse("mesh://box")),
+        Box(Vector3(minOf(a.x, c.x), minOf(a.y, c.y), minOf(a.z, c.z)), Vector3(maxOf(a.x, c.x), maxOf(a.y, c.y), maxOf(a.z, c.z))),
+        Material(baseColor = Color4(0f, 0f, 0f, 1f), unlit = true, alphaMode = AlphaMode.ADDITIVE.ordinal,
+            baseTextureAndroidResourceId = R.drawable.glow_radial),
+        Transform(Pose(Vector3(0f, 0f, 0f))),
+    ))
+    sceneEntities += e
+    return e
+  }
+
+  private fun buildTvGlow() {
+    tvGlowParts = listOf(
+        tvHalo(0.02f, 0.2f, 5.6f, 0.03f, 4.6f, 13.4f) to 0.55f,      // wall round the TV (bias-light look)
+        tvHalo(0.6f, 0.014f, 6.6f, 6.2f, 0.018f, 12.4f) to 0.45f,    // floor + rug in front
+        tvHalo(0.2f, 3.985f, 6.0f, 6.0f, 3.99f, 13.0f) to 0.22f,     // soffit above
+    )
+    tvLight = Entity.create(listOf(Light(type = LightType.POINT, color = Vector3(0f, 0f, 0f), intensity = 0f, range = 6.5f),
+        Transform(Pose(p(1.3f, 1.8f, 9.5f)))))
+    sceneEntities += tvLight!!
+  }
+
+  private fun updateTvGlow() {
+    val now = System.nanoTime()
+    if (now - lastGlowTick < 33_000_000L) return       // ~30 updates a second is plenty
+    val dt = if (lastGlowTick == 0L) 0.033f else ((now - lastGlowTick) / 1e9f).coerceAtMost(0.1f)
+    lastGlowTick = now
+    val playing = tvFullscreen || now - lastPlaying < 1_500_000_000L
+    val prot = now - lastProtected < 1_500_000_000L
+    val s = sampled
+    val lum = 0.2126f * s[0] + 0.7152f * s[1] + 0.0722f * s[2]
+    val target = when {
+      !tvGlowOn -> floatArrayOf(0f, 0f, 0f)
+      playing && (prot || lum < 0.004f) -> {
+        // can't see the picture: a soft cool TV flicker with the odd "scene cut"
+        if (now > nextCut) { flickerTarget = 0.3f + rnd.nextFloat() * 0.7f; nextCut = now + (1_200_000_000L + rnd.nextInt(2800) * 1_000_000L) }
+        flickerLevel += (flickerTarget - flickerLevel) * minOf(1f, dt * 6f)
+        val t = now / 1e9f
+        val k = 0.16f * (flickerLevel + 0.08f * kotlin.math.sin(t * 7.3f) + 0.05f * kotlin.math.sin(t * 13.1f))
+        floatArrayOf(0.55f * k, 0.68f * k, 1f * k)
+      }
+      playing -> floatArrayOf(s[0], s[1], s[2])
+      else -> floatArrayOf(s[0] * 0.6f, s[1] * 0.6f, s[2] * 0.6f)   // browsing: a white page still lights a little
+    }
+    // follow quickly when it gets brighter, fade a bit slower
+    for (i in 0..2) {
+      val rate = if (target[i] > glowCur[i]) 10f else 4f
+      glowCur[i] += (target[i] - glowCur[i]) * minOf(1f, dt * rate)
+    }
+    val (r, g, b) = Triple(glowCur[0], glowCur[1], glowCur[2])
+    for ((e, w) in tvGlowParts) {
+      val m = e.getComponent<Material>(); m.baseColor = Color4(r * w, g * w, b * w, 1f); e.setComponent(m)
+    }
+    tvLight?.let { e ->
+      val l = e.getComponent<Light>()
+      val mx = maxOf(r, g, b, 1e-4f)
+      l.color = Vector3(r / mx, g / mx, b / mx); l.intensity = mx * 6f * LIGHT_LEVELS[lightLevel]
+      e.setComponent(l)
+    }
+  }
+
   // ---------------------------------------------------------------- the TV: toolbar + WebView
 
   private var web: WebView? = null
@@ -416,6 +528,8 @@ class MainActivity : AppSystemActivity() {
     // Fullscreen layer: when a page asks for fullscreen (Kayo's player button), the video view goes here
     // and fills the whole TV, hiding the toolbar and the site's navigation.
     val screen = android.widget.FrameLayout(ctx).apply { setBackgroundColor(Color.BLACK) }
+    tvScreen = screen
+    startScreenSampler()
     val full = android.widget.FrameLayout(ctx).apply { setBackgroundColor(Color.BLACK); visibility = View.GONE }
     var fullView: View? = null
     var fullCallback: WebChromeClient.CustomViewCallback? = null
@@ -449,6 +563,13 @@ class MainActivity : AppSystemActivity() {
     bar.addView(btn("YouTube") { web.loadUrl("https://m.youtube.com/") })
     bar.addView(btn("Size") { tvSizePending = true })
     bar.addView(btn("⌨") { keyboardShow = !keyboardShow; keyboardPending = true })
+    bar.addView(btn(if (tvGlowOn) "Glow ●" else "Glow ○") {}.apply {
+      setOnClickListener { b ->
+        tvGlowOn = !tvGlowOn
+        getPreferences(MODE_PRIVATE).edit().putBoolean("tvGlow", tvGlowOn).apply()
+        (b as Button).text = if (tvGlowOn) "Glow ●" else "Glow ○"
+      }
+    })
     bar.addView(url, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
     bar.addView(btn("Go") { web.loadUrl(fix(url.text.toString())) })
 
@@ -481,6 +602,12 @@ class MainActivity : AppSystemActivity() {
     web.addJavascriptInterface(PageBridge(), "MCBridge")
     if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) {
       androidx.webkit.WebViewCompat.addDocumentStartJavaScript(web,
+          "setInterval(function(){var p=0,e=0;document.querySelectorAll('video').forEach(function(v){" +
+          "if(!v.paused&&!v.ended&&v.readyState>2){p=1;if(v.mediaKeys)e=1;}});if(p){try{MCBridge.media(p,e)}catch(x){}}},500);",
+          setOf("*"))
+    }
+    if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) {
+      androidx.webkit.WebViewCompat.addDocumentStartJavaScript(web,
           "document.addEventListener('focusin',function(e){var t=e.composedPath?e.composedPath()[0]:e.target;" +
           "if(t&&(t.isContentEditable||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&!/^(button|submit|checkbox|radio|range|color|file|image|reset)$/i.test(t.type))))" +
           "{try{MCBridge.textFocus()}catch(x){}}},true);" +
@@ -507,12 +634,14 @@ class MainActivity : AppSystemActivity() {
       }
       // Kayo's Australia check.
       override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+        tvFullscreen = true
         if (fullView != null) { callback.onCustomViewHidden(); return }
         fullView = view; fullCallback = callback
         full.addView(view, 0, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         full.visibility = View.VISIBLE; root.visibility = View.GONE
       }
       override fun onHideCustomView() {
+        tvFullscreen = false
         fullView?.let { full.removeView(it) }
         fullView = null; fullCallback = null
         full.visibility = View.GONE; root.visibility = View.VISIBLE
@@ -622,6 +751,11 @@ class MainActivity : AppSystemActivity() {
 
   @Volatile private var lastFocus = 0L
   inner class PageBridge {
+    // reported by every frame of the page twice a second: is a <video> playing, and is it DRM-protected?
+    @android.webkit.JavascriptInterface fun media(playing: Int, protected: Int) {
+      val now = System.nanoTime()
+      if (playing == 1) { lastPlaying = now; if (protected == 1) lastProtected = now }
+    }
     @android.webkit.JavascriptInterface fun textFocus() { lastFocus = System.nanoTime(); keyboardShow = true; keyboardPending = true }
     // the page left its text box (e.g. form submitted, clicked elsewhere): tuck the keyboard away
     @android.webkit.JavascriptInterface fun textBlur() {

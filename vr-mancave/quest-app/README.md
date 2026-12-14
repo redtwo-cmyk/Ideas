@@ -23,6 +23,10 @@ on a TV inside VR before building the rest.
 - You start at the entrance (south, facing north). **B** = jump to the sofa seat facing the TV,
   **Y** = back to the entrance.
 - TV on the west wall with a toolbar: Back, Reload, Kayo, Sign in, YouTube, Size (3.0 / 3.6 / 4.2 / 5.0 m, remembered), address bar.
+- TV light (v0.14): what's on the screen lights the lounge a little – a glow on the wall round the TV, the rug
+  and the soffit, plus a real light on the sofa/table. Colours come from sampling the TV ~6×/s. DRM video (Kayo,
+  Netflix…) can't be read by apps, so while protected video plays it fakes a soft cool TV flicker instead.
+  **Glow ●/○** on the TV toolbar switches it off/on (remembered).
 - Location permission (Kayo's Australia check) and DRM (Widevine) permission are granted to the TV.
 - In-VR keyboard: tap a text box on the TV (or the address bar) and it appears in front of you; ⌨ on the TV toolbar
   also toggles it. It shows what you've typed (passwords as dots). ⇧ shift, #+= symbols, Next ⇥ jumps to the next

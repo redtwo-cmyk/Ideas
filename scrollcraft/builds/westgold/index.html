@@ -475,7 +475,7 @@ function stateAt(y){let i=0;while(i<anchors.length-1&&anchors[i+1].y<=y)i++;cons
   return{u:lerp(A.u,B.u,f),ra:rigOf(A.cam),rb:rigOf(B.cam),f:A.cam===B.cam?0:ease(f),k:f>.5?B.k:A.k}}
 
 /* ------------ the car ------------ */
-const car=new THREE.Group();scene.add(car);let carBody=null;
+const car=new THREE.Group();scene.add(car);let carBody=null;const susp=new THREE.Group();car.add(susp);let carScale=1;
 const shadowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),rg=g.createRadialGradient(64,64,6,64,64,62);rg.addColorStop(0,'rgba(0,0,0,.75)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
 const blob=new THREE.Mesh(new THREE.PlaneGeometry(3.4,6.4),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=.07;car.add(blob);
 const glowL=new THREE.PointLight('#E2C27A',.0,14,2);glowL.position.set(0,3,0);car.add(glowL);
@@ -540,7 +540,37 @@ function addDecals(m){const mesh=[];m.traverse(o=>{if(o.isMesh&&o.geometry.attri
 function loadCar(){return new Promise(ok=>{const ld=new THREE.GLTFLoader();if(window.MeshoptDecoder)ld.setMeshoptDecoder(MeshoptDecoder);ld.load(window.__CAR||'assets/car.glb',gl=>{const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3());
   const along=sz.x>sz.z?'x':'z',L=Math.max(sz.x,sz.z),s=CAR_LEN/L;m.scale.setScalar(s);bb.setFromObject(m);const c=bb.getCenter(new THREE.Vector3());m.position.set(-c.x,-bb.min.y,-c.z);
   const wrap=new THREE.Group();wrap.add(m);wrap.userData.along=along;wrap.rotation.y=(along=='x'?-Math.PI/2:0)+Math.PI+(window.__yaw||0);
-  m.traverse(o=>{if(o.isMesh){o.material.envMapIntensity=.5;o.frustumCulled=false}});spinners=buildWheels(m);wheelR=WHEEL.r*WHEEL.k*s;car.add(wrap);addDecals(m);carBody=wrap;ok()},e=>{const p=e.total?e.loaded/e.total:0;setLoad(null,.2+p*.75)},err=>{console.warn('car failed',err);ok()})})}
+  m.traverse(o=>{if(o.isMesh){o.material.envMapIntensity=.5;o.frustumCulled=false}});spinners=buildWheels(m);wheelR=WHEEL.r*WHEEL.k*s;carScale=s;susp.add(wrap);addDecals(m);carBody=wrap;initCorners();ok()},e=>{const p=e.total?e.loaded/e.total:0;setLoad(null,.2+p*.75)},err=>{console.warn('car failed',err);ok()})})}
+
+/* ------------ suspension: a sprung body on four corners, driven by the kerb height under each tyre ------------
+   Each corner's spring is stiff enough to hold the car up at full droop, so when the body rises past full travel
+   the tyres hang and the car is in free fall. Hitting the kerb edge gives the corner a kick, scaled by road speed. */
+const SUS={TRAVEL:.065,BUMP:.07,H:.075,C:6.5,corners:[],z:0,vz:0,p:0,vp:0,r:0,vr:0,u:null,lat:0,rest:true,glow:.35,glowT:.35};
+SUS.K=9.8/SUS.TRAVEL;
+function initCorners(){car.updateMatrixWorld(true);const v=new THREE.Vector3();
+  SUS.corners=spinners.map(w=>{const h=w.userData.hub;h.getWorldPosition(v);car.worldToLocal(v);return{hub:h,y0:h.position.y,x:v.x,z:v.z,g:0,d:0}});
+  const n=SUS.corners.length||1;SUS.Zp=SUS.corners.reduce((a,c)=>a+c.z*c.z,0)/n;SUS.Xr=SUS.corners.reduce((a,c)=>a+c.x*c.x,0)/n}
+function kerbH(u,lat){for(const [a,b,side] of KERB){if(u<a||u>b)continue;const l=lat*side;if(l<4.4)continue;
+  const taper=ease((u-a)*LEN/.4)*ease((b-u)*LEN/.4),edge=ease((l-4.5)/.08)*(1-ease((l-6.15)/.08)),rib=Math.pow(Math.sin(u*LEN*Math.PI/1.6),2);
+  return SUS.H*edge*taper*(.84+.16*rib)}return 0}
+const latAt=u=>{const fi=clamp(u*NS,0,NS),i=Math.floor(fi),j=Math.min(NS,i+1);return lerp(LAT[i],LAT[j],fi-i)};
+const tyreH=(c,u,lat,lat0)=>{const uw=u+c.z/LEN;return kerbH(uw,lat-lat0+latAt(uw)+c.x)};
+function suspSettle(u,lat){const C=SUS.corners;if(!C.length)return;let z=0,p=0,r=0;for(const c of C){c.g=tyreH(c,u,lat,latAt(u));z+=c.g/C.length;p+=c.g*c.z/C.length/SUS.Zp;r+=c.g*c.x/C.length/SUS.Xr}
+  Object.assign(SUS,{z,p,r,vz:0,vp:0,vr:0,u,lat,rest:true})}
+function suspStep(u1,lat1,dt){const C=SUS.corners;if(!C.length)return;
+  const u0=SUS.u,lat0=SUS.lat;if(u0==null||!(dt>0)||Math.abs(u1-u0)*LEN>14){suspSettle(u1,lat1);return}
+  const speed=Math.abs(u1-u0)*LEN/dt,kick=2.2*clamp(1.25-speed/70,.45,1),n=Math.max(1,Math.ceil(dt*240)),h=dt/n,N=C.length;
+  for(let k=1;k<=n;k++){const f=k/n,u=lerp(u0,u1,f),lat=lerp(lat0,lat1,f);let az=0,ap=0,ar=0;
+    const la=latAt(u);for(const c of C){const g=tyreH(c,u,lat,la);
+      if(c.g<SUS.H*.5&&g>=SUS.H*.5){const J=kick*.5;SUS.vz+=J;SUS.vp+=.9*J*c.z/SUS.Zp;SUS.vr+=.25*J*c.x/SUS.Xr}   // tyre strikes the kerb edge
+      c.g=g;const bc=SUS.z+SUS.p*c.z+SUS.r*c.x,vc=SUS.vz+SUS.vp*c.z+SUS.vr*c.x,e=bc-g;
+      let F=-SUS.K*Math.min(e,SUS.TRAVEL)-(e<SUS.TRAVEL?SUS.C*vc:0);if(e<-SUS.BUMP)F-=SUS.K*5*(e+SUS.BUMP)+SUS.C*vc; // bump stop
+      az+=F/N;ap+=F*c.z/N/SUS.Zp;ar+=F*c.x/N/SUS.Xr-2.5*SUS.vr/N}
+    SUS.vz+=az*h;SUS.vp+=ap*h;SUS.vr+=ar*h;SUS.z+=SUS.vz*h;SUS.p+=SUS.vp*h;SUS.r+=SUS.vr*h;
+    for(const c of C)c.d=clamp(c.g-(SUS.z+SUS.p*c.z+SUS.r*c.x),-SUS.TRAVEL,SUS.BUMP)}
+  SUS.u=u1;SUS.lat=lat1;
+  const moving=Math.abs(u1-u0)*LEN>1e-4,still=Math.abs(SUS.vz)+Math.abs(SUS.vp)*2+Math.abs(SUS.vr)*2<.002;
+  SUS.rest=!moving&&still&&C.every(c=>Math.abs(c.d)<.003||c.g>0)}
 
 /* ------------ frame ------------ */
 let VO=[0,0];
@@ -548,12 +578,13 @@ function frame(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.mi
 const tmp=new THREE.Vector3(),look=new THREE.Vector3();
 let y=0,yT=0,need=true,lastK=-1;
 function carAt(u){const fi=clamp(u*NS,0,NS),i=Math.floor(fi),j=Math.min(NS,i+1),f=fi-i;const p=RL[i].clone().lerp(RL[j],f),t=TG[i].clone().lerp(TG[j],f).normalize(),lat=lerp(LAT[i],LAT[j],f);return{p,t,lat,i}}
-function update(){
+function update(dt){
   const st=stateAt(y),c=carAt(st.u),now=performance.now();
   // the car: on the racing line, riding the kerbs where it clips them
-  let onK=0;for(const [a,b,side] of KERB)if(st.u>a-.002&&st.u<b+.002&&Math.sign(c.lat)==side&&Math.abs(c.lat)>3.6)onK=1;
-  const dist=st.u*LEN,bump=RM?0:onK*(Math.abs(Math.sin(dist*2.4))*.09),roll=RM?0:onK*Math.sin(dist*2.4)*.035*Math.sign(c.lat);
-  car.position.set(c.p.x,bump,c.p.z);const steer=RM?0:clamp(KS[c.i]/KMAX,-1,1)*.32;for(const w of spinners){w.rotation.z=w.userData.dir*dist/wheelR;const h=w.userData.hub;if(h.userData.front)h.rotation.y=h.userData.y0+steer}car.rotation.set(0,Math.atan2(c.t.x,c.t.z),0);if(carBody){carBody.rotation.z=roll;carBody.rotation.x=onK?-.012:0}
+  const dist=st.u*LEN;if(RM)suspSettle(st.u,c.lat);else suspStep(st.u,c.lat,dt);
+  const onK=SUS.corners.some(q=>q.g>.01)?1:0;
+  car.position.set(c.p.x,0,c.p.z);susp.position.y=SUS.z;susp.rotation.set(-SUS.p,0,SUS.r);
+  for(const q of SUS.corners)q.hub.position.y=q.y0+q.d/(carScale*WHEEL.k);const steer=RM?0:clamp(KS[c.i]/KMAX,-1,1)*.32;for(const w of spinners){w.rotation.z=w.userData.dir*dist/wheelR;const h=w.userData.hub;if(h.userData.front)h.rotation.y=h.userData.y0+steer}car.rotation.set(0,Math.atan2(c.t.x,c.t.z),0);
   // camera: blend between the two rigs either side of here
   const r=st.ra.map((v,k)=>lerp(v,st.rb[k],st.f)),fw=c.t,lf=new THREE.Vector3(fw.z,0,-fw.x);
   tmp.copy(car.position).addScaledVector(fw,r[0]).addScaledVector(lf,r[1]);tmp.y=r[2];
@@ -562,7 +593,7 @@ function update(){
   const w=innerWidth,h=innerHeight;camera.setViewOffset(w,h,r[5]*w,r[6]*h,w,h);
   // gold line up to the car
   gold.geometry.setDrawRange(0,Math.max(0,c.i)*6);
-  glowL.intensity=onK?1.2:.35;
+  SUS.glowT=onK?1.2:.35;SUS.glow=lerp(SUS.glow,SUS.glowT,RM?1:clamp((dt||0)*6));glowL.intensity=SUS.glow;
   // lap map + section label
   const lp=clamp((st.u-MAP.lo)/(MAP.hi-MAP.lo));MAP.done.style.strokeDashoffset=(MAP.L*(1-lp)).toFixed(1);const [mx,my]=MAP.pt(idx(clamp(st.u,MAP.lo,MAP.hi)));const lc=$('lapCar');lc.setAttribute('cx',mx.toFixed(1));lc.setAttribute('cy',my.toFixed(1));
   $('lapPct').textContent=Math.round(lp*100)+'%';if(st.k!==lastK){lastK=st.k;$('lapNow').textContent=SEC[st.k].name}
@@ -576,11 +607,11 @@ function countUp(el){const to=+el.dataset.count,dec=+el.dataset.dec,suf=el.datas
 $('printBtn').addEventListener('click',()=>{document.querySelectorAll('.panel').forEach(p=>p.classList.add('in'));print()});
 
 let lastT=performance.now();
-function loop(now){const dt=Math.min(.1,(now-lastT)/1000);lastT=now;const k=RM?1:1-Math.exp(-dt*7),d=yT-y;
-  if(Math.abs(d)>.3||need){y+=Math.abs(d)<.3?d:d*k;need=false;update();renderer.render(scene,camera)}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.1,(now-lastT)/1000);lastT=now;if(window.__hold){requestAnimationFrame(loop);return}const k=RM?1:1-Math.exp(-dt*7),d=yT-y;
+  if(Math.abs(d)>.3||need||!SUS.rest||Math.abs(glowL.intensity-SUS.glowT)>.01){y+=Math.abs(d)<.3?d:d*k;need=false;update(dt);renderer.render(scene,camera)}requestAnimationFrame(loop)}
 setLoad(null,.15);
 Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,1500))]).then(()=>loadCar()).then(()=>{frame();onScroll();y=yT;update();renderer.render(scene,camera);setLoad(null,1);document.documentElement.classList.add('ready');requestAnimationFrame(loop)});
-window.__wg={setY:v=>{y=yT=v;need=true},anchors:()=>anchors,SEC,dbg:{camera,car,scene,renderer,THREE}};
+window.__wg={setY:v=>{y=yT=v;need=true},sim:(v,dt,draw)=>{y=yT=v;update(dt);if(draw)renderer.render(scene,camera)},stateAt:v=>stateAt(v).u,anchors:()=>anchors,SEC,dbg:{camera,car,scene,renderer,THREE,SUS,KERB,LEN}};
 }
 </script>
 </body>

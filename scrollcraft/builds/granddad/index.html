@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23F2ECE1'/><text x='16' y='24' font-size='22' text-anchor='middle' font-family='serif' fill='%23141210'>W</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;0,700;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Kalam:wght@300;400&family=Petit+Formal+Script&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;0,700;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Kalam:wght@300;400&family=Petit+Formal+Script&family=Pinyon+Script&family=La+Belle+Aurore&family=Covered+By+Your+Grace&family=Parisienne&family=Playwrite+AU+SA:wght@300&family=Patrick+Hand+SC&family=Chewy&family=Libre+Baskerville&family=Tinos&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#F2ECE1; --paper-2:#E9E1D2; --ink:#141210; --ink-soft:#5B5249; --ink-faint:#8C8275; --oxblood:#7A2E22;
@@ -139,8 +139,11 @@ section{position:relative;z-index:1}
 #letters{padding:24vh var(--gut) 12vh}
 .lt-top{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(1.5rem,5vw,6rem);align-items:center;max-width:1400px;margin:0 auto 16vh}
 .lt-top h3{font-size:clamp(3rem,8vw,7.5rem);margin:.15em 0 .3em}
-.lt-pair{display:flex;justify-content:center;align-items:flex-start;max-width:1400px;margin:0 auto}
-.lt-pair .sheet+.sheet{margin-left:-2.5vw;margin-top:9vh}
+.lt-set{display:grid;grid-template-columns:repeat(2,min(42vw,600px));justify-content:center;align-items:start;row-gap:5vh;max-width:1400px;margin:0 auto}
+.lt-set>.sheet:nth-child(even){margin-left:-2.5vw;margin-top:9vh}
+.lt-set>.sheet:last-child:nth-child(odd){grid-column:1/-1;justify-self:center}
+.lt-gen{max-width:1400px;margin:0 auto 9vh;text-align:center}
+.lt-gen h4{font-family:var(--display);font-weight:600;font-size:clamp(2.2rem,4.5vw,4rem);line-height:1;margin:.2em 0 0}
 .lt-cap{max-width:1400px;margin:3.5vh auto 16vh;text-align:center;font-family:var(--fell);font-style:italic;color:var(--ink-soft)}
 /* a sheet of old paper: fibre, foxing, yellowed edges and two fold creases */
 .sheet{position:relative;flex:0 0 auto;width:min(42vw,600px);aspect-ratio:1/1.38;container-type:inline-size;transform:rotate(var(--r,0deg));will-change:transform;
@@ -175,6 +178,42 @@ section{position:relative;z-index:1}
 .typed .by{text-align:right;margin-top:6cqw;font-size:3.3cqw}
 .lt-photo{position:absolute;left:-4cqw;bottom:-5cqw;width:56cqw;transform:rotate(-2.2deg);z-index:2;box-shadow:0 2px 3px rgba(30,20,10,.25),0 16px 30px -14px rgba(30,20,10,.5);border-radius:3cqw;overflow:hidden}
 .lt-photo .ph{border-radius:3cqw}
+
+
+/* plain writing paper, and each writer's own hand */
+.sheet--white{--sheet:#F8F5EE}
+.hand{--fs:3.9cqw;--lh:calc(var(--fs) * 1.75);padding:13cqw 9cqw 10cqw;font-size:var(--fs);line-height:var(--lh)}
+.hand p{margin:0 0 .55em}
+.hand .in{text-indent:2.6em}
+.hand .date{text-align:right;margin-bottom:1.2em}
+.hand .sign{padding-left:46%;margin:0}
+.h-patti{font-family:"La Belle Aurore",cursive;color:#22398c;word-spacing:.22em;--fs:3.75cqw;--lh:calc(var(--fs)*1.78);text-shadow:0 0 .03em rgba(34,57,140,.45)}
+.h-pete{font-family:"Covered By Your Grace",cursive;color:#19191b;--fs:4.15cqw;--lh:calc(var(--fs)*1.5);letter-spacing:.01em;text-shadow:0 0 .03em rgba(0,0,0,.4)}
+.h-pete p{margin-bottom:1em}
+.h-pete .pg{text-align:right;margin:-5cqw 0 3cqw}
+.h-terese{font-family:"Parisienne",cursive;color:#1d1d20;--fs:3.95cqw;--lh:calc(var(--fs)*2);text-shadow:0 0 .03em rgba(0,0,0,.35)}
+.h-tania{font-family:"Playwrite AU SA",cursive;font-weight:300;color:#3d7cb4;--fs:2.85cqw;--lh:calc(var(--fs)*2.05);position:relative;padding-top:20cqw;min-height:138cqw}
+.h-tania .xmas{letter-spacing:.06em;font-family:var(--sc)}
+.tania-art{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.h-tania p:not(.sign){margin:0}
+.h-tania .sign{padding-left:62%;margin-top:.3em}
+.h-tania .sign u{text-decoration-thickness:.07em;text-underline-offset:.25em}
+.print{font-family:"Libre Baskerville",Georgia,serif;color:#262422;--fs:2.75cqw;--lh:calc(var(--fs)*1.6);padding:16cqw 10cqw 10cqw;font-size:var(--fs);line-height:var(--lh)}
+.print p{margin:0 0 1.2em}
+.print .hd{display:flex;justify-content:flex-end;gap:9cqw;margin-bottom:1.6em}
+.print .hd span:last-child{color:#8c8a86}
+.print-times{font-family:"Tinos","Times New Roman",serif;--fs:3.55cqw;--lh:calc(var(--fs)*1.32);padding-top:22cqw}
+.print-times .in{text-indent:4.5em}
+.print-times .sign{text-align:right;margin-top:3em}
+/* Michael's poster */
+.poster{position:relative;padding:9cqw;min-height:138cqw}
+.poster svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.poster-in{position:relative;border:.35cqw solid rgba(96,128,80,.7);border-radius:.6cqw;padding:5cqw 6cqw 5cqw;font-family:"Patrick Hand SC",cursive;color:#2a2a2c;font-size:5.1cqw;line-height:1.42}
+.poster-in .to{position:absolute;right:4cqw;top:2.5cqw;font-size:3cqw;line-height:1.25;text-align:left}
+.poster-in h5{font-family:"Chewy",cursive;font-weight:400;color:#F3DC6B;-webkit-text-stroke:.28cqw #8fa55e;font-size:15cqw;line-height:1;margin:3cqw 0 3cqw;letter-spacing:.02em}
+.poster-in p{margin:0}
+.poster-in ul{list-style:none;margin:.4em 0 .3em;padding-left:1.4em}
+.poster-in .who{text-align:right;font-size:3.8cqw}
 
 /* ---------- percy & evelyn ---------- */
 #pe{padding:26vh var(--gut) 18vh}
@@ -250,8 +289,10 @@ section{position:relative;z-index:1}
   .pe-row .pr:nth-child(2){justify-self:end}
   .after{grid-template-columns:repeat(6,1fr)}
   .lt-top{grid-template-columns:1fr;margin-bottom:12vh}
-  .lt-pair{flex-direction:column;align-items:center}
-  .lt-pair .sheet+.sheet{margin:5vh 0 0}
+  .lt-set{grid-template-columns:1fr;justify-items:center;row-gap:5vh}
+  .lt-set>.sheet:nth-child(even){margin:0}
+  .hand{--fs:5cqw}.h-patti{--fs:4.9cqw}.h-pete{--fs:5.3cqw}.h-terese{--fs:5.2cqw}.h-tania{--fs:3.9cqw}
+  .print{--fs:3.7cqw}.print-times{--fs:4.2cqw}
   .sheet{width:min(92vw,520px);aspect-ratio:auto}
   .ruled{--fs:4.9cqw;padding-bottom:12cqw}
   .typed{font-size:4.1cqw;line-height:1.9;padding-bottom:58cqw}
@@ -375,7 +416,117 @@ section{position:relative;z-index:1}
     </div></article>
   </div>
 
-  <div class="lt-pair">
+
+  <div class="lt-gen"><p class="kicker">Their children</p><h4>Patti, Brian, Pete and Terese.</h4></div>
+
+  <div class="lt-set">
+    <article class="sheet sheet--white" style="--r:-1deg" aria-label="Patti's letter to her Dad, page one"><div class="hand h-patti">
+      <p class="date">22nd Dec 1994</p>
+      <p>Dearest Dad,</p>
+      <p class="in">What a wonderful thing it is to share fifty years of memories!</p>
+      <p class="in">You still seem the same to me as when I was a child.</p>
+      <p class="in">My earliest memories focus about the time we moved to Burke St when I was five. Before that I have vague recollections of Anzac Rd, being Roma’s flowergirl and living with Mum in the boarding house. I remember vividly the day we shifted and Barbara Brown giving me the local “run down” on the front veranda.</p>
+      <p class="in">I remember the black stuff on the floors, you fixing stumps and painting and gardening and fixing the whole house until it was transformed into our home. I especially remember my cubby and sand pit near the shed. I loved the smell of the shed and the wood shavings that I pinned in my hair and pretended I had curls. I liked the horrible asparagus fern near McComish’s fence. I liked the toilet when you were renovating because it was like a snail.</p>
+    </div></article>
+    <article class="sheet sheet--white" style="--r:1.2deg" aria-label="Patti's letter to her Dad, page two"><div class="hand h-patti">
+      <p class="in">I remember you putting clips around the bottom of your pants before getting on the bike. I remember going on the bike with you sitting on the handle bars – no the cross bar! I remember being proud of you (I still am!) dressed in uniform especially marching in the parades. You looked after Mum &amp; me with such care. You still care &amp; still watch over me so many years later. I always knew in times of trouble you would not growl but support and help – even when I bumped the VW the day after getting my licence! Remember my driving lessons?</p>
+      <p class="in">What about the day you told me Brian was born. I was at Leonie Breadsell’s and when I came home you were in the kitchen and we were so happy. They were happy, stable growing up days for me.</p>
+      <p class="in">I went nursing and was so excited when you drove me into Lincoln St. I have never forgotten those mornings when you would get up with me and drive me to catch the first bus.</p>
+      <p class="in">Mum got sick and that was hard. I felt terrible leaving for the Eastern States</p>
+    </div></article>
+    <article class="sheet sheet--white" style="--r:.7deg" aria-label="Patti's letter to her Dad, page three"><div class="hand h-patti">
+      <p>when I married Pete and it makes me cry now to remember you on the station waving the flag – it was the last thing I saw!</p>
+      <p class="in">Jane and Paul were born and we came home, Chris arrived a little later. Then you were a grandfather as well as a father and I saw how you must have been with me when I was a small child – kind and loving but also with fun that was evident in my early photos.</p>
+      <p class="in">I hated it when you had the trouble with your leg because to me you were so strong and it has caused you so much difficulty over the years. You put up with that and as always place other peoples’ welfare first.</p>
+      <p class="in">You have always been there for us all Dad and what you stand for – family, loyalty, fairness, hard work and caring has been a wonderful example and has been our strength in difficult times.</p>
+      <p class="in">I thank you and can only say again how much we all love you and always will.</p>
+      <p class="in">The enormous effort you put into</p>
+    </div></article>
+    <article class="sheet sheet--white" style="--r:-1.4deg" aria-label="Patti's letter to her Dad, page four"><div class="hand h-patti">
+      <p>the “Family History” has been prized by me and I will cherish it and properly hand over to the children. It is truly fitting for you to have done it because my Dad and family go hand in hand.</p>
+      <p class="sign" style="padding-left:22%;margin-top:1.4em">Lots of love,</p>
+      <p class="sign" style="padding-left:30%">Your daughter,</p>
+      <p class="sign" style="padding-left:38%">Patti.</p>
+    </div></article>
+  </div>
+  <p class="lt-cap">Patti, to her Dad. 22 December 1994.</p>
+
+  <div class="lt-set">
+    <article class="sheet sheet--white" style="--r:1deg" aria-label="Patti's letter to her Mum, page one"><div class="hand h-patti">
+      <p class="date">22nd Dec 1994</p>
+      <p>My Dearest Mum,</p>
+      <p class="in">I have had twenty seven years of being a mother but you have had nearly fifty! Not only that, but also twenty seven years of being a grandmother! What a wonderful Mum and Nanna you have been. To this day I marvel at what a natural mother and nurse you are considering how difficult your own growing up times were.</p>
+      <p class="in">I have been blessed with a mother who has never changed. I remember how wonderful you were with me when I was sick and when I had the boils. You are still the same – devoted and caring and the easiest person on earth to talk to. I think I got all my nursing side from you.</p>
+      <p class="in">We had some lovely times in Leederville didn’t we? Mrs Scudds and you shopping for the neighbours, Leonie, piano and dancing lessons, happy times at school with you making hot chocolate and later the P&amp;C. Brian being born – wasn’t he</p>
+    </div></article>
+    <article class="sheet sheet--white" style="--r:-1.2deg" aria-label="Patti's letter to her Mum, page two"><div class="hand h-patti">
+      <p>a lovely baby &amp; fun as a little boy – remember Jojo?</p>
+      <p class="in">Eventually I went off to start nursing after waiting it seemed for ever. I know you must have missed me but I felt as though I was taking a part of you with me. You were pleased for me when I graduated and proud of me too.</p>
+      <p class="in">You always were there whether I was happy or sad and I will never forget my wedding and especially my dress that you were still sewing in hospital! I felt horrible leaving you when you were so sick to go to the Eastern States. I still have every letter you wrote to me. It was wonderful coming home with two children so you could have your grandchildren close-bye.</p>
+      <p class="in">Jane, Paul and Chris have their own lovely memories of you but Jane won’t remember that you cared for her so I could go to work, Paul won’t remember all the difficulties we had with him &amp; how you used to soothe him whilst he played with your dress tie and Chris won’t remember how excited you were when we</p>
+    </div></article>
+    <article class="sheet sheet--white" style="--r:.6deg" aria-label="Patti's letter to her Mum, page three"><div class="hand h-patti">
+      <p>first brought him home. You have shared every day of their lives and all their ups and downs. We had so much fun with them didn’t we – under the tree in Henrietta St, in fact all through the years. How lucky you are with five beautiful grandchildren. When I get to be a Grandmother I am going to be just like you as I have always tried to be the same kind of Mum.</p>
+      <p class="in">You earned my respect early on Mum with your attitude to all the sickness you have experienced. I would have taken it away if I could have but you are always brave and make the best of troubles. I can’t remember ever hearing you speak badly of anyone and your assessment of people and situations is always fair and accurate.</p>
+      <p class="in">The traits I love in my children ie kindness, caring and compassion are personified in you. I couldn’t have had a better Mum, Pete couldn’t have had a better Mum-in-law and the children couldn’t have had a better Nanna. We all love you. Thank you.</p>
+      <p class="sign" style="padding-left:30%">Your ever loving daughter,</p>
+      <p class="sign" style="padding-left:52%">Patti.</p>
+    </div></article>
+  </div>
+  <p class="lt-cap">Patti, to her Mum.</p>
+
+  <div class="lt-set">
+    <article class="sheet sheet--white" style="--r:-.8deg" aria-label="Brian's letter to his Mum and Dad"><div class="print print-times">
+      <p>To My Mum and Dad.</p>
+      <p class="in">I hope I can express my love for you both in just these few lines. Remember all those failed attempts to get me to write anything about anything during my schooling. This note is no easier to construct, however, it is much more enjoyable than anything my teachers could have assigned. I love you both so much, Mum always there when needed and Dad the solid pillar of family stability. You both set the example we should all try to emulate and I’m sure your grandchildren have already seen you in this light. Your love and support didn’t stop when I left home, and I hope this note, and my family’s love for you, allow you both to sit back and say “It was all worth while”.</p>
+      <p class="sign">Lots of appreciation and love&nbsp; Brian.</p>
+    </div></article>
+    <article class="sheet sheet--white" style="--r:1.1deg" aria-label="Terese's letter to Mum and Dad"><div class="hand h-terese">
+      <p>To dear Mum and Dad,</p>
+      <p class="in">Just a note to let you know how wonderful you are. You have always made me feel a part of your family. I enjoy spending time with you as you always make me feel most welcolmed. You are both very dear and mean so much to me.</p>
+      <p class="in">Mum, you always have a warm smile.</p>
+      <p class="in">Dad, I love listening to your stories about the past.</p>
+      <p class="in">You are very important in my life and I know I am fortunate to be part of yours.</p>
+      <p class="in">You are both very warm, loving and caring. I love you very much.</p>
+      <p class="sign" style="padding-left:58%;margin-top:1.6em">Terese</p>
+    </div></article>
+  </div>
+  <p class="lt-cap">Brian, to his Mum and Dad. Terese, to Mum and Dad.</p>
+
+  <div class="lt-set">
+    <article class="sheet sheet--white" style="--r:1.2deg" aria-label="Pete's letter to Jane, page one"><div class="hand h-pete">
+      <p class="date">Christmas 1994.</p>
+      <p>Dear Jane,</p>
+      <p class="in">Thank you for your invitation to provide some personal memories of Nanna and Grandad.</p>
+      <p>When I first met Nanna and Grandad – Grandad was roughly the age I am now – it was at a time four years before you were to meet them for the first time</p>
+      <p>Henrietta Street was a bit different then – It was a white limestone road when I first drove on it – there were no shops at the bottom of the street and certainly there was no golf-course.</p>
+      <p>Grandad had just planted his <u>first</u> buffalo lawn at No.15 and even then it was the greenest – the most level and certainly had the best edges in the Street <u>AND</u> Grandad had not yet built his shed.</p>
+      <p>In those early days I had my first sampling of Nanna’s cooking and learned how to wash-up correctly. (Having witnessed how Nanna and Grandad washed-up their dishes I’ve never willingly wiped-up since – I’ve always wanted to do the “washing up” so the dishwater ends up looking as if you could drink it – rather than</p>
+    </div></article>
+    <article class="sheet sheet--white" style="--r:-1deg" aria-label="Pete's letter to Jane, page two"><div class="hand h-pete">
+      <p class="pg">-2-</p>
+      <p>looking like a “stew” that had to be eaten)</p>
+      <p>I remember the night I was going to ask Grandad for his permission for me to marry “Mum” – Nanna, Grandad, Mum and I were in the lounge at No.15 – I was getting “cold-feet” and thought that I would post-pone the occasion for another time – Too late, Nanna whisked Patti off to another room leaving me to “stutter and stammer” with Grandad. As you can imagine Grandad quickly put me at at ease –</p>
+      <p>Needless to say I’m sure both Nanna and Grandad were not expecting a six-month engagement (but somewhat longer) nor did they expect me to race their daughter off to the Eastern States six weeks after we were married.</p>
+      <p>(Mind you with the hand-written map of Melbourne city Grandad provided us before we left – we reckoned we knew the city before we arrived there – and we never got lost)</p>
+      <p>We were introduced by correspondence to Mary and Wally Coxhead – war-time friends of Nanna and Grandad – They “looked” after us while we were in Melbourne and I was at</p>
+    </div></article>
+    <article class="sheet sheet--white" style="--r:.8deg" aria-label="Pete's letter to Jane, page four"><div class="hand h-pete">
+      <p class="pg">4.</p>
+      <p>earlier.</p>
+      <p>So should sometime in the future you and Rod have the opportunity to be looking for baby-sitters – I can recommend Mum – she comes from good-baby-sitting stock – For my part if such occasion should arise and if you should stay out late – I will do a “Grandad” and go off to bed leaving Nanna Patti to carry on the tradition</p>
+      <p>There are many memories – but the best memories are those that are shared with you, Mum, Paul and Chris (and now Rod &amp; Liza) – the memories that we have all shared together with Nanna &amp; Grandad.</p>
+      <p>The “family” memories are the things most important to Nanna and Grandad.</p>
+      <p>The enduring memory however is of the example that Nanna and Grandad have set for us all.</p>
+      <p>In about 16 months it will be 30 years since I stood “stuttering and stammering” at No15 Henrietta <u>asking</u> Grandad – if I could marry his daughter</p>
+      <p>We still have some way to go – however I hope that Mum and I can approach that example as “people” not just parents that Nanna and Grandad have shown us –</p>
+      <p class="sign" style="padding-left:40%">Love always&nbsp; Dad.</p>
+    </div></article>
+  </div>
+  <p class="lt-cap">Pete, to Jane, who gathered the letters. Christmas 1994. Page three is not here yet.</p>
+
+  <div class="lt-gen" style="margin-top:20vh"><p class="kicker">Their grandchildren</p><h4>Jane, Liza, Tania and Michael.</h4></div>
+  <div class="lt-set">
     <article class="sheet" style="--r:-1.3deg" aria-label="Jane's letter to Nanna, page one"><div class="ruled">
       <p class="to">Dear Nanna,</p>
       <p>Memories. I have so many wonderful memories that we have shared together. Some with the family, some by ourselves and some with mum, you and I. ‘The three generations’. The three of us share a very special relationship. It is not just grandmother, mother and daughter, but three friends.</p>
@@ -393,7 +544,7 @@ section{position:relative;z-index:1}
   </div>
   <p class="lt-cap">Jane, to Nanna.</p>
 
-  <div class="lt-pair">
+  <div class="lt-set">
     <article class="sheet" style="--r:.8deg" aria-label="Jane's letter to Grandad, page one"><div class="ruled">
       <p class="to">Grandad,</p>
       <p>My memories begin at the shed. I loved to visit you there and collect all the ‘pig tails’. I always remember my Grandad working hard to keep the garden so green and neat. I remember jumping off the verandah and onto the grass.</p>
@@ -412,7 +563,55 @@ section{position:relative;z-index:1}
       <p>Memories are something you don’t wish to loose – I will always treasure mine.</p>
     </div></article>
   </div>
-  <p class="lt-cap" style="margin-bottom:0">Jane, to Grandad. And a line for them both.</p>
+  <p class="lt-cap">Jane, to Grandad. And a line for them both.</p>
+
+  <div class="lt-set">
+    <article class="sheet sheet--white" style="--r:-1deg" aria-label="Liza's letter to Nanna and Grandad"><div class="print">
+      <p class="hd"><span>Wagon Way&nbsp; Motel</span><span>24/12/94&nbsp; 22.17</span></p>
+      <p>Dear Nanna and Grandad,</p>
+      <p>I just wanted to say thank you for the loving way in which you have so warmly welcomed me into the family.</p>
+      <p>I have very fond memories of when I got engaged to Paul when Grandad showed me the family history on the family tree. I remember this in particular because you showed me the family history and said to me, “You will soon be a part of the history.”</p>
+      <p>I could not have knitted that famous blue jumper for Paul without Nannas help and I remember enjoying picking out the exact right rose for our garden with her.</p>
+      <p>I look forward to spending many more happy times together with you both.</p>
+      <p>Love Liza.</p>
+    </div></article>
+    <article class="sheet sheet--white" style="--r:1.3deg" aria-label="Tania's Christmas letter to Nanna and Grandad"><div class="hand h-tania">
+      <svg class="tania-art" viewBox="0 0 100 138" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#3d7cb4" stroke-width=".3" stroke-linecap="round">
+<path d="M9 8.6c-.9-1.4-3-.8-2.6.9.3 1.1 1.7 1.9 2.6 2.7.9-.8 2.3-1.6 2.6-2.7.4-1.7-1.7-2.3-2.6-.9z"/>
+<path d="M31 89.5v5.2M31 93.8c-.7-.8-1.4-.6-1.5.3M31 93.8c.7-.9 1.4-.5 1.5.3M29.6 95.2h2.8"/>
+<g fill="#3d7cb4" stroke="none"><circle cx="29.4" cy="86.4" r="1.5"/><circle cx="32.6" cy="86.4" r="1.5"/><circle cx="31" cy="84.6" r="1.5"/><circle cx="29.9" cy="88.2" r="1.5"/><circle cx="32.1" cy="88.2" r="1.5"/></g><circle cx="31" cy="86.5" r="1" fill="#F8F5EE"/>
+<path d="M55 92.5h2.6M56.3 92.5v6.2M55 98.7h2.6"/><path d="M57.5 104.2v3.4c0 1.8 3.4 1.8 3.4 0v-3.4"/>
+<path d="M65 93.2c-1.3-2-4.4-1.1-3.8 1.3.4 1.6 2.4 2.8 3.8 4 1.4-1.2 3.4-2.4 3.8-4 .6-2.4-2.5-3.3-3.8-1.3z"/><path d="M62 94.5l4.5 4M63 93.3l5 4.6M62.4 96.6l3-2.8M63.8 98l4-4" stroke-width=".22"/>
+<g stroke-width=".25"><ellipse cx="15" cy="107" rx=".8" ry=".9"/><ellipse cx="33" cy="113" rx=".8" ry=".9"/><ellipse cx="62" cy="118" rx=".8" ry=".9"/><ellipse cx="90" cy="110" rx=".8" ry=".9"/><ellipse cx="29" cy="125" rx=".8" ry=".9"/><ellipse cx="47" cy="129" rx=".6" ry=".7"/><ellipse cx="64" cy="125" rx=".8" ry=".9"/><ellipse cx="88" cy="128" rx=".8" ry=".9"/><ellipse cx="15" cy="134" rx=".6" ry=".7"/><ellipse cx="90" cy="134" rx=".6" ry=".7"/></g></g></svg>
+      <p>To Dear Nanna and Grandad,</p>
+      <p style="text-align:right"><span class="xmas">MERRY CHRISTMAS!</span> I am</p>
+      <p>writing this letter just to let you know… &nbsp;We all look forward to coming over because Nanna always prepares her delicious cups of tea or coffee and biscuits for us. Grandad is always willing to help me with things, eg. homework, especially definitions of words. I am lucky to have such caring grandparents,</p>
+      <p class="sign" style="padding-left:74%">from</p>
+      <p class="sign"><u style="text-decoration-style:double">Tania</u></p>
+      <p class="sr">I love you.</p>
+    </div></article>
+    <article class="sheet sheet--white" style="--r:-.7deg" aria-label="Michael's page: I remember Nanna and Grandad"><div class="poster">
+      <svg viewBox="0 0 100 138" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#6aa6d8" stroke-width=".7" stroke-linecap="round" opacity=".85">
+<path d="M3 5l4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3"/>
+<path d="M3 135l4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3"/>
+<path d="M2.5 10l3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5"/>
+<path d="M97.5 10l-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5"/></g>
+<g stroke-linecap="round"><path d="M96.5 52c-.3 10 .2 16-.4 26" stroke="#7aa05a" stroke-width=".9" fill="none"/><path d="M96.3 66c-2-1-3.6.6-3 2.4 1.4.4 2.6-.6 3-2.4z" fill="#8cae63"/>
+<ellipse cx="96.4" cy="47.5" rx="3.1" ry="5" fill="#9cba6a"/><path d="M95.2 43.5v8M96.6 43v9M98 44v7" stroke="#2f6fb0" stroke-width=".55"/><path d="M95.9 43.4v8.5M97.3 43.2v8.4" stroke="#e8cf4e" stroke-width=".5"/></g></svg>
+      <div class="poster-in">
+        <p class="to">To Nanna and Grandad<br>I love you&nbsp;&nbsp; from Michael</p>
+        <h5>NANNA</h5>
+        <p>I remember Nanna by,</p>
+        <ul><li>Cups of tea.</li><li>Lots of pikelets.</li><li>Yummy lunches</li><li>Delicious scones.</li><li>Nice house.</li><li>Lovely gardens.</li></ul>
+        <p class="who">(Michael).</p>
+        <h5>GRANDAD</h5>
+        <p>I remember Grandad by,</p>
+        <ul><li>Lovely gardens.</li><li>Green lawns.</li><li>Infomation.</li><li>Knowledge</li><li>Helping me with things I don’t understand.</li></ul>
+        <p class="who">(Michael)</p>
+      </div>
+    </div></article>
+  </div>
+  <p class="lt-cap" style="margin-bottom:0">Liza, to Nanna and Grandad, from the Wagon Way Motel. Tania’s Christmas letter. Michael’s page.</p>
 </section>
 
 <!-- II. PERCY & EVELYN -->

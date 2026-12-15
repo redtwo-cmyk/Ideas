@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23F2ECE1'/><text x='16' y='24' font-size='22' text-anchor='middle' font-family='serif' fill='%23141210'>W</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;0,700;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;0,700;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Kalam:wght@300;400&family=Petit+Formal+Script&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#F2ECE1; --paper-2:#E9E1D2; --ink:#141210; --ink-soft:#5B5249; --ink-faint:#8C8275; --oxblood:#7A2E22;
@@ -16,6 +16,9 @@
   --text:"EB Garamond", Georgia, serif;
   --fell:"IM Fell English", Georgia, serif;
   --sc:"IM Fell English SC", Georgia, serif;
+  --hand:"Kalam", "Segoe Print", cursive;
+  --script:"Petit Formal Script", "Snell Roundhand", cursive;
+  --title-script:"Pinyon Script", "Snell Roundhand", cursive;
   --gut:clamp(1.1rem, 4vw, 4rem);
 }
 *{box-sizing:border-box}
@@ -131,6 +134,48 @@ section{position:relative;z-index:1}
 .a-lead{grid-column:1/7;align-self:center}
 .a-lead h3{font-size:clamp(3rem,8vw,7.5rem);margin-bottom:.3em}
 
+
+/* ---------- the letters: a book of memories ---------- */
+#letters{padding:24vh var(--gut) 12vh}
+.lt-top{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(1.5rem,5vw,6rem);align-items:center;max-width:1400px;margin:0 auto 16vh}
+.lt-top h3{font-size:clamp(3rem,8vw,7.5rem);margin:.15em 0 .3em}
+.lt-pair{display:flex;justify-content:center;align-items:flex-start;max-width:1400px;margin:0 auto}
+.lt-pair .sheet+.sheet{margin-left:-2.5vw;margin-top:9vh}
+.lt-cap{max-width:1400px;margin:3.5vh auto 16vh;text-align:center;font-family:var(--fell);font-style:italic;color:var(--ink-soft)}
+/* a sheet of old paper: fibre, foxing, yellowed edges and two fold creases */
+.sheet{position:relative;flex:0 0 auto;width:min(42vw,600px);aspect-ratio:1/1.38;container-type:inline-size;transform:rotate(var(--r,0deg));will-change:transform;
+  background:
+    radial-gradient(14cqw 10cqw at 78% 84%,rgba(160,120,60,.10),transparent 70%),
+    radial-gradient(9cqw 7cqw at 12% 18%,rgba(150,110,55,.09),transparent 70%),
+    radial-gradient(1.4cqw 1.2cqw at 64% 22%,rgba(140,95,40,.22),transparent 70%),
+    radial-gradient(1cqw .9cqw at 30% 71%,rgba(140,95,40,.18),transparent 70%),
+    radial-gradient(.8cqw .8cqw at 86% 48%,rgba(140,95,40,.16),transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    var(--sheet,#F6F1E6);
+  box-shadow:0 1px 1px rgba(40,30,20,.16),0 22px 44px -24px rgba(40,30,20,.5),inset 0 0 7cqw rgba(160,118,52,.2),inset 0 0 1.2cqw rgba(140,100,45,.22)}
+.sheet::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to bottom,transparent calc(33.3% - 1px),rgba(255,255,255,.55) calc(33.3% - 1px),rgba(255,255,255,.55) 33.3%,rgba(90,70,45,.14) 33.3%,transparent calc(33.3% + 5px)),
+             linear-gradient(to bottom,transparent calc(66.6% - 1px),rgba(255,255,255,.5) calc(66.6% - 1px),rgba(255,255,255,.5) 66.6%,rgba(90,70,45,.12) 66.6%,transparent calc(66.6% + 5px))}
+/* lined writing paper, written in blue ballpoint */
+.sheet{aspect-ratio:auto}
+.sheet>div{min-height:138cqw}
+.ruled{--fs:3.55cqw;--lh:calc(var(--fs) * 1.86);--top:13cqw;
+  padding:var(--top) 8cqw 8cqw 7cqw;height:100%;font-family:var(--hand);font-weight:300;font-size:var(--fs);line-height:var(--lh);color:#24367f;
+  text-shadow:0 0 .03em rgba(36,54,127,.45);
+  background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--lh) - 1px),rgba(96,122,170,.3) calc(var(--lh) - 1px) var(--lh)) 0 calc(var(--top) - var(--lh) * .5 + var(--fs) * .52) / 100% calc(100% - var(--top) + var(--lh) * .5 - var(--fs) * .52) no-repeat}
+.ruled p{margin:0 0 var(--lh);text-indent:2.2em}
+.ruled .to{text-indent:0;margin-bottom:var(--lh)}
+.ruled .sign{text-indent:0;padding-left:48%;margin:0}
+.ruled .sign+.sign{margin-top:var(--lh)}
+.ruled .ins{font-size:.7em;vertical-align:.9em;line-height:0}
+/* the typed cover page */
+.sheet--typed{--sheet:#F5F1E8}
+.typed{padding:15cqw 11cqw 50cqw;font-family:var(--script);color:#36423f;font-size:2.95cqw;line-height:2.05;text-shadow:0 0 .02em rgba(54,66,63,.4)}
+.typed h4{font-family:var(--title-script);font-weight:400;font-size:8.6cqw;line-height:1.1;text-align:center;margin:0 0 9cqw;color:#35413e}
+.typed .by{text-align:right;margin-top:6cqw;font-size:3.3cqw}
+.lt-photo{position:absolute;left:-4cqw;bottom:-5cqw;width:56cqw;transform:rotate(-2.2deg);z-index:2;box-shadow:0 2px 3px rgba(30,20,10,.25),0 16px 30px -14px rgba(30,20,10,.5);border-radius:3cqw;overflow:hidden}
+.lt-photo .ph{border-radius:3cqw}
+
 /* ---------- percy & evelyn ---------- */
 #pe{padding:26vh var(--gut) 18vh}
 #pe .chap{margin-bottom:8vh}
@@ -204,6 +249,14 @@ section{position:relative;z-index:1}
   .pe-row .pr{max-width:80%}
   .pe-row .pr:nth-child(2){justify-self:end}
   .after{grid-template-columns:repeat(6,1fr)}
+  .lt-top{grid-template-columns:1fr;margin-bottom:12vh}
+  .lt-pair{flex-direction:column;align-items:center}
+  .lt-pair .sheet+.sheet{margin:5vh 0 0}
+  .sheet{width:min(92vw,520px);aspect-ratio:auto}
+  .ruled{--fs:4.9cqw;padding-bottom:12cqw}
+  .typed{font-size:4.1cqw;line-height:1.9;padding-bottom:58cqw}
+  .typed .by{font-size:4.4cqw}
+  .lt-photo{left:4cqw;bottom:-8cqw;width:66cqw}
   .bt-img .ph img,.bt-img .ph canvas{object-fit:cover}
 }
 @media (prefers-reduced-motion:reduce){
@@ -305,6 +358,63 @@ section{position:relative;z-index:1}
   </div>
 </section>
 
+
+<!-- THE LETTERS -->
+<section id="letters" data-ch="A Book of Memories" data-yr="the letters">
+  <div class="lt-top">
+    <div>
+      <p class="kicker">Years later</p>
+      <h3>A book of memories.</h3>
+      <p class="body">Everyone in the family was asked to write them a page. These are the first few, copied out from the folder they were kept in.</p>
+    </div>
+    <article class="sheet sheet--typed" style="--r:1.4deg" aria-label="Cover letter: A Book of Memories, by Christopher Lucas"><div class="typed">
+      <h4>A Book Of Memories</h4>
+      <p>To reflect upon one’s memories, a book that exists only in the mind. In our family all books are so very differed, but all connect in the same way. We all have different memories that remain clear in our minds for one reason or another. Some are small things, others are significant times in our lives. Lives you both have helped shape so well. We have all been asked to take a page from our own memory books, a memory that will reflect the love and care that both of you have shared with us all for so many years. Now we offer you a small chapter of our thoughts and hope that you will more freely see the reasons why, you both mean so much to us all.</p>
+      <p class="by">Christopher Lucas</p>
+      <figure class="lt-photo"><div class="ph" style="aspect-ratio:962/690" data-f=".5,.45"><img src="assets/letters-chris.webp" width="962" height="690" loading="lazy" alt="Christopher as a boy in a school jumper and white collar, sitting in front of patterned curtains"></div></figure>
+    </div></article>
+  </div>
+
+  <div class="lt-pair">
+    <article class="sheet" style="--r:-1.3deg" aria-label="Jane's letter to Nanna, page one"><div class="ruled">
+      <p class="to">Dear Nanna,</p>
+      <p>Memories. I have so many wonderful memories that we have shared together. Some with the family, some by ourselves and some with mum, you and I. ‘The three generations’. The three of us share a very special relationship. It is not just grandmother, mother and daughter, but three friends.</p>
+      <p>My memories start at Henrietta street. The biscuit barrel, the coloured cupboards and standing on the kitchen table having measurements taken. I remember learning how to cook special things like pikelets and scones. Learning how to sew and crochet. Playing card games and banging rubbish bin lids on New Years eve. Going on wonderful picnics, swimming at Crawley Bay, going to carols by candlelight. Visiting Boans, having lunch, and going on the special train. Sleeping overnight, lying on the front lawn, dreaming about frogs – remember.</p>
+      <p>This is what I remember about <span class="ins">you,</span> as a child.</p>
+      <p>As a teenager I remember you were always there to listen and gently give advice. Especially when maybe ‘mum’ wasn’t always right. Remember our trip to Tasmania. I remember when you supported me through my</p>
+    </div></article>
+    <article class="sheet" style="--r:.9deg" aria-label="Jane's letter to Nanna, page two"><div class="ruled">
+      <p style="text-indent:0">exams. You were there to watch me learn how to drive as well as begin university.</p>
+      <p>Now as an adult I look back on your visit to Norseman. You were there just quietly supporting me in my first job. I remember those tense days, when planning a wedding, but I could always rely on you. I look forward to more special times together. Our special conversations, going out for lunch, and to the movies.</p>
+      <p>Writing this letter has provided me with the opportunity to say ‘thanks Nanna’, – you are so special.</p>
+      <p class="sign">Love and friendship always</p>
+      <p class="sign">Jane.</p>
+    </div></article>
+  </div>
+  <p class="lt-cap">Jane, to Nanna.</p>
+
+  <div class="lt-pair">
+    <article class="sheet" style="--r:.8deg" aria-label="Jane's letter to Grandad, page one"><div class="ruled">
+      <p class="to">Grandad,</p>
+      <p>My memories begin at the shed. I loved to visit you there and collect all the ‘pig tails’. I always remember my Grandad working hard to keep the garden so green and neat. I remember jumping off the verandah and onto the grass.</p>
+      <p>I remember Grandad letting us hop into the special cubby hole in his red V-Dub. We, Paul and I would go with Grandad to buy a Kit-Kat. I remember you taking us on wonderful picnics, and walking through the bush with us.</p>
+      <p>I remember Grandad helping us ride our bikes. Building us the most wonderful cubby-house. Building me a cot. (Which I still have).</p>
+      <p>I remember Grandad singing. I remember Grandad singing ‘The Teddy Bears Picnic’ song. Grandad, you always ate my cooking.</p>
+      <p>I remember when you would pick me up from the bus stop, and teaching me how to drive.</p>
+      <p>I remember listening to wonderful stories, and learning new things.</p>
+    </div></article>
+    <article class="sheet" style="--r:-1.1deg" aria-label="Jane's letter to Grandad, page two, and a note to them both"><div class="ruled">
+      <p style="text-indent:0">I remember you as a soldier, as a teacher and as ‘my Grandad’.</p>
+      <p style="text-align:center;text-indent:0;margin-bottom:0">Thanks for all you have given me.</p>
+      <p style="text-align:center;text-indent:0">I love you very much Grandad.</p>
+      <p class="sign" style="padding-left:58%">Jane.</p>
+      <p class="to" style="margin-top:calc(var(--lh) * 3)">Nanna and Grandad,</p>
+      <p>Memories are something you don’t wish to loose – I will always treasure mine.</p>
+    </div></article>
+  </div>
+  <p class="lt-cap" style="margin-bottom:0">Jane, to Grandad. And a line for them both.</p>
+</section>
+
 <!-- II. PERCY & EVELYN -->
 <section id="pe" data-ch="II · Percy & Evelyn" data-yr="1939">
   <div class="chap"><span class="n">II.</span><h2>Percy &amp; Evelyn</h2></div>
@@ -385,7 +495,7 @@ section{position:relative;z-index:1}
   <div>
     <div class="slots" aria-hidden="true"><div class="slot"><i></i></div><div class="slot"><i></i></div><div class="slot"><i></i></div></div>
     <p class="close-names">Percy <i>&amp;</i> Evelyn</p>
-    <p class="close-sub">The rest of this album is in their letters. Those pages are still to come.</p>
+    <p class="close-sub">The rest of this album is in the letters. More pages are still to come.</p>
   </div>
 </section>
 
@@ -522,6 +632,7 @@ const skP = P('#skPlate .ph'), skC = P('#skCut .ph'), skF = P('#skFlip .ph');
 const battery = $('#battery'), btB = $('#btB'), btL1 = $('#btL1'), btL2 = $('#btL2');
 const bA = P('#battery .bt-img .ph'), bB = P('#btB .ph');
 // flips
+const sheets = [...document.querySelectorAll('.sheet')];
 const flips = [...document.querySelectorAll('.flip')].map(el => ({ el, ps: [...el.querySelectorAll('.ph')].map(e => byEl.get(e)) }));
 
 function placeClip() {
@@ -593,6 +704,12 @@ function tick(force) {
     const r = pr.el.getBoundingClientRect(); if (r.bottom < -50 || r.top > VH + 50) continue;
     const c = (r.top + r.height * .45) / VH;
     pr.set(ease(seg(.95 - c, 0, .5)));
+  }
+  // letters: each sheet settles onto the page as it comes up
+  for (const sh of sheets) {
+    const r = sh.getBoundingClientRect(); if (r.bottom < -50 || r.top > VH + 50) continue;
+    const t = RM ? 1 : ease(seg(1.02 - r.top / VH, 0, .55)), r0 = parseFloat(sh.style.getPropertyValue('--r')) || 0;
+    sh.style.transform = `translateY(${(1 - t) * 7}vh) rotate(${r0 + (1 - t) * 2.6 * Math.sign(r0 || 1)}deg)`;
   }
   // running head
   for (let i = sections.length - 1; i >= 0; i--) {

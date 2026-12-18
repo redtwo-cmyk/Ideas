@@ -84,4 +84,5 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`.
 | 2026-12-13 | Prop product shots ×14 + helmet designs ×8 (1K) | Nano Banana (3.1 Flash) | ≈ $1.47 |
 | 2026-12-13 | Props ×14: image to 3D, PBR, remeshed to budget | Meshy | 420 credits |
 | 2026-12-13 | Helmet retextures ×8 | Meshy | 80 credits |
-| | **Total** | Meshy 530 credits (800 left) · Nano Banana ≈ $1.87 | |
+| 2026-12-18 | Car livery reference, red/black (2K) – not used, colour rejected | Nano Banana Pro | ≈ $0.13 |
+| | **Total** | Meshy 530 credits (800 left) · Nano Banana ≈ $2.00 | |

@@ -239,8 +239,14 @@ def bigprint(i, w=1200, h=750):
     return im
 
 
+ART = os.path.join(HERE, "..", "assets", "art", "night-stint-4k.jpg")   # Nano Banana 4K version of print 1
 for i in range(4):
-    frame(bigprint(i), border=30, mat=60 if i != 1 else 0).save(os.path.join(OUT, f"bigprint{i}.jpg"), quality=90)
+    im = bigprint(i)
+    if i == 1 and os.path.exists(ART):
+        a = Image.open(ART).convert("RGB")
+        w0, h0 = a.size; cw = int(h0 * 1.6)
+        im = a.crop(((w0 - cw) // 2, 0, (w0 - cw) // 2 + cw, h0)).resize((1600, 1000), Image.LANCZOS)
+    frame(im, border=30, mat=60 if i != 1 else 0).save(os.path.join(OUT, f"bigprint{i}.jpg"), quality=92)
 
 # ---- neon "37" sign: glowing red tube lettering on black
 w, h = 1000, 540

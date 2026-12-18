@@ -89,4 +89,5 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`.
 | 2026-12-18 | Car livery reference, red/black (2K) – not used, colour rejected | Nano Banana Pro | ≈ $0.13 |
 | 2026-12-18 | Car livery reference, navy/red/yellow (2K) | Nano Banana Pro | ≈ $0.13 |
 | 2026-12-18 | Car retexture (navy/red/yellow livery), original UVs, PBR | Meshy | 10 credits |
-| | **Total** | Meshy 540 credits (790 left) · Nano Banana ≈ $2.13 | |
+| 2026-12-18 | "Night Stint" light-trails print, 4K (`assets/art/night-stint-4k.jpg`) | Nano Banana Pro | ≈ $0.24 |
+| | **Total** | Meshy 540 credits (790 left) · Nano Banana ≈ $2.37 | |

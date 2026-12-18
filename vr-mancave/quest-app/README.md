@@ -13,7 +13,7 @@ on a TV inside VR before building the rest.
 - The building (v0.11) is modelled, lit and light-baked in Blender (`../blender/build_room.py`, run with the
   `bpy` module): timber slat walls, dark lounge feature wall, steel-framed windows, trusses, mezzanine with
   timber-board soffit, office upstairs, steel stairs, kitchenette, honeycomb helmet wall, plinth and sim
-  platform with LED undersides, red LED runs, ~60 downlights, original posters / track maps / prints.
+  platform with LED undersides, red LED runs, ~60 downlights, posters / track maps / prints (Nano Banana art in `../assets/art/`, all original cars and fictional tracks, no badges or sponsors).
   Exported as `room-*.glb` (baked light in the textures). The floor is glossy and slightly see-through over a
   mirrored, blurred copy of the room (`room-mirror.glb`) and car (`car-mirror.glb`) for floor reflections.
   Finishing pass (v0.15): industrial high-bay pendants from the trusses, kitchen pendants over the island,
@@ -90,4 +90,5 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`.
 | 2026-12-18 | Car livery reference, navy/red/yellow (2K) | Nano Banana Pro | ≈ $0.13 |
 | 2026-12-18 | Car retexture (navy/red/yellow livery), original UVs, PBR | Meshy | 10 credits |
 | 2026-12-18 | "Night Stint" light-trails print, 4K (`assets/art/night-stint-4k.jpg`) | Nano Banana Pro | ≈ $0.24 |
-| | **Total** | Meshy 540 credits (790 left) · Nano Banana ≈ $2.37 | |
+| 2026-12-18 | Wall art ×14 (2K): 4 race posters, 4 fictional track maps, 3 south-wall photos, 3 office B&W prints (`assets/art/`) | Nano Banana Pro | ≈ $1.88 |
+| | **Total** | Meshy 540 credits (790 left) · Nano Banana ≈ $4.25 | |

@@ -3,3 +3,4 @@ blender/renders/*.exr
 blender/tex/*.jpg
 blender/__pycache__/
 assets/art/*.png
+assets/art/gen/

@@ -264,4 +264,26 @@ tube = glow.filter(ImageFilter.GaussianBlur(6))
 a = np.asarray(halo).astype(np.float32) * 0.9 + np.asarray(tube).astype(np.float32) * 0.5 + np.asarray(core).astype(np.float32)
 # hollow letters: only the outline tube glows, the letter faces stay dark
 Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(OUT, "neon37.jpg"), quality=92)
+
+# ---- Nano Banana wall art (assets/art/<name>.jpg) replaces the code-drawn versions when present
+def art(name, aspect, border, mat, size):
+    f = os.path.join(HERE, "..", "assets", "art", name + ".jpg")
+    if not os.path.exists(f):
+        return
+    a = Image.open(f).convert("RGB")
+    w0, h0 = a.size
+    if w0 / h0 > aspect:
+        cw = int(h0 * aspect); a = a.crop(((w0 - cw) // 2, 0, (w0 - cw) // 2 + cw, h0))
+    else:
+        ch = int(w0 / aspect); a = a.crop((0, (h0 - ch) // 2, w0, (h0 - ch) // 2 + ch))
+    a = a.resize((size, int(size / aspect)), Image.LANCZOS)
+    frame(a, border=border, mat=mat).save(os.path.join(OUT, name + ".jpg"), quality=92)
+
+for i in range(4):
+    art(f"poster{i}", 0.7, 22, 0, 900)          # 0.7 x 1.0 m frames
+    art(f"track{i}", 1.4, 18, 36, 1100)         # 0.7 x 0.5 m
+for i in range(3):
+    art(f"print{i}", 1.45, 18, 50, 1200)        # office, 1.6 x 1.1 m
+for i in (0, 2, 3):
+    art(f"bigprint{i}", 1.6, 30, 0, 1600)       # south wall, 2.4 x 1.5 m
 print("ok", sorted(os.listdir(OUT)))

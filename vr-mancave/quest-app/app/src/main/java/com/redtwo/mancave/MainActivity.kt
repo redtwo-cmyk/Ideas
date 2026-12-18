@@ -268,28 +268,15 @@ class MainActivity : AppSystemActivity() {
       if (g == "floor") parts.add(SupportsLocomotion())
       sceneEntities += Entity.create(parts)
     }
-    buildGlass()
     buildProps()
+    buildGlass()     // after the props so the translucent glass draws over what is behind it
     buildLights()
     buildTvGlow()
   }
 
+  /** Balustrades, the sloped stair pane, trophy-cabinet and suit-case glass: one translucent model from Blender. */
   private fun buildGlass() {
-    val glass = Material(baseColor = Color4(0.6f, 0.68f, 0.72f, 0.12f), roughnessInternal = 0.05f, metallicInternal = 0f,
-        alphaMode = AlphaMode.TRANSLUCENT.ordinal)
-    // mezzanine balustrade
-    sceneEntities += pb(0f, mz, 4.965f, 18.95f, mz + 1.07f, 4.985f, glass)
-    sceneEntities += pb(18.965f, mz, 5.05f, 18.985f, mz + 1.07f, 10.95f, glass)
-    sceneEntities += pb(19.05f, mz, 10.965f, 24f, mz + 1.07f, 10.985f, glass)
-    // stair balustrade (one sloped pane is not possible with boxes: a low glass upstand along the open side)
-    // trophy cabinets: front + sides
-    for (x in listOf(4.8f, 6.3f)) {
-      sceneEntities += pb(x + 0.04f, 0.15f, 0.785f, x + 1.16f, 2.15f, 0.8f, glass)
-      sceneEntities += pb(x, 0.15f, 0.24f, x + 0.015f, 2.15f, 0.76f, glass)
-      sceneEntities += pb(x + 1.185f, 0.15f, 0.24f, x + 1.2f, 2.15f, 0.76f, glass)
-    }
-    // race-suit case
-    sceneEntities += pb(22.6f, 0.15f, 5.3f, 23.4f, 2.2f, 6.1f, glass)
+    sceneEntities += Entity.create(listOf(Mesh(Uri.parse("apk:///models/glass.glb")), Transform(Pose(Vector3(0f, 0f, 0f)))))
   }
 
   // ---------------------------------------------------------------- props (layout shared with Blender: assets/props.json)

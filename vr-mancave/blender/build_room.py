@@ -62,7 +62,19 @@ M("shelfled", emit=(1.0, 0.82, 0.6), strength=6.0)
 M("screenglow", emit=(0.55, 0.7, 0.95), strength=2.0)
 for n in ["poster0", "poster1", "poster2", "poster3", "track0", "track1", "track2", "track3", "print0", "print1", "print2", "flag"]:
     M(n, n + ".jpg", image=True)
-M("simscreen", "simscreen.jpg", image=True, emit=(1, 1, 1), strength=1.6)
+M("simscreen", "simscreen.jpg", image=True, emit=(1, 1, 1), strength=0.9)
+for n in ["bigprint0", "bigprint1", "bigprint2", "bigprint3"]:
+    M(n, n + ".jpg", image=True)
+M("neon37", "neon37.jpg", image=True, emit=(1, 1, 1), strength=3.0)
+M("silver", color=(0.30, 0.30, 0.31))
+M("bottlegreen", color=(0.04, 0.12, 0.05))
+M("amber", color=(0.30, 0.12, 0.03))
+M("clearglass", color=(0.45, 0.5, 0.5))
+M("redbook", color=(0.35, 0.05, 0.04))
+M("leaf", color=(0.07, 0.16, 0.06))
+M("monitor", emit=(0.5, 0.62, 0.85), strength=1.2)
+M("pendant", emit=(1.0, 0.85, 0.65), strength=25.0)
+M("glass", color=(0.6, 0.68, 0.72))
 
 
 # ------------------------------------------------------------------ geometry builder
@@ -79,7 +91,7 @@ class Group:
         return self.mats.index(m)
 
 
-G = {g: Group(g) for g in GROUPS}
+G = {g: Group(g) for g in list(GROUPS) + ["glass"]}
 
 # plan-space face directions
 DIRS = {"+x": (0, 1), "-x": (0, -1), "+y": (1, 1), "-y": (1, -1), "+z": (2, 1), "-z": (2, -1)}
@@ -219,6 +231,160 @@ def hexcell(g, zc, yc, x_front, x_back, R, side_m, back_m):
         f.material_index = si
         for loop in f.loops:
             loop[grp.uv].uv = (loop.vert.co.x * 2, loop.vert.co.z * 2)
+
+
+def quad(g, pts, m, uvs=((0, 0), (1, 0), (1, 1), (0, 1)), toward=None):
+    """Flat quad through 4 plan points; its front faces the plan point `toward`."""
+    grp = G[g]
+    vs = [grp.bm.verts.new(P(*p)) for p in pts]
+    f = grp.bm.faces.new(vs)
+    f.normal_update()
+    if toward is not None:
+        cen = sum((v.co for v in vs), Vector()) / 4
+        if f.normal.dot(P(*toward) - cen) < 0:
+            f.normal_flip()
+            uvs = list(uvs)
+    f.material_index = grp.mi(m)
+    lut = {v: i for i, v in enumerate(vs)}
+    for loop in f.loops:
+        loop[grp.uv].uv = uvs[lut[loop.vert]]
+    return f
+
+
+def frustum(g, x, z, y_top, y_bot, r_top, r_bot, m, n=16, cap=None, inner=None):
+    """Lamp shade / cylinder around a vertical axis: outward side faces, optional bottom cap facing down
+    and optional inward faces (seen from below)."""
+    grp = G[g]
+    top = [grp.bm.verts.new(P(x + r_top * math.cos(2 * math.pi * i / n), y_top, z + r_top * math.sin(2 * math.pi * i / n))) for i in range(n)]
+    bot = [grp.bm.verts.new(P(x + r_bot * math.cos(2 * math.pi * i / n), y_bot, z + r_bot * math.sin(2 * math.pi * i / n))) for i in range(n)]
+    axis = P(x, (y_top + y_bot) / 2, z)
+    for sides, mat, out in ((m, m, True), (inner, inner, False)):
+        if sides is None:
+            continue
+        mi = grp.mi(mat)
+        for i in range(n):
+            j = (i + 1) % n
+            f = grp.bm.faces.new([top[i], top[j], bot[j], bot[i]]) if out else grp.bm.faces.new(
+                [grp.bm.verts.new(top[i].co), grp.bm.verts.new(top[j].co), grp.bm.verts.new(bot[j].co), grp.bm.verts.new(bot[i].co)])
+            f.normal_update()
+            mid = sum((v.co for v in f.verts), Vector()) / 4
+            radial = Vector((mid.x - axis.x, mid.y - axis.y, 0))
+            if (f.normal.dot(radial) < 0) == out:
+                f.normal_flip()
+            f.material_index = mi
+            for loop in f.loops:
+                loop[grp.uv].uv = (i / n * 2, loop.vert.co.z)
+    if cap:
+        disc(g, x, y_bot, z, r_bot * 0.97, cap, n=n, down=True)
+
+
+def tilted_pane(g, a, b, y0, y1, m):
+    """Vertical-ish rectangular pane whose bottom edge runs from plan point a to b, height y0..y1 above it."""
+    quad(g, [(a[0], a[1] + y0, a[2]), (b[0], b[1] + y0, b[2]), (b[0], b[1] + y1, b[2]), (a[0], a[1] + y1, a[2])], m)
+
+
+def extras():
+    """Finishing pass: the details that make it look lived-in."""
+    # ---- crossed checkered flags on poles above the track maps (north wall, under the mezzanine)
+    cx = 2.26
+    for s in (-1, 1):
+        a = (cx + s * 0.25, 3.0, 0.07); b = (cx - s * 0.55, 3.74, 0.07)
+        beam("fit", a, b, 0.025, "silver")
+        def pt(t):
+            return tuple(a[k] + (b[k] - a[k]) * t for k in range(3))
+        p0, p1 = pt(0.42), pt(0.97)
+        off = (-s * 0.72, -0.12, 0)
+        q = [p0, p1, (p1[0] + off[0], p1[1] + off[1], 0.06), (p0[0] + off[0], p0[1] + off[1], 0.06)]
+        q = [(x_, y_, 0.06) for x_, y_, _ in q]
+        uv = ((0, 0), (0, 1), (1, 1), (1, 0)) if s < 0 else ((1, 0), (1, 1), (0, 1), (0, 0))
+        quad("fit", q, "flag", uvs=uv, toward=(cx, 3.3, 5))
+    # ---- track lighting over the posters
+    box("fit", 0.3, 3.72, 0.85, 4.5, 3.76, 0.89, "black")
+    for x in (0.75, 1.75, 2.75, 3.75):
+        box("fit", x - 0.04, 3.6, 0.83, x + 0.04, 3.72, 0.93, "black")
+        disc("fit", x, 3.598, 0.88, 0.03, "downlight", n=8)
+        SPOTS.append(((x, 3.58, 0.86), (0, -1.6, -0.86), 110, 38, 0.6, (1.0, 0.88, 0.72), 0.03))
+    # ---- kitchen: pendants over the island, fridge, sink + tap, coffee machine, bottles on the shelf
+    for x in (10.6, 11.75, 12.9):
+        beam("fit", (x, 3.8, 2.1), (x, 2.32, 2.1), 0.012, "black")
+        frustum("fit", x, 2.1, 2.32, 2.08, 0.05, 0.16, "black", cap="pendant", inner="brass")
+        SPOTS.append(((x, 2.05, 2.1), (0, -1, 0), 160, 75, 0.7, (1.0, 0.8, 0.58), 0.08))
+    box("fit", 14.55, 0, 0.0, 15.35, 2.15, 0.74, "silver", skip=("-z", "-y"))
+    box("fit", 14.55, 1.25, 0.74, 15.35, 1.27, 0.745, "black")
+    beam("fit", (14.65, 1.35, 0.77), (14.65, 2.0, 0.77), 0.025, "black")
+    beam("fit", (14.65, 0.4, 0.77), (14.65, 1.15, 0.77), 0.025, "black")
+    box("fit", 10.9, 0.94, 0.15, 11.6, 0.945, 0.55, "black", skip=("-y",))
+    beam("fit", (11.25, 0.94, 0.1), (11.25, 1.28, 0.1), 0.03, "silver")
+    beam("fit", (11.25, 1.28, 0.1), (11.25, 1.28, 0.32), 0.025, "silver")
+    box("fit", 13.45, 0.94, 0.08, 13.8, 1.3, 0.45, "black", skip=("-y",))
+    box("fit", 13.47, 1.0, 0.45, 13.78, 1.26, 0.455, "silver")
+    box("fit", 13.55, 1.2, 0.455, 13.58, 1.23, 0.46, "warmled")
+    import random
+    rnd = random.Random(37)
+    x = 9.15
+    while x < 14.3:
+        m = rnd.choice(["bottlegreen", "amber", "clearglass", "amber", "black"])
+        h = rnd.uniform(0.22, 0.32)
+        z0 = rnd.uniform(0.06, 0.12)
+        box("fit", x, 1.48, z0, x + 0.075, 1.48 + h, z0 + 0.075, m, skip=("-y",))
+        box("fit", x + 0.025, 1.48 + h, z0 + 0.025, x + 0.05, 1.48 + h + 0.08, z0 + 0.05, m, skip=("-y",))
+        x += rnd.uniform(0.11, 0.2)
+        if rnd.random() < 0.2:
+            x += 0.25
+    # ---- neon "37" on the north slats east of the kitchen (black acrylic backing)
+    box("fit", 16.2, 1.55, 0, 18.8, 2.95, 0.03, "black", skip=("-z",))
+    box("fit", 16.25, 1.6, 0.03, 18.75, 2.9, 0.032, "neon37", fit="+z", skip=("-z",))
+    POINTS.append(((17.5, 2.25, 0.35), 18, (1.0, 0.12, 0.06), 0.4))
+    # ---- big framed prints on the south wall with picture lights
+    for i, x0 in enumerate((2.2, 5.8, 15.6, 19.4)):
+        box("fit", x0, 1.35, 17.95, x0 + 2.4, 2.85, 18.0, f"bigprint{i}", fit="-z", skip=("+z",))
+        box("fit", x0 + 0.7, 3.0, 17.85, x0 + 1.7, 3.04, 18.0, "brass")
+        SPOTS.append(((x0 + 1.2, 3.0, 17.75), (0, -1, 0.3), 140, 55, 0.7, (1.0, 0.86, 0.68), 0.05))
+    # ---- sim corner: angled triple screens with bezels on the stand
+    drv = (21.2, 1.25, 12.3)
+    cz0, cz1, xs = 11.8, 12.8, 22.85
+    ang = math.radians(38)
+    panels = [((xs - math.sin(ang), cz0 - math.cos(ang)), (xs, cz0)), ((xs, cz0), (xs, cz1)), ((xs, cz1), (xs - math.sin(ang), cz1 + math.cos(ang)))]
+    for k, ((ax, az), (bx, bz)) in enumerate(panels):
+        nx, nz = drv[0] - (ax + bx) / 2, drv[2] - (az + bz) / 2
+        L = math.hypot(nx, nz); nx, nz = nx / L * 0.03, nz / L * 0.03
+        hx, hz = nx / 2, nz / 2
+        quad("fit", [(ax - hx, 0.98, az - hz), (bx - hx, 0.98, bz - hz), (bx - hx, 1.74, bz - hz), (ax - hx, 1.74, az - hz)], "black", toward=drv)
+        quad("fit", [(ax - nx, 0.98, az - nz), (bx - nx, 0.98, bz - nz), (bx - nx, 1.74, bz - nz), (ax - nx, 1.74, az - nz)], "black", toward=(30, 1.3, 12.3))
+        quad("fit", [(ax, 1.01, az), (bx, 1.01, bz), (bx, 1.71, bz), (ax, 1.71, az)], "simscreen",
+             uvs=((k / 3, 0), ((k + 1) / 3, 0), ((k + 1) / 3, 1), (k / 3, 1)), toward=drv)
+    box("fit", 22.9, 0.95, 11.6, 23.0, 1.0, 13.0, "black")
+    # ---- lounge: soundbar under the TV, books on the coffee table, a timber side table
+    box("fit", 0.2, 0.55, 8.95, 0.45, 0.585, 10.05, "black", skip=("-y",))
+    box("fit", 0.45, 0.556, 9.0, 0.451, 0.58, 10.0, "carbon")
+    for k, (m, h) in enumerate((("redbook", 0.04), ("black", 0.035), ("beige", 0.03))):
+        y0 = 0.42 + sum(hh for _, hh in (("", 0.04), ("", 0.035), ("", 0.03))[:k])
+        box("fit", 2.45 + k * 0.02, y0, 9.75 - k * 0.03, 2.75 + k * 0.02, y0 + h, 9.98 - k * 0.03, m, skip=("-y",))
+    frustum("fit", 4.45, 7.85, 0.5, 0.0, 0.22, 0.2, "timber")
+    disc("fit", 4.45, 0.5, 7.85, 0.22, "timber", n=16, down=False)
+    # ---- office: monitor glow, desk lamps
+    for x in [2.5, 7.5, 14.5, 20.0]:
+        box("mezz", x + 0.63, MZ + 0.79, 1.18, x + 1.17, MZ + 1.09, 1.182, "monitor", skip=("-z",))
+        beam("mezz", (x + 1.55, MZ + 0.76, 1.15), (x + 1.55, MZ + 1.2, 1.25), 0.02, "black")
+        beam("mezz", (x + 1.55, MZ + 1.2, 1.25), (x + 1.45, MZ + 1.25, 1.5), 0.02, "black")
+        frustum("mezz", x + 1.45, 1.5, MZ + 1.27, MZ + 1.17, 0.03, 0.07, "black", cap="pendant")
+        POINTS.append(((x + 1.45, MZ + 1.1, 1.5), 12, (1.0, 0.8, 0.55), 0.05))
+    # ---- industrial high-bay pendants from the trusses: fill the dark middle of the floor
+    for (x, z) in [(8, 7.5), (16, 7.5), (8, 13.5), (16, 13.5), (10, 16.5), (14, 16.5)]:
+        beam("roof", (x, 7.55, z), (x, 6.25, z), 0.015, "black")
+        frustum("roof", x, z, 6.25, 5.85, 0.1, 0.34, "black", cap="pendant", inner="steel")
+        SPOTS.append(((x, 5.8, z), (0, -1, 0), 650, 75, 0.6, (1.0, 0.85, 0.65), 0.25))
+    # ---- glass (exported separately, translucent, not baked)
+    gl = "glass"
+    box(gl, 0, MZ, 4.965, 18.95, MZ + 1.07, 4.985, "glass")
+    box(gl, 18.965, MZ, 5.05, 18.985, MZ + 1.07, 10.95, "glass")
+    box(gl, 19.05, MZ, 10.965, 24, MZ + 1.07, 10.985, "glass")
+    tilted_pane(gl, (13.8, 0.1, 6.17), (9.4, MZ + 0.05, 6.17), 0.0, 0.92, "glass")
+    for x in (4.8, 6.3):
+        box(gl, x + 0.04, 0.15, 0.785, x + 1.16, 2.15, 0.8, "glass")
+        box(gl, x, 0.15, 0.24, x + 0.015, 2.15, 0.76, "glass")
+        box(gl, x + 1.185, 0.15, 0.24, x + 1.2, 2.15, 0.76, "glass")
+    box(gl, 22.6, 0.15, 5.3, 23.4, 2.2, 6.1, "glass")
 
 
 # ------------------------------------------------------------------ the room
@@ -403,8 +569,6 @@ def build():
         x = 0.4 + i * 1.0
         box("fit", x, 1.25, 0, x + 0.7, 2.25, 0.04, f"poster{i}", fit="+z", skip=("-z",))
         box("fit", x + 0.02, 2.45, 0, x + 0.72, 2.95, 0.035, f"track{i}", fit="+z", skip=("-z",))
-    box("fit", 1.4, 3.1, 0, 2.2, 3.6, 0.03, "flag", fit="+z", skip=("-z",))
-    box("fit", 2.4, 3.1, 0, 3.2, 3.6, 0.03, "flag", fit="+z", skip=("-z",))
     for x in (4.8, 6.3):
         box("fit", x, 0, 0.2, x + 1.2, 0.15, 0.8, "cabinet", skip=("-y",))
         box("fit", x, 2.15, 0.2, x + 1.2, 2.25, 0.8, "cabinet")
@@ -450,8 +614,7 @@ def build():
     box("fit", 19.9, 0.04, 10.9, 23.6, 0.2, 13.7, "black", skip=("-y",))
     box("fit", 20.05, 0, 11.05, 23.45, 0.04, 13.55, "warmled", skip=("-y", "+y"))
     box("fit", 22.95, 0.2, 12.25, 23.05, 1.0, 12.35, "black")
-    box("fit", 22.85, 1.0, 11.0, 22.95, 1.75, 13.6, "black", skip=("-x",))
-    box("fit", 22.83, 1.03, 11.03, 22.85, 1.72, 13.57, "simscreen", fit="-x", skip=("+x",))
+    extras()
 
 
 # ------------------------------------------------------------------ scene assembly
@@ -504,6 +667,8 @@ def make_objects():
         for mname in grp.mats:
             me.materials.append(material(gname, mname))
         objs[gname] = ob
+        if gname == "glass":
+            ob.hide_render = True     # glass is exported on its own and drawn translucent in the app
     return objs
 
 
@@ -675,7 +840,11 @@ CAMS = {
     "wide": ((12.0, 1.7, 17.4), (12.0, 3.2, 0.0), 100),
     "lounge": ((7.2, 1.7, 14.6), (0.0, 1.8, 8.0), 90),
     "sim": ((15.5, 1.7, 15.0), (23.5, 1.6, 8.5), 90),
+    "rig": ((20.0, 1.5, 12.3), (23.0, 1.3, 12.3), 90),
     "sofa": ((4.3, 1.15, 9.5), (0.0, 1.9, 9.5), 95),
+    "kitchen": ((11.5, 1.7, 7.5), (11.5, 1.6, 0.0), 95),
+    "south": ((12.0, 1.7, 9.0), (12.0, 2.0, 18.0), 100),
+    "north": ((3.5, 1.7, 6.0), (3.0, 2.6, 0.0), 90),
 }
 
 
@@ -870,7 +1039,31 @@ def export():
     objs["mirror"] = mirror
     for g, ob in objs.items():
         export_obj(ob, os.path.join(out_dir, f"room-{g}.glb"), mirror_x=True)
+    export_glass(out_dir)
     export_car_mirror(out_dir)
+
+
+def export_glass(out_dir):
+    """glass.glb: balustrades, the sloped stair pane, cabinet and suit-case glass. Translucent, double-sided."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    build()
+    objs = make_objects()
+    ob = objs["glass"]
+    for o in list(bpy.data.objects):
+        if o is not ob:
+            bpy.data.objects.remove(o)
+    m = bpy.data.materials.new("glass")
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (0.6, 0.68, 0.72, 1)
+    b.inputs["Roughness"].default_value = 0.05
+    b.inputs["Alpha"].default_value = 0.14
+    m.surface_render_method = "BLENDED"
+    m.use_backface_culling = False
+    ob.data.materials.clear(); ob.data.materials.append(m)
+    for p in ob.data.polygons:
+        p.material_index = 0
+    export_obj(ob, os.path.join(out_dir, "glass.glb"), mirror_x=True)
 
 
 def export_car_mirror(out_dir):
@@ -934,6 +1127,8 @@ if __name__ == "__main__":
         bake(args[1:] or list(GROUPS), samples=int(os.environ.get("SAMPLES", "256")))
     elif cmd == "export":
         export()
+    elif cmd == "glass":
+        export_glass(os.path.join(APP, "models"))
     elif cmd == "merge":
         export_merged("helmets", 0.3)
         export_merged("trophies", 0.5)

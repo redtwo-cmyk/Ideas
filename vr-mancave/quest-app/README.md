@@ -14,7 +14,13 @@ on a TV inside VR before building the rest.
   platform with LED undersides, red LED runs, ~60 downlights, original posters / track maps / prints.
   Exported as `room-*.glb` (baked light in the textures). The floor is glossy and slightly see-through over a
   mirrored, blurred copy of the room (`room-mirror.glb`) and car (`car-mirror.glb`) for floor reflections.
-  Glass (balustrade, cabinets, suit case) is real-time translucent. Real-time lamps light the Meshy props.
+  Finishing pass (v0.15): industrial high-bay pendants from the trusses, kitchen pendants over the island,
+  fridge, sink/tap, coffee machine and a shelf of bottles, crossed checkered flags on poles, track lights over
+  the posters, an original neon "37 PIT GARAGE" sign, four large framed prints with picture lights on the south
+  wall, angled triple screens on the sim rig, soundbar, books, a timber side table, glowing office monitors and
+  desk lamps, three more plants.
+  Glass (balustrades incl. the sloped stair pane, cabinets, suit case) is `glass.glb`, drawn translucent in
+  real time (not baked). Real-time lamps light the Meshy props.
   Textures: Poly Haven (CC0) walnut veneer, black painted planks, box-profile sheet, concrete, plaster.
 - Prop layout lives in `app/src/main/assets/props.json`, shared by the app and the Blender bake (shadows).
 - **A** cycles the prop light level (0.5× / 1× / 1.8× / 3×, remembered).
@@ -27,6 +33,9 @@ on a TV inside VR before building the rest.
   and the soffit, plus a real light on the sofa/table. Colours come from sampling the TV ~6×/s. DRM video (Kayo,
   Netflix…) can't be read by apps, so while protected video plays it fakes a soft cool TV flicker instead.
   **Glow ●/○** on the TV toolbar switches it off/on (remembered).
+- YouTube: plays fine signed out. Google blocks *signing in* from apps with a built-in browser ("This browser
+  or app may not be secure"); that's Google's policy for embedded browsers, not an http/https problem, and the
+  app doesn't try to get round it. For your account (subscriptions, Premium) use the YouTube app on the Quest.
 - Location permission (Kayo's Australia check) and DRM (Widevine) permission are granted to the TV.
 - In-VR keyboard: tap a text box on the TV (or the address bar) and it appears in front of you; ⌨ on the TV toolbar
   also toggles it. It shows what you've typed (passwords as dots). ⇧ shift, #+= symbols, Next ⇥ jumps to the next
@@ -46,7 +55,8 @@ python3 -m venv bl && bl/bin/pip install bpy==5.3.1 pillow numpy   # Python 3.13
 cd ../blender && ./fetch_tex.sh && python3 prep_tex.py                 # CC0 textures + original wall art
 bl/bin/python build_room.py preview wide                               # quick Cycles look (renders/)
 SAMPLES=96 bl/bin/python build_room.py bake floor fit mezz roof walls  # lightmaps (CPU: a few hours)
-bl/bin/python build_room.py export                                     # GLBs into app/src/main/assets/models
+bl/bin/python build_room.py export                                     # GLBs into app/src/main/assets/models (+ glass.glb)
+bl/bin/python build_room.py glass                                      # glass.glb only (no bake needed)
 ```
 
 ## Install on the Quest (sideload)

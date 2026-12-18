@@ -156,15 +156,18 @@ tracks = ["Ridgeline Park", "Harbour Circuit", "Red Gum Raceway", "Lakeside Ring
 for i, t in enumerate(tracks):
     frame(track_map(100 + i, t), border=20, mat=40).save(os.path.join(OUT, f"track{i}.jpg"), quality=90)
 
-# checkered flag (one, on a pole: drawn on a transparent-free dark background)
-fl = Image.new("RGB", (480, 320), (12, 12, 12))
-d = ImageDraw.Draw(fl)
-for yy_ in range(8):
-    for xx_ in range(12):
-        # slight wave
-        x0 = xx_ * 40; y0 = yy_ * 40 + int(8 * math.sin(xx_ / 2))
-        d.rectangle([x0, y0, x0 + 40, y0 + 40], fill=(235, 235, 235) if (xx_ + yy_) % 2 else (20, 20, 20))
-fl.save(os.path.join(OUT, "flag.jpg"), quality=90)
+# checkered flag: a waving cloth (shading + displaced checks), hem on the pole side
+H_, W_ = 360, 540
+yy, xx = np.mgrid[0:H_, 0:W_].astype(np.float32)
+u, v = xx / W_, yy / H_
+ph = u * 7.0
+v2 = v + 0.035 * np.sin(ph) * u
+u2 = u + 0.01 * np.sin(v * 9)
+chk = ((np.floor(u2 * 12) + np.floor(v2 * 8)) % 2).astype(np.float32)
+shade = 0.72 + 0.28 * np.cos(ph + 0.6) * (0.4 + 0.6 * u)
+col = (0.06 + 0.84 * chk) * shade
+col[:, :int(W_ * 0.035)] = 0.85 * shade[:, :int(W_ * 0.035)]
+save(np.repeat(col[:, :, None], 3, -1), "flag.jpg")
 
 # office prints: monochrome photo-like gradients with a car silhouette
 for i in range(3):
@@ -187,4 +190,72 @@ d.polygon([(600, 135), (900, 135), (1500, 300), (0, 300)], fill=(55, 55, 58))
 d.line([(750, 135), (750, 300)], fill=(230, 230, 230), width=4)
 d.polygon([(0, 300), (300, 230), (1200, 230), (1500, 300)], fill=(18, 18, 20))  # dash
 im.save(os.path.join(OUT, "simscreen.jpg"), quality=90)
+
+# ---- large south-wall prints (original art)
+def bigprint(i, w=1200, h=750):
+    im = Image.new("RGB", (w, h))
+    d = ImageDraw.Draw(im)
+    if i == 0:   # blueprint side elevation of an original prototype
+        d.rectangle([0, 0, w, h], fill=(18, 40, 78))
+        for g in range(0, w, 40):
+            d.line([(g, 0), (g, h)], fill=(30, 58, 102), width=1)
+        for g in range(0, h, 40):
+            d.line([(0, g), (w, g)], fill=(30, 58, 102), width=1)
+        L = (225, 235, 250)
+        body = [(150, 470), (190, 420), (420, 395), (560, 300), (760, 290), (900, 360), (1040, 380), (1060, 470)]
+        d.line(body + [body[0]], fill=L, width=4)
+        for cx in (300, 900):
+            d.ellipse([cx - 85, 400, cx + 85, 570], outline=L, width=4)
+            d.ellipse([cx - 45, 440, cx + 45, 530], outline=L, width=2)
+        d.line([(940, 300), (1080, 290)], fill=L, width=4); d.line([(1040, 290), (1040, 360)], fill=L, width=3)
+        d.line([(215, 620), (985, 620)], fill=L, width=2)
+        for xx_ in (215, 985):
+            d.line([(xx_, 605), (xx_, 635)], fill=L, width=2)
+        d.text((600, 645), "WHEELBASE 2770", font=font(26), fill=L, anchor="mm")
+        d.text((60, 60), "PROJECT 37 — SIDE ELEVATION", font=font(34), fill=L)
+        d.text((60, 105), "SCALE 1:10   DWG 37-004", font=font(22), fill=(160, 180, 210))
+    elif i == 1:   # long-exposure light trails
+        d.rectangle([0, 0, w, h], fill=(8, 8, 12))
+        r = random.Random(7)
+        for k in range(26):
+            y0 = 300 + r.uniform(-120, 160)
+            col = (255, 60 + r.randint(0, 40), 40) if k % 3 else (255, 245, 225)
+            pts = [(x_, y0 + 90 * math.sin(x_ / w * math.pi * 1.2 + k * 0.05) + k * 3) for x_ in range(0, w + 20, 20)]
+            d.line(pts, fill=col, width=r.choice([2, 3, 4]))
+        im = im.filter(ImageFilter.GaussianBlur(1.2))
+        d = ImageDraw.Draw(im)
+        d.text((w - 60, h - 60), "NIGHT STINT", font=font(30), fill=(220, 220, 220), anchor="rm")
+    elif i == 2:   # typographic number print
+        d.rectangle([0, 0, w, h], fill=(236, 230, 216))
+        d.text((w * 0.5, h * 0.46), "37", font=font(520), fill=(196, 28, 22), anchor="mm")
+        d.rectangle([0, h - 110, w, h], fill=(22, 22, 24))
+        d.text((w * 0.5, h - 55), "NO. 37  ·  ENDURANCE  ·  EST. MAN CAVE", font=font(34), fill=(236, 230, 216), anchor="mm")
+    else:          # aerial circuit, gold on black
+        tm = track_map(222, "Red Gum Raceway", w=w, h=h)
+        a = np.asarray(tm).astype(np.float32) / 255
+        ink = 1 - a.mean(-1, keepdims=True)
+        gold = np.array([0.85, 0.66, 0.28])
+        im = Image.fromarray((np.clip(0.05 + ink * gold, 0, 1) * 255).astype(np.uint8))
+    return im
+
+
+for i in range(4):
+    frame(bigprint(i), border=30, mat=60 if i != 1 else 0).save(os.path.join(OUT, f"bigprint{i}.jpg"), quality=90)
+
+# ---- neon "37" sign: glowing red tube lettering on black
+w, h = 1000, 540
+im = Image.new("RGB", (w, h), (0, 0, 0))
+glow = Image.new("RGB", (w, h), (0, 0, 0))
+dg = ImageDraw.Draw(glow)
+dg.text((w / 2, h / 2 - 20), "37", font=font(420), fill=(255, 30, 15), anchor="mm")
+dg.text((w / 2, h - 50), "PIT GARAGE", font=font(54), fill=(255, 140, 60), anchor="mm")
+halo = glow.filter(ImageFilter.GaussianBlur(28))
+core = Image.new("RGB", (w, h))
+dc = ImageDraw.Draw(core)
+dc.text((w / 2, h / 2 - 20), "37", font=font(420), fill=(0, 0, 0), anchor="mm", stroke_width=10, stroke_fill=(255, 210, 200))
+dc.text((w / 2, h - 50), "PIT GARAGE", font=font(54), fill=(0, 0, 0), anchor="mm", stroke_width=3, stroke_fill=(255, 235, 200))
+tube = glow.filter(ImageFilter.GaussianBlur(6))
+a = np.asarray(halo).astype(np.float32) * 0.9 + np.asarray(tube).astype(np.float32) * 0.5 + np.asarray(core).astype(np.float32)
+# hollow letters: only the outline tube glows, the letter faces stay dark
+Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(OUT, "neon37.jpg"), quality=92)
 print("ok", sorted(os.listdir(OUT)))

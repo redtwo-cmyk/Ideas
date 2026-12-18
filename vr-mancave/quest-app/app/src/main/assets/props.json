@@ -566,6 +566,30 @@
    "height": 0.36,
    "face": "south",
    "merged": "trophies"
+  },
+  {
+   "name": "plant",
+   "x": 1.1,
+   "z": 3.6,
+   "floorY": 4.22,
+   "height": 1.2,
+   "face": "south"
+  },
+  {
+   "name": "plant",
+   "x": 23.2,
+   "z": 10.2,
+   "floorY": 4.22,
+   "height": 1.2,
+   "face": "west"
+  },
+  {
+   "name": "plant",
+   "x": 16.0,
+   "z": 0.6,
+   "floorY": 0,
+   "height": 1.4,
+   "face": "south"
   }
  ]
 }

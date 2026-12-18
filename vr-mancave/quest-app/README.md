@@ -7,7 +7,9 @@ on a TV inside VR before building the rest.
 ## What's in it
 - Meshy props in place: sofa, armchair, coffee table, floor lamp, speakers, wheel on the plaque, bar stools,
   plants, 16 trophies, race suit, sim rig, 25 helmets (9 designs). Compressed copies in `app/src/main/assets/models/`.
-- The race car on the plinth is the Meshy model (`app/src/main/assets/models/car.glb`, 60k tris, 2K PBR).
+- The race car on the plinth is the Meshy model (`app/src/main/assets/models/car.glb`, 60k tris, 2K PBR), retextured
+  in v0.15 with an original matte navy / red / yellow "37" livery (no logos); far side repaired in Blender
+  (`../blender/car/`).
 - The building (v0.11) is modelled, lit and light-baked in Blender (`../blender/build_room.py`, run with the
   `bpy` module): timber slat walls, dark lounge feature wall, steel-framed windows, trusses, mezzanine with
   timber-board soffit, office upstairs, steel stairs, kitchenette, honeycomb helmet wall, plinth and sim
@@ -85,4 +87,6 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`.
 | 2026-12-13 | Props ×14: image to 3D, PBR, remeshed to budget | Meshy | 420 credits |
 | 2026-12-13 | Helmet retextures ×8 | Meshy | 80 credits |
 | 2026-12-18 | Car livery reference, red/black (2K) – not used, colour rejected | Nano Banana Pro | ≈ $0.13 |
-| | **Total** | Meshy 530 credits (800 left) · Nano Banana ≈ $2.00 | |
+| 2026-12-18 | Car livery reference, navy/red/yellow (2K) | Nano Banana Pro | ≈ $0.13 |
+| 2026-12-18 | Car retexture (navy/red/yellow livery), original UVs, PBR | Meshy | 10 credits |
+| | **Total** | Meshy 540 credits (790 left) · Nano Banana ≈ $2.13 | |

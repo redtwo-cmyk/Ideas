@@ -303,7 +303,7 @@ def extras():
     for x in (0.75, 1.75, 2.75, 3.75):
         box("fit", x - 0.04, 3.6, 0.83, x + 0.04, 3.72, 0.93, "black")
         disc("fit", x, 3.598, 0.88, 0.03, "downlight", n=8)
-        SPOTS.append(((x, 3.58, 0.86), (0, -1.6, -0.86), 110, 38, 0.6, (1.0, 0.88, 0.72), 0.03))
+        SPOTS.append(((x, 3.58, 0.86), (0, -2.0, -0.86), 55, 34, 0.7, (1.0, 0.88, 0.72), 0.03))   # aimed at the posters; the maps above get the soft edge
     # ---- kitchen: pendants over the island, fridge, sink + tap, coffee machine, bottles on the shelf
     for x in (10.6, 11.75, 12.9):
         beam("fit", (x, 3.8, 2.1), (x, 2.32, 2.1), 0.012, "black")

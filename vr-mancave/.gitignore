@@ -8,3 +8,4 @@ assets/art/official/*.png
 assets/official/*.png
 assets/art/official/*.log
 assets/official/*.log
+exports/**/*.zip

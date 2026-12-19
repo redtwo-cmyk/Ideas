@@ -1,0 +1,22 @@
+{
+ "supercar": [
+  "retexture",
+  "01a29060-2409-7313-9879-c9c5ef0cc0bb"
+ ],
+ "f1car": [
+  "image-to-3d",
+  "01a29060-2e7c-701d-8d85-2131449c41cf"
+ ],
+ "helmet-senna": [
+  "retexture",
+  "01a29060-36ad-7318-a7eb-5cdd028afbb8"
+ ],
+ "helmet-schumacher": [
+  "retexture",
+  "01a29060-3ea7-76cf-8182-25078fd9dfbf"
+ ],
+ "helmet-max": [
+  "retexture",
+  "01a29060-49ef-776d-b1c6-76f3bb08f2a8"
+ ]
+}

@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TEX = os.path.join(HERE, "tex", "out")
 APP = os.path.join(HERE, "..", "quest-app", "app", "src", "main", "assets")
 W, D, H, MZ = 24.0, 18.0, 9.0, 4.2
+HELMET_CELLS = (6.6, 8.0, 9.4)   # z of the three helmet cells on the east wall
 EXPOSURE = float(os.environ.get("EXPOSURE", "1.5"))
 
 # lightmap atlas per group: (size px)
@@ -388,7 +389,7 @@ def extras():
         box(gl, x + 0.04, 0.15, 0.785, x + 1.16, 2.15, 0.8, "glass")
         box(gl, x, 0.15, 0.24, x + 0.015, 2.15, 0.76, "glass")
         box(gl, x + 1.185, 0.15, 0.24, x + 1.2, 2.15, 0.76, "glass")
-    box(gl, 22.6, 0.15, 5.3, 23.4, 2.2, 6.1, "glass")
+    box(gl, 22.6, 0.15, 14.1, 23.4, 2.2, 14.9, "glass")
 
 
 # ------------------------------------------------------------------ the room
@@ -628,21 +629,21 @@ def build():
     box("fit", 9.15, 0.25, 10.81, 14.85, 0.253, 10.85, "warmled", skip=("-y",))
     box("fit", 9.15, 0.25, 8.19, 9.19, 0.253, 10.81, "warmled", skip=("-y",))
     box("fit", 14.81, 0.25, 8.19, 14.85, 0.253, 10.81, "warmled", skip=("-y",))
-    # ---- helmet wall: black surround + 25 lit hex cells
-    box("fit", 23.3, 0.0, 5.9, 24, 0.75, 10.4, "black", skip=("+x",))
-    box("fit", 23.3, 3.75, 5.9, 24, 4.0, 10.4, "black", skip=("+x",))
-    box("fit", 23.3, 0.75, 5.9, 24, 3.75, 6.05, "black", skip=("+x",))
-    box("fit", 23.3, 0.75, 10.25, 24, 3.75, 10.4, "black", skip=("+x",))
-    box("fit", 23.995, 0.75, 6.05, 24.0, 3.75, 10.25, "black", skip=("+x",))
-    for r in range(5):
-        for c in range(5):
-            z = 6.5 + c * 0.68 + (r % 2) * 0.34
-            y = 1.15 + r * 0.55
-            hexcell("fit", z, y, 23.32, 23.75, 0.3, "beige", "cellback")
-    # ---- race suit case base + lit cap
-    box("fit", 22.6, 0, 5.3, 23.4, 0.15, 6.1, "black", skip=("-y",))
-    box("fit", 22.6, 2.2, 5.3, 23.4, 2.32, 6.1, "black")
-    box("fit", 22.75, 2.19, 5.45, 23.25, 2.2, 5.95, "shelfled", skip=("+y",))
+    # ---- F1 display (v1.1): black feature panel with red LED edges, three lit hex cells (Senna, Schumacher,
+    # Max) above a floating plinth carrying the F1 car along the east wall
+    box("fit", 23.94, 0, 5.4, 24.0, 3.78, 10.6, "black", skip=("+x",))
+    for z0 in (5.38, 10.58):
+        box("fit", 23.88, 0.0, z0, 23.94, 3.78, z0 + 0.04, "red", skip=("+x",))
+    for zc in HELMET_CELLS:
+        hexcell("fit", zc, 2.45, 23.5, 23.94, 0.36, "beige", "cellback")
+    box("fit", 21.0, 0.03, 5.6, 23.6, 0.15, 10.4, "black", skip=("-y",))
+    box("fit", 21.1, 0, 5.7, 23.5, 0.03, 10.3, "warmled", skip=("-y", "+y"))
+    for (a0, b0, a1, b1) in ((21.15, 5.75, 23.45, 5.79), (21.15, 10.21, 23.45, 10.25), (21.15, 5.79, 21.19, 10.21), (23.41, 5.79, 23.45, 10.21)):
+        box("fit", a0, 0.15, b0, a1, 0.153, b1, "warmled", skip=("-y",))
+    # ---- race suit case base + lit cap (moved beside the sim rig)
+    box("fit", 22.6, 0, 14.1, 23.4, 0.15, 14.9, "black", skip=("-y",))
+    box("fit", 22.6, 2.2, 14.1, 23.4, 2.32, 14.9, "black")
+    box("fit", 22.75, 2.19, 14.25, 23.25, 2.2, 14.75, "shelfled", skip=("+y",))
     # ---- sim platform with LED underside, screens on a stand
     box("fit", 19.9, 0.04, 10.9, 23.6, 0.2, 13.7, "black", skip=("-y",))
     box("fit", 20.05, 0, 11.05, 23.45, 0.04, 13.55, "warmled", skip=("-y", "+y"))
@@ -763,8 +764,10 @@ def car_and_feature_lights():
     SPOTS.append(((12, 6.5, 14.5), (0, -0.9, -0.9), 700, 30, 0.5, (1.0, 0.92, 0.8), 0.1))
     SPOTS.append(((12, 6.5, 4.8), (0, -0.9, 0.8), 500, 30, 0.5, (1.0, 0.92, 0.8), 0.1))
     # helmet wall wash + suit + sim screens glow + floor lamp + kitchen pendant spill
-    SPOTS.append(((21.5, 3.7, 8.1), (1, -0.6, 0), 250, 70, 0.6, (1.0, 0.88, 0.7), 0.1))
-    SPOTS.append(((22.4, 2.15, 5.7), (0.3, -1, 0), 40, 60, 0.6, (1.0, 0.9, 0.75), 0.05))
+    SPOTS.append(((21.0, 3.7, 8.0), (1, -0.35, 0), 160, 75, 0.6, (1.0, 0.88, 0.7), 0.1))   # wash on the F1 panel
+    for z in (6.6, 9.4):
+        SPOTS.append(((22.3, 3.74, z), (0, -1, 0), 220, 40, 0.5, (1.0, 0.93, 0.82), 0.05))   # pin spots on the F1 car
+    SPOTS.append(((22.4, 2.15, 14.5), (0.3, -1, 0), 40, 60, 0.6, (1.0, 0.9, 0.75), 0.05))
     POINTS.append(((22.6, 1.4, 12.3), 25, (0.55, 0.7, 1.0), 0.6))
     POINTS.append(((4.25, 1.55, 11.65), 35, (1.0, 0.72, 0.45), 0.2))
     POINTS.append(((1.0, 1.9, 9.5), 30, (0.6, 0.7, 1.0), 1.2))   # TV glow
@@ -874,6 +877,7 @@ CAMS = {
     "lounge": ((7.2, 1.7, 14.6), (0.0, 1.8, 8.0), 90),
     "sim": ((15.5, 1.7, 15.0), (23.5, 1.6, 8.5), 90),
     "rig": ((20.0, 1.5, 12.3), (23.0, 1.3, 12.3), 90),
+    "f1": ((16.8, 1.7, 9.6), (23.5, 1.4, 8.0), 80),
     "car": ((8.2, 1.5, 13.6), (12.0, 0.6, 9.5), 70),
     "windows": ((12.0, 5.9, 11.5), (0.0, 6.8, 9.0), 90),
     "officechair": ((9.5, 5.6, 4.4), (8.4, 4.6, 2.0), 70),
@@ -1174,5 +1178,4 @@ if __name__ == "__main__":
     elif cmd == "glass":
         export_glass(os.path.join(APP, "models"))
     elif cmd == "merge":
-        export_merged("helmets", 0.3)
         export_merged("trophies", 0.5)

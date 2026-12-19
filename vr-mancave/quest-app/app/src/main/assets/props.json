@@ -59,6 +59,10 @@
   "helmet": [
    -0.812,
    0.809
+  ],
+  "f1car": [
+   -0.212,
+   0.218
   ]
  },
  "props": [
@@ -71,234 +75,9 @@
    "face": "raw:0"
   },
   {
-   "name": "helmet",
-   "x": 23.5,
-   "z": 6.5,
-   "floorY": 1.0,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-1",
-   "x": 23.5,
-   "z": 7.18,
-   "floorY": 1.0,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-2",
-   "x": 23.5,
-   "z": 7.86,
-   "floorY": 1.0,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-3",
-   "x": 23.5,
-   "z": 8.54,
-   "floorY": 1.0,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-4",
-   "x": 23.5,
-   "z": 9.22,
-   "floorY": 1.0,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-5",
-   "x": 23.5,
-   "z": 6.84,
-   "floorY": 1.55,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-6",
-   "x": 23.5,
-   "z": 7.52,
-   "floorY": 1.55,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-7",
-   "x": 23.5,
-   "z": 8.2,
-   "floorY": 1.55,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-8",
-   "x": 23.5,
-   "z": 8.88,
-   "floorY": 1.55,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet",
-   "x": 23.5,
-   "z": 9.56,
-   "floorY": 1.55,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-1",
-   "x": 23.5,
-   "z": 6.5,
-   "floorY": 2.1,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-2",
-   "x": 23.5,
-   "z": 7.18,
-   "floorY": 2.1,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-3",
-   "x": 23.5,
-   "z": 7.86,
-   "floorY": 2.1,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-4",
-   "x": 23.5,
-   "z": 8.54,
-   "floorY": 2.1,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-5",
-   "x": 23.5,
-   "z": 9.22,
-   "floorY": 2.1,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-6",
-   "x": 23.5,
-   "z": 6.84,
-   "floorY": 2.65,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-7",
-   "x": 23.5,
-   "z": 7.52,
-   "floorY": 2.65,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-8",
-   "x": 23.5,
-   "z": 8.2,
-   "floorY": 2.65,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet",
-   "x": 23.5,
-   "z": 8.88,
-   "floorY": 2.65,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-1",
-   "x": 23.5,
-   "z": 9.56,
-   "floorY": 2.65,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-2",
-   "x": 23.5,
-   "z": 6.5,
-   "floorY": 3.2,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-3",
-   "x": 23.5,
-   "z": 7.18,
-   "floorY": 3.2,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-4",
-   "x": 23.5,
-   "z": 7.86,
-   "floorY": 3.2,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-5",
-   "x": 23.5,
-   "z": 8.54,
-   "floorY": 3.2,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
-   "name": "helmet-livery-6",
-   "x": 23.5,
-   "z": 9.22,
-   "floorY": 3.2,
-   "height": 0.3,
-   "face": "west",
-   "merged": "helmets"
-  },
-  {
    "name": "race-suit",
    "x": 23,
-   "z": 5.7,
+   "z": 14.5,
    "floorY": 0.15,
    "height": 1.9,
    "face": "west"
@@ -590,6 +369,38 @@
    "floorY": 0,
    "height": 1.4,
    "face": "south"
+  },
+  {
+   "name": "f1car",
+   "x": 22.3,
+   "z": 8.0,
+   "floorY": 0.15,
+   "height": 1.05,
+   "face": "raw:-90"
+  },
+  {
+   "name": "helmet-senna",
+   "x": 23.7,
+   "z": 6.6,
+   "floorY": 2.27,
+   "height": 0.36,
+   "face": "west"
+  },
+  {
+   "name": "helmet-schumacher",
+   "x": 23.7,
+   "z": 8.0,
+   "floorY": 2.27,
+   "height": 0.36,
+   "face": "west"
+  },
+  {
+   "name": "helmet-max",
+   "x": 23.7,
+   "z": 9.4,
+   "floorY": 2.27,
+   "height": 0.36,
+   "face": "west"
   }
  ]
 }

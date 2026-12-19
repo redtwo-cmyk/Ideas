@@ -258,17 +258,17 @@ for i in range(4):
         im = a.crop(((w0 - cw) // 2, 0, (w0 - cw) // 2 + cw, h0)).resize((1600, 1000), Image.LANCZOS)
     frame(im, border=30, mat=60 if i != 1 else 0).save(os.path.join(OUT, f"bigprint{i}.jpg"), quality=92)
 
-# ---- neon "37" sign: glowing red tube lettering on black
+# ---- neon "97" sign: glowing red tube lettering on black
 w, h = 1000, 540
 im = Image.new("RGB", (w, h), (0, 0, 0))
 glow = Image.new("RGB", (w, h), (0, 0, 0))
 dg = ImageDraw.Draw(glow)
-dg.text((w / 2, h / 2 - 20), "37", font=font(420), fill=(255, 30, 15), anchor="mm")
+dg.text((w / 2, h / 2 - 20), "97", font=font(420), fill=(255, 30, 15), anchor="mm")
 dg.text((w / 2, h - 50), "PIT GARAGE", font=font(54), fill=(255, 140, 60), anchor="mm")
 halo = glow.filter(ImageFilter.GaussianBlur(28))
 core = Image.new("RGB", (w, h))
 dc = ImageDraw.Draw(core)
-dc.text((w / 2, h / 2 - 20), "37", font=font(420), fill=(0, 0, 0), anchor="mm", stroke_width=10, stroke_fill=(255, 210, 200))
+dc.text((w / 2, h / 2 - 20), "97", font=font(420), fill=(0, 0, 0), anchor="mm", stroke_width=10, stroke_fill=(255, 210, 200))
 dc.text((w / 2, h - 50), "PIT GARAGE", font=font(54), fill=(0, 0, 0), anchor="mm", stroke_width=3, stroke_fill=(255, 235, 200))
 tube = glow.filter(ImageFilter.GaussianBlur(6))
 a = np.asarray(halo).astype(np.float32) * 0.9 + np.asarray(tube).astype(np.float32) * 0.5 + np.asarray(core).astype(np.float32)

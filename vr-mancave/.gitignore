@@ -4,3 +4,7 @@ blender/tex/*.jpg
 blender/__pycache__/
 assets/art/*.png
 assets/art/gen/
+assets/art/official/*.png
+assets/official/*.png
+assets/art/official/*.log
+assets/official/*.log

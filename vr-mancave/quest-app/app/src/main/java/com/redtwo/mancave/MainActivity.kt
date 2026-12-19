@@ -335,8 +335,8 @@ class MainActivity : AppSystemActivity() {
     val j = org.json.JSONObject(assets.open("props.json").bufferedReader().readText())
     val bounds = j.getJSONObject("bounds")
     val arr = j.getJSONArray("props")
-    // helmets and trophies are pre-placed, decimated and merged into one model each (one load, few draw calls)
-    for (g in listOf("helmets", "trophies"))
+    // trophies are pre-placed, decimated and merged into one model each (one load, few draw calls)
+    for (g in listOf("trophies"))
       sceneEntities += Entity.create(listOf(Mesh(Uri.parse("apk:///models/$g.glb")), Transform(Pose(Vector3(0f, 0f, 0f)))))
     for (i in 0 until arr.length()) {
       val o = arr.getJSONObject(i)
@@ -433,9 +433,10 @@ class MainActivity : AppSystemActivity() {
     for (z in listOf(6.5f, 9f)) ceilingHalo(21f, mz - 0.4f, z, 0.26f)
     for (z in listOf(12.5f, 15.5f)) for (x in listOf(20.8f, 22.8f)) ceilingHalo(x, 4.0f, z, 0.3f)
     for (x in listOf(5.4f, 6.9f)) lamp(x, 1.9f, 0.5f, 1f, 0.85f, 0.65f, 2.2f, 2.2f)   // inside each cabinet
-    // helmet wall + suit case + sim rig
-    for (z in listOf(7.0f, 9.2f)) lamp(21.6f, 3.6f, z, 1f, 0.88f, 0.7f, 7f, 6f, Vector3(2.4f, -1.2f, 0f), outer = 42f, inner = 26f)
-    lamp(22.4f, 2.6f, 5.7f, 1f, 0.9f, 0.75f, 2.5f, 3f, Vector3(1f, -1.2f, 0f), outer = 35f, inner = 20f)
+    // F1 display (car + three helmets) + suit case + sim rig
+    for (z in listOf(6.6f, 9.4f)) lamp(22.3f, 3.7f, z, 1f, 0.93f, 0.82f, 9f, 6f, down, outer = 34f, inner = 20f)
+    lamp(21.0f, 3.6f, 8.0f, 1f, 0.88f, 0.7f, 5f, 6f, Vector3(2.4f, -0.8f, 0f), outer = 42f, inner = 26f)
+    lamp(22.4f, 2.6f, 14.5f, 1f, 0.9f, 0.75f, 2.5f, 3f, Vector3(1f, -1.2f, 0f), outer = 35f, inner = 20f)
     lamp(22.4f, 1.4f, 12.3f, 0.5f, 0.65f, 1f, 2.5f, 4f)
     for (z in listOf(12.5f, 15.5f)) lamp(21.8f, 3.95f, z, wr, wg, wb, 4f, 6f, down, outer = 50f, inner = 30f)
     // red LED rim light near the strips, so props pick up the colour

@@ -30,7 +30,7 @@ const data = await (await fetch(base + 'props.json')).json();
 const yawOf = f => f.startsWith('raw:') ? (+f.slice(4)) * Math.PI / 180 : { south: Math.PI, north: 0, east: -Math.PI / 2, west: Math.PI / 2 }[f];
 const cache = {};
 jobs.push(load(`${base}models/glass.glb`).then(s => { s.traverse(o => { if (o.material) o.renderOrder = 2; }); scene.add(s); }));
-for (const g of ['helmets', 'trophies']) jobs.push(load(`${base}models/${g}.glb`).then(s => scene.add(s)));
+for (const g of ['trophies']) jobs.push(load(`${base}models/${g}.glb`).then(s => scene.add(s)));
 for (const p of data.props) {
   if (p.merged) continue;
   const b = data.bounds[p.name] || data.bounds[p.name.startsWith('helmet') ? 'helmet' : 'trophy-cup'];

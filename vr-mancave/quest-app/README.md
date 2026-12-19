@@ -1,8 +1,12 @@
 # Man Cave – Quest app
 
-Native Quest 3 app (Meta Spatial SDK 0.15, Kotlin): a walkable, light-baked motorsport man cave – warehouse,
-mezzanine office, lounge with a big web TV (Kayo, YouTube…), car #37 on a lit plinth, helmet wall, sim rig,
-trophies and original wall art. Version 1.0.
+Native Quest 3 app (Meta Spatial SDK 0.15, Kotlin): a walkable, light-baked Supercars and F1 man cave – warehouse,
+mezzanine office, lounge with a big web TV (Kayo, YouTube…), the Red Bull Ampol #97 Supercar on a lit plinth, a
+Red Bull F1 car under Senna, Schumacher and Verstappen helmets, sim rig, trophies and official-style posters. Version 1.1.
+
+**Personal build only.** Since v1.1 it uses real team liveries, sponsor logos and official-style posters (AI-made
+lookalikes). That's fine for a private headset; don't publish the APK or share footage of it. The v1.0 assets
+(original livery, original art) are in git history and `../assets/art/original/` for a shareable version.
 
 ## Controls
 | Control | Does |
@@ -17,14 +21,17 @@ trophies and original wall art. Version 1.0.
 
 ## What's in it
 - Meshy props in place: sofa, armchair, coffee table, floor lamp, speakers, wheel on the plaque, bar stools,
-  plants, 16 trophies, race suit, sim rig, 25 helmets (9 designs). Compressed copies in `app/src/main/assets/models/`.
-- The race car on the plinth is the Meshy model (`app/src/main/assets/models/car.glb`, 60k tris, 2K PBR), retextured
-  in v0.15 with an original matte navy / red / yellow "37" livery (no logos); far side repaired in Blender
-  (`../blender/car/`).
+  plants, 16 trophies, race suit, sim rig. Compressed copies in `app/src/main/assets/models/`.
+- v1.1 Supercars + F1: the plinth car is the Red Bull Ampol Racing #97 Supercar (Meshy retexture of our car from a
+  Nano Banana reference), and the east wall is an F1 display – a Red Bull F1 car (Meshy image-to-3D, 40k tris) on a
+  floating lit plinth, under Senna, Schumacher and Verstappen helmets in three backlit hex cells (Meshy retextures).
+  Meshy paints the far side of a car as a mirror image, so `../blender/car/fix_sides.py` repaints it from the good
+  side and flips each text box in place so the lettering reads forwards on both sides. The race suit case moved
+  beside the sim rig, and the neon now reads "97". The 25-helmet honeycomb is gone.
 - The building (v0.11) is modelled, lit and light-baked in Blender (`../blender/build_room.py`, run with the
   `bpy` module): timber slat walls, dark lounge feature wall, steel-framed windows, trusses, mezzanine with
   timber-board soffit, office upstairs, steel stairs, kitchenette, honeycomb helmet wall, plinth and sim
-  platform with LED undersides, red LED runs, ~60 downlights, posters / track maps / prints (Nano Banana art in `../assets/art/`, all original cars and fictional tracks, no badges or sponsors).
+  platform with LED undersides, red LED runs, ~60 downlights, posters / track maps / prints (Nano Banana art in `../assets/art/`; since v1.1 official-style Supercars and F1 posters, real circuit maps and race photos).
   Exported as `room-*.glb` (baked light in the textures). The floor is glossy and slightly see-through over a
   mirrored, blurred copy of the room (`room-mirror.glb`) and car (`car-mirror.glb`) for floor reflections.
   Finishing pass (v0.15): industrial high-bay pendants from the trusses, kitchen pendants over the island,
@@ -40,8 +47,7 @@ trophies and original wall art. Version 1.0.
   Textures: Poly Haven (CC0) walnut veneer, black painted planks, box-profile sheet, concrete, plaster.
 - Prop layout lives in `app/src/main/assets/props.json`, shared by the app and the Blender bake (shadows).
 - **A** cycles the prop light level (0.5× / 1× / 1.8× / 3×, remembered).
-- Helmets and trophies are decimated and merged into one model each (`helmets.glb`, `trophies.glb`,
-  `blender/build_room.py merge`) – 25 helmets went from 150k triangles / 25 objects to 45k / 9 draw calls.
+- Trophies are decimated and merged into one model (`trophies.glb`, `blender/build_room.py merge`).
 - You start at the entrance (south, facing north). See Controls above.
 - TV on the west wall with a toolbar: Back, Reload, Kayo, Sign in, YouTube, Size (3.0 / 3.6 / 4.2 / 5.0 m, remembered), address bar.
 - TV light (v0.14): what's on the screen lights the lounge a little – a glow on the wall round the TV, the rug
@@ -107,4 +113,9 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`.
 | 2026-12-18 | Car retexture (navy/red/yellow livery), original UVs, PBR | Meshy | 10 credits |
 | 2026-12-18 | "Night Stint" light-trails print, 4K (`assets/art/night-stint-4k.jpg`) | Nano Banana Pro | ≈ $0.24 |
 | 2026-12-18 | Wall art ×14 (2K): 4 race posters, 4 fictional track maps, 3 south-wall photos, 3 office B&W prints (`assets/art/`) | Nano Banana Pro | ≈ $1.88 |
-| | **Total** | Meshy 540 credits (790 left) · Nano Banana ≈ $4.25 | |
+| 2026-12-19 | v1.1 references (2K): Red Bull Ampol Supercar ×2, Red Bull F1 car, Senna / Schumacher / Verstappen helmets (`assets/official/`) | Nano Banana Pro | ≈ $0.80 |
+| 2026-12-19 | Supercar retexture (Red Bull Ampol #97), original UVs, PBR | Meshy | 10 credits |
+| 2026-12-19 | F1 car: image to 3D, PBR, remeshed to 40k tris | Meshy | 30 credits |
+| 2026-12-19 | Helmet retextures ×3 (Senna, Schumacher, Max) | Meshy | 30 credits |
+| 2026-12-19 | Official-style wall art ×14 (2K): Bathurst 1000 / Australian GP / Monaco / Senna posters, Bathurst, Albert Park, Monaco, Spa maps, Supercars and F1 photos (`assets/art/official/`) | Nano Banana Pro | ≈ $1.88 |
+| | **Total** | Meshy 610 credits (720 left) · Nano Banana ≈ $6.93 | |

@@ -21,6 +21,9 @@ on a TV inside VR before building the rest.
   the posters, an original neon "37 PIT GARAGE" sign, four large framed prints with picture lights on the south
   wall, angled triple screens on the sim rig, soundbar, books, a timber side table, glowing office monitors and
   desk lamps, three more plants.
+  Polish (v0.18): dusk city skyline in the high windows and a real road view with a race HUD on the sim screens
+  (both from Poly Haven CC0 panoramas), proper office task chairs / monitor stands / keyboards, door handles,
+  push bars, kick plates and an EXIT sign, a wool rug with an inset border.
   Glass (balustrades incl. the sloped stair pane, cabinets, suit case) is `glass.glb`, drawn translucent in
   real time (not baked). Real-time lamps light the Meshy props.
   Textures: Poly Haven (CC0) walnut veneer, black painted planks, box-profile sheet, concrete, plaster.

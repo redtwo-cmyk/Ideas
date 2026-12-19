@@ -54,6 +54,10 @@ M("brass", color=(0.6, 0.45, 0.2))
 M("white", color=(0.8, 0.8, 0.78))
 M("door", color=(0.04, 0.04, 0.045))
 M("sky", emit=(0.32, 0.45, 0.75), strength=1.6)
+M("skyline", "skyline.jpg", image=True, emit=(1, 1, 1), strength=1.5)
+M("exit", emit=(0.1, 0.9, 0.35), strength=4.0)
+M("leather", color=(0.025, 0.022, 0.02))
+M("taupe", color=(0.22, 0.2, 0.17))
 M("red", emit=(1.0, 0.05, 0.02), strength=3.5)
 M("warmled", emit=(1.0, 0.78, 0.55), strength=10.0)
 M("downlight", emit=(1.0, 0.85, 0.65), strength=30.0)
@@ -364,7 +368,7 @@ def extras():
     disc("fit", 4.45, 0.5, 7.85, 0.22, "timber", n=16, down=False)
     # ---- office: monitor glow, desk lamps
     for x in [2.5, 7.5, 14.5, 20.0]:
-        box("mezz", x + 0.63, MZ + 0.79, 1.18, x + 1.17, MZ + 1.09, 1.182, "monitor", skip=("-z",))
+        box("mezz", x + 0.63, MZ + 0.89, 1.18, x + 1.17, MZ + 1.09, 1.182, "monitor", skip=("-z",))
         beam("mezz", (x + 1.55, MZ + 0.76, 1.15), (x + 1.55, MZ + 1.2, 1.25), 0.02, "black")
         beam("mezz", (x + 1.55, MZ + 1.2, 1.25), (x + 1.45, MZ + 1.25, 1.5), 0.02, "black")
         frustum("mezz", x + 1.45, 1.5, MZ + 1.27, MZ + 1.17, 0.03, 0.07, "black", cap="pendant")
@@ -431,7 +435,9 @@ def build():
     prev = 0.0
     for z0 in zs:
         box("walls", -0.2, 5.2, prev, 0, 8.4, z0, "slats", skip=("-x", "+z", "-z", "+y", "-y"))
-        box("walls", -0.25, 5.2, z0, -0.2, 8.4, z0 + 3.0, "sky", skip=("-x", "+z", "-z", "+y", "-y"))
+        # dusk city skyline behind the glass: one continuous strip across all five bays
+        quad("walls", [(-0.2, 5.2, z0), (-0.2, 5.2, z0 + 3.0), (-0.2, 8.4, z0 + 3.0), (-0.2, 8.4, z0)], "skyline",
+             uvs=((z0 / 18, 0), ((z0 + 3) / 18, 0), ((z0 + 3) / 18, 1), (z0 / 18, 1)), toward=(5, 6.8, z0 + 1.5))
         box("walls", -0.2, 5.15, z0 - 0.05, 0.02, 5.25, z0 + 3.05, "steel", skip=("-x",))
         box("walls", -0.2, 8.35, z0 - 0.05, 0.02, 8.45, z0 + 3.05, "steel", skip=("-x",))
         for k in range(1, 6):   # mullions
@@ -471,6 +477,19 @@ def build():
     box("walls", 0, 0, 5, 0.05, 0.035, 18, "red", skip=("-x", "-y"))
     box("walls", 0, 0, 17.95, 24, 0.035, 18, "red", skip=("+z", "-y"))
     box("walls", 23.95, 0, 11, 24, 0.035, 18, "red", skip=("+x", "-y"))
+
+    # door hardware: lever handles, push bars, kick plates, an exit sign over the entrance
+    for z0 in (1.2, 3.0):
+        box("walls", 23.84, 1.02, z0 + 0.82, 23.88, 1.05, z0 + 0.95, "steel")
+        box("walls", 23.86, 1.0, z0 + 0.88, 23.88, 1.07, z0 + 0.92, "steel")
+        box("walls", 23.86, 0.0, z0 + 0.02, 23.88, 0.25, z0 + 0.98, "steel")
+    for xa, xb in ((10.55, 11.98), (12.02, 13.45)):
+        box("walls", xa + 0.1, 1.0, 17.82, xb - 0.1, 1.06, 17.86, "steel")
+        for xx_ in (xa + 0.15, xb - 0.15):
+            box("walls", xx_ - 0.02, 1.0, 17.86, xx_ + 0.02, 1.06, 17.88, "steel")
+        box("walls", xa + 0.02, 0.0, 17.86, xb - 0.02, 0.28, 17.88, "steel")
+    box("walls", 11.6, 3.42, 17.86, 12.4, 3.66, 17.9, "black")
+    box("walls", 11.64, 3.45, 17.855, 12.36, 3.63, 17.86, "exit", skip=("+z",))
 
     # ---- columns (black I-beams)
     for cx, cz in [(8, 5), (16, 5), (19, 5), (19, 11)]:
@@ -515,14 +534,26 @@ def build():
         box("mezz", x, MZ + 0.72, 1.0, x + 1.8, MZ + 0.76, 1.8, "timber")
         box("mezz", x + 0.05, MZ, 1.05, x + 0.1, MZ + 0.72, 1.75, "steel")
         box("mezz", x + 1.7, MZ, 1.05, x + 1.75, MZ + 0.72, 1.75, "steel")
-        box("mezz", x + 0.6, MZ + 0.76, 1.15, x + 1.2, MZ + 1.12, 1.18, "black")
-        box("mezz", x + 0.6, MZ, 2.1, x + 1.2, MZ + 0.5, 2.6, "black")
-        box("mezz", x + 0.6, MZ + 0.5, 2.5, x + 1.2, MZ + 1.15, 2.6, "black")
+        box("mezz", x + 0.6, MZ + 0.86, 1.15, x + 1.2, MZ + 1.12, 1.18, "black")          # monitor
+        box("mezz", x + 0.88, MZ + 0.76, 1.12, x + 0.92, MZ + 0.86, 1.16, "steel")         # stand
+        box("mezz", x + 0.78, MZ + 0.76, 1.08, x + 1.02, MZ + 0.77, 1.3, "steel")
+        box("mezz", x + 0.65, MZ + 0.76, 1.45, x + 1.15, MZ + 0.775, 1.6, "black")        # keyboard
+        cx_, cz_ = x + 0.9, 2.35                                                          # task chair
+        for k in range(5):
+            a = 2 * math.pi * k / 5
+            beam("mezz", (cx_, MZ + 0.08, cz_), (cx_ + 0.3 * math.cos(a), MZ + 0.05, cz_ + 0.3 * math.sin(a)), 0.035, "black")
+        beam("mezz", (cx_, MZ + 0.08, cz_), (cx_, MZ + 0.44, cz_), 0.05, "steel")
+        box("mezz", cx_ - 0.25, MZ + 0.44, cz_ - 0.24, cx_ + 0.25, MZ + 0.52, cz_ + 0.24, "leather")
+        box("mezz", cx_ - 0.23, MZ + 0.58, cz_ + 0.2, cx_ + 0.23, MZ + 1.12, cz_ + 0.27, "leather")
+        for sx in (-0.27, 0.23):
+            box("mezz", cx_ + sx, MZ + 0.66, cz_ - 0.15, cx_ + sx + 0.04, MZ + 0.69, cz_ + 0.15, "black")
+            box("mezz", cx_ + sx + 0.01, MZ + 0.52, cz_ + 0.1, cx_ + sx + 0.03, MZ + 0.66, cz_ + 0.12, "black")
     for i, x in enumerate([4.5, 11.0, 17.5]):
         box("mezz", x, MZ + 1.3, 0.0, x + 1.6, MZ + 2.4, 0.04, f"print{i}", fit="+z", skip=("-z",))
     box("mezz", 9.2, MZ, 0.0, 9.3, MZ + 2.3, 0.08, "black"); box("mezz", 10.4, MZ, 0.0, 10.5, MZ + 2.3, 0.08, "black")
     box("mezz", 9.2, MZ + 2.3, 0.0, 10.5, MZ + 2.4, 0.08, "black")
     box("mezz", 9.3, MZ, 0.0, 10.4, MZ + 2.3, 0.02, "door", skip=("-z",))
+    box("mezz", 10.2, MZ + 1.02, 0.02, 10.3, MZ + 1.05, 0.06, "steel")
 
     # ---- stairs: x 9.5..13.7, z 5.05..6.2, rising west; steel treads, black stringers, handrail posts
     for i in range(14):
@@ -561,6 +592,8 @@ def build():
     box("fit", 0, 0, 8.2, 0.55, 0.55, 10.8, "cabinet", skip=("-x", "-y"))
     box("fit", 0.55, 0.2, 8.4, 0.552, 0.4, 10.6, "black", skip=("-x",))
     box("fit", 1.4, 0, 6.8, 6.6, 0.012, 12.2, "rug", skip=("-y",))
+    for (a0, b0, a1, b1) in ((1.62, 7.02, 6.38, 7.045), (1.62, 11.955, 6.38, 11.98), (1.62, 7.045, 1.645, 11.955), (6.355, 7.045, 6.38, 11.955)):
+        box("fit", a0, 0.012, b0, a1, 0.0135, b1, "taupe", skip=("-y",))   # inset border line
     box("fit", 0.0, 1.55, 12.55, 0.02, 2.55, 13.85, "warmled", skip=("-x",))   # backlight bleed
     box("fit", 0.02, 1.6, 12.6, 0.07, 2.5, 13.8, "carbon", skip=("-x",))
     box("fit", 0.07, 1.68, 13.05, 0.075, 1.78, 13.35, "brass", skip=("-x",))
@@ -842,6 +875,10 @@ CAMS = {
     "sim": ((15.5, 1.7, 15.0), (23.5, 1.6, 8.5), 90),
     "rig": ((20.0, 1.5, 12.3), (23.0, 1.3, 12.3), 90),
     "car": ((8.2, 1.5, 13.6), (12.0, 0.6, 9.5), 70),
+    "windows": ((12.0, 5.9, 11.5), (0.0, 6.8, 9.0), 90),
+    "officechair": ((9.5, 5.6, 4.4), (8.4, 4.6, 2.0), 70),
+    "office": ((12.0, 5.9, 4.6), (12.0, 5.6, 0.0), 100),
+    "rug": ((6.5, 1.8, 14.0), (3.5, 0.0, 9.5), 80),
     "car2": ((15.8, 1.5, 13.6), (12.0, 0.6, 9.5), 70),
     "car3": ((12.0, 1.4, 14.5), (12.0, 0.6, 9.5), 60),
     "car4": ((12.0, 1.4, 5.3), (12.0, 0.6, 9.5), 70),

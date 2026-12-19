@@ -69,6 +69,16 @@ yy, xx = np.mgrid[0:1024, 0:1024]
 weave = 0.5 + 0.5 * np.sin(xx / 1024 * 2 * math.pi * 120) * np.sin(yy / 1024 * 2 * math.pi * 120)
 r = (0.10 + 0.08 * (n - 0.5) * 2 + 0.05 * weave)
 save(np.stack([r, r, r * 1.03], -1), "rug.jpg")
+if os.path.exists(os.path.join(SRC, "caban.jpg")):          # wool fleece (Poly Haven), charcoal
+    save(tint(load("caban.jpg"), (0.13, 0.125, 0.12), contrast=1.25), "rug.jpg")
+
+# --- window view: dusk city skyline strip cut from a Poly Haven panorama
+if os.path.exists(os.path.join(SRC, "sunset_jhbcentral.jpg")):
+    pano = Image.open(os.path.join(SRC, "sunset_jhbcentral.jpg")).convert("RGB")
+    W_, H_ = pano.size
+    strip = pano.crop((int(W_ * 0.03), int(H_ * 0.22), int(W_ * 0.97), int(H_ * 0.52))).resize((4096, 728), Image.LANCZOS)
+    strip.save(os.path.join(OUT, "skyline.jpg"), quality=92)
+
 
 # --- carbon fibre (wheel plaque backing)
 c = ((xx // 16 + yy // 16) % 2).astype(np.float32)
@@ -264,6 +274,25 @@ tube = glow.filter(ImageFilter.GaussianBlur(6))
 a = np.asarray(halo).astype(np.float32) * 0.9 + np.asarray(tube).astype(np.float32) * 0.5 + np.asarray(core).astype(np.float32)
 # hollow letters: only the outline tube glows, the letter faces stay dark
 Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(OUT, "neon37.jpg"), quality=92)
+
+# --- sim screens: a driver's-eye strip from a Poly Haven road panorama + a simple original HUD
+if os.path.exists(os.path.join(SRC, "evening_road_01.jpg")):
+    pano = Image.open(os.path.join(SRC, "evening_road_01.jpg")).convert("RGB")
+    W_, H_ = pano.size
+    im = pano.crop((int(W_ * 0.225), int(H_ * 0.40), int(W_ * 0.615), int(H_ * 0.62))).resize((3000, 600), Image.LANCZOS)
+    d = ImageDraw.Draw(im)
+    d.polygon([(0, 600), (700, 470), (2300, 470), (3000, 600)], fill=(14, 14, 16))          # dash / bonnet line
+    for k in range(15):                                                                    # rev lights
+        col = (40, 220, 60) if k < 6 else (240, 200, 20) if k < 11 else (240, 40, 30)
+        on = k < 12
+        x = 1500 - 7 * 34 + k * 34
+        d.ellipse([x, 40, x + 24, 64], fill=col if on else (40, 40, 40))
+    d.rounded_rectangle([1380, 480, 1620, 590], radius=14, fill=(8, 8, 10), outline=(80, 80, 85), width=3)
+    d.text((1500, 520), "5", font=font(70), fill=(255, 255, 255), anchor="mm")
+    d.text((1500, 572), "187 km/h", font=font(26), fill=(200, 200, 200), anchor="mm")
+    d.text((80, 60), "LAP 7/12   P3", font=font(34), fill=(255, 255, 255))
+    d.text((2920, 60), "1:42.381", font=font(34), fill=(255, 220, 80), anchor="ra")
+    im.save(os.path.join(OUT, "simscreen.jpg"), quality=92)
 
 # ---- Nano Banana wall art (assets/art/<name>.jpg) replaces the code-drawn versions when present
 def art(name, aspect, border, mat, size):

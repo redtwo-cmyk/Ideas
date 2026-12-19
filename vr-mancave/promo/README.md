@@ -3,7 +3,7 @@
 A 40 s, 1080p fly-through of the man cave, with an iRacing clip (IMG_7577.MOV, not committed) on the TV and sim screens.
 It uses the same three.js scene as `blender/roomview.html`, which is what the headset shows.
 
-Order of shots: car push-in → helmet wall → sim rig → push from the sofa to the TV → title.
+Order of shots: short teasers of the car, helmet wall and sim rig (about 2.5 s each), then about 32 s of the lounge: the walk to the sofa, the seated view, a side angle, over the sofa, and a push into the TV with the title.
 
 Build it from a scratch folder that holds `src/IMG_7577.MOV`:
 1. Extract the clip frames:

@@ -1,8 +1,19 @@
 # Man Cave – Quest app
 
-Native Quest 3 app (Meta Spatial SDK 0.15, Kotlin). A real-scale grey-box of the man cave with a
-working web browser (Android WebView) on the lounge TV, so we can find out whether Kayo plays
-on a TV inside VR before building the rest.
+Native Quest 3 app (Meta Spatial SDK 0.15, Kotlin): a walkable, light-baked motorsport man cave – warehouse,
+mezzanine office, lounge with a big web TV (Kayo, YouTube…), car #37 on a lit plinth, helmet wall, sim rig,
+trophies and original wall art. Version 1.0.
+
+## Controls
+| Control | Does |
+|---|---|
+| Left stick | Walk where you look (2 m/s) – locked while seated |
+| Right stick left/right | Smooth turn (100°/s) around your head |
+| **B** | Sit on the sofa facing the TV (locked in place, so the stick can scroll the page); **B** again stands you up |
+| **Y** | Back to the entrance |
+| **A** | Prop light level 0.5× / 1× / 1.8× / 3× |
+| Trigger | Use the TV and keyboard; grip moves the keyboard |
+| TV toolbar | ◀ ⟳ Kayo · Sign in · YouTube · Size · ⌨ · Glow ●/○ (TV light) · 3D ♪ ●/○ (sound from the TV) · address bar |
 
 ## What's in it
 - Meshy props in place: sofa, armchair, coffee table, floor lamp, speakers, wheel on the plaque, bar stools,
@@ -31,8 +42,7 @@ on a TV inside VR before building the rest.
 - **A** cycles the prop light level (0.5× / 1× / 1.8× / 3×, remembered).
 - Helmets and trophies are decimated and merged into one model each (`helmets.glb`, `trophies.glb`,
   `blender/build_room.py merge`) – 25 helmets went from 150k triangles / 25 objects to 45k / 9 draw calls.
-- You start at the entrance (south, facing north). **B** = jump to the sofa seat facing the TV,
-  **Y** = back to the entrance.
+- You start at the entrance (south, facing north). See Controls above.
 - TV on the west wall with a toolbar: Back, Reload, Kayo, Sign in, YouTube, Size (3.0 / 3.6 / 4.2 / 5.0 m, remembered), address bar.
 - TV light (v0.14): what's on the screen lights the lounge a little – a glow on the wall round the TV, the rug
   and the soffit, plus a real light on the sofa/table. Colours come from sampling the TV ~6×/s. DRM video (Kayo,
@@ -41,14 +51,17 @@ on a TV inside VR before building the rest.
 - YouTube: plays fine signed out. Google blocks *signing in* from apps with a built-in browser ("This browser
   or app may not be secure"); that's Google's policy for embedded browsers, not an http/https problem, and the
   app doesn't try to get round it. For your account (subscriptions, Premium) use the YouTube app on the Quest.
+- Sound from the TV (v1.0): the page's sound pans towards the TV as you turn and gets quieter as you walk away
+  (full volume at the sofa; plain stereo in fullscreen). DRM video (Kayo, Netflix) can't be panned by an app, so
+  it only fades with distance. **3D ♪ ●/○** on the toolbar switches it off if a site misbehaves.
 - Location permission (Kayo's Australia check) and DRM (Widevine) permission are granted to the TV.
 - In-VR keyboard: tap a text box on the TV (or the address bar) and it appears in front of you; ⌨ on the TV toolbar
   also toggles it. It shows what you've typed (passwords as dots). ⇧ shift, #+= symbols, Next ⇥ jumps to the next
   field, Enter submits, Hide ✕ puts it away. It's 0.7 m wide, sits below your line of sight, can be
   grabbed (grip) and moved, and tucks itself away when the page leaves the text box or you walk off.
 - Fullscreen: the player's fullscreen button fills the whole TV with the video; "Exit fullscreen" (top right) returns.
-- Left stick: smooth walk where you look (2 m/s). Right stick left/right: smooth turn around your head (100°/s).
-  (The SDK's snap turn / teleport is switched off.) Point and pull the trigger to use the TV.
+- Turning (v1.0 fix): the stick used to turn left or right at random, because which way is "right" was
+  re-worked out every frame from vectors 1° apart and head tilt flipped it. It's now worked out once, robustly.
 
 ## Orientation
 The SDK converts glTF into its left-handed space by mirroring X, so the room GLBs are exported pre-mirrored

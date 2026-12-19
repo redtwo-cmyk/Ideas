@@ -165,13 +165,39 @@ class MainActivity : AppSystemActivity() {
       val c = e.getComponent<Controller>()
       if (!c.isActive) continue
       val pressed = c.changedButtons and c.buttonState
-      if (pressed and ButtonBits.ButtonB != 0) goSofa()
+      if (pressed and ButtonBits.ButtonB != 0) { if (seated) standUp() else goSofa() }
       if (pressed and ButtonBits.ButtonY != 0) goEntrance()
       if (pressed and ButtonBits.ButtonA != 0) cycleLightLevel()
       held = held or c.buttonState
     }
-    smoothWalk(held)
+    if (!seated) smoothWalk(held)    // seated: the left stick can scroll the TV page without moving you
     smoothTurn(held)
+    updateTvAudio()
+  }
+
+  // ---------------------------------------------------------------- TV sound placed at the TV
+  private var lastAudioTick = 0L
+  private var lastPan = 9f; private var lastGain = 9f
+  private var tvAudioOn = true
+  /** ~8x a second: pan the page's sound towards the TV and let it fall off with distance (see TV_AUDIO_JS). */
+  private fun updateTvAudio() {
+    val now = System.nanoTime()
+    if (now - lastAudioTick < 125_000_000L) return
+    lastAudioTick = now
+    val w = web ?: return
+    val head = scene.getViewerPose()
+    val tv = p(0.16f, 1.9f, 9.5f)
+    var dx = tv.x - head.t.x; var dz = tv.z - head.t.z
+    val dist = kotlin.math.sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f)
+    dx /= dist; dz /= dist
+    val r = head.right()
+    val rl = kotlin.math.sqrt(r.x * r.x + r.z * r.z).coerceAtLeast(0.01f)
+    var pan = (((dx * r.x + dz * r.z) / rl) * 0.85f).coerceIn(-0.85f, 0.85f)
+    var gain = if (tvFullscreen) 1f else (3.2f / (dist + 1.2f)).coerceIn(0.2f, 1f)   // full volume ~2 m away (sofa)
+    if (!tvAudioOn || tvFullscreen) { pan = 0f; if (!tvAudioOn) gain = 1f }          // 3D ♪ off: plain stereo
+    if (kotlin.math.abs(pan - lastPan) < 0.03f && kotlin.math.abs(gain - lastGain) < 0.02f) return
+    lastPan = pan; lastGain = gain
+    w.evaluateJavascript("window.__mcSpatial&&window.__mcSpatial(${"%.3f".format(java.util.Locale.US, pan)},${"%.3f".format(java.util.Locale.US, gain)})", null)
   }
 
   private var viewYaw = 0f      // our record of the view rotation (we are the only ones who change it)
@@ -187,10 +213,7 @@ class MainActivity : AppSystemActivity() {
     if (buttons and ButtonBits.ButtonThumbRL != 0) dir -= 1f
     if (dir == 0f || dt == 0f) return
     val head = scene.getViewerPose()
-    val f = head.forward(); val r = head.right()
-    // which sign of rotation turns the view towards your right? (avoids relying on the SDK's handedness)
-    val probe = Quaternion(0f, 1f, 0f) * Vector3(f.x, 0f, f.z)
-    val sign = if (probe.x * r.x + probe.z * r.z > 0f) 1f else -1f
+    val sign = turnSign ?: findTurnSign(head) ?: return
     val delta = dir * sign * TURN_SPEED * dt
     // keep the head where it is: rotate the origin around it
     val o = scene.getViewOrigin()
@@ -198,6 +221,31 @@ class MainActivity : AppSystemActivity() {
     val rot = Quaternion(0f, delta, 0f) * off
     viewYaw += delta
     scene.setViewOrigin(head.t.x + rot.x, o.y, head.t.z + rot.z, viewYaw)
+  }
+
+  /**
+   * Which sign of yaw turns the view to your right. It is a property of the SDK's handedness, so it is worked out
+   * once and kept. The old per-frame test compared vectors 1 degree apart, which any head tilt or roll swamped:
+   * that made the stick turn left or right at random. Here the head's right vector is flattened and made exactly
+   * perpendicular to the flattened forward, and the probe turns a full 90 degrees.
+   */
+  private var turnSign: Float? = null
+  private fun findTurnSign(head: Pose): Float? {
+    val f = head.forward(); val r = head.right()
+    val fl = kotlin.math.sqrt(f.x * f.x + f.z * f.z)
+    if (fl < 0.3f) return null                       // looking straight up or down: try again next frame
+    val fx = f.x / fl; val fz = f.z / fl
+    val d = r.x * fx + r.z * fz
+    var rx = r.x - d * fx; var rz = r.z - d * fz      // right, flattened and perpendicular to forward
+    val rl = kotlin.math.sqrt(rx * rx + rz * rz)
+    if (rl < 0.3f) return null
+    rx /= rl; rz /= rl
+    val probe = Quaternion(0f, 90f, 0f) * Vector3(fx, 0f, fz)
+    val dot = probe.x * rx + probe.z * rz            // about +1 or -1
+    if (kotlin.math.abs(dot) < 0.5f) return null
+    turnSign = if (dot > 0f) 1f else -1f
+    android.util.Log.i("ManCave", "turn sign = $turnSign")
+    return turnSign
   }
 
   private var eastYaw = 90f
@@ -230,8 +278,11 @@ class MainActivity : AppSystemActivity() {
     // every frame, which twisted the view against your head (v0.9 bug).
     scene.setViewOrigin(nx, o.y, nz)
   }
-  private fun goSofa() { val s = p(4.3f, 0f, 9.5f); viewYaw = eastYaw; scene.setViewOrigin(s.x, 0f, s.z, eastYaw) }       // faces west (-X): same turn as a panel facing east
-  private fun goEntrance() { val s = p(12f, 0f, 16f); viewYaw = 0f; scene.setViewOrigin(s.x, 0f, s.z, 0f) }               // faces north (+Z)
+  private var seated = false
+  /** B: sit on the sofa facing the TV and stay put (sticks only turn); B again stands you up where you are. */
+  private fun goSofa() { val s = p(4.3f, 0f, 9.5f); viewYaw = eastYaw; seated = true; scene.setViewOrigin(s.x, 0f, s.z, eastYaw) }
+  private fun standUp() { seated = false }       // faces west (-X): same turn as a panel facing east
+  private fun goEntrance() { val s = p(12f, 0f, 16f); viewYaw = 0f; seated = false; scene.setViewOrigin(s.x, 0f, s.z, 0f) }               // faces north (+Z)
 
   // ---------------------------------------------------------------- the room
   // Plan coordinates (PLAN.md): x 0..24 west->east, z 0..18 north->south, metres.
@@ -557,6 +608,15 @@ class MainActivity : AppSystemActivity() {
         (b as Button).text = if (tvGlowOn) "Glow ●" else "Glow ○"
       }
     })
+    tvAudioOn = getPreferences(MODE_PRIVATE).getBoolean("tvAudio", true)
+    bar.addView(btn(if (tvAudioOn) "3D ♪ ●" else "3D ♪ ○") {}.apply {
+      setOnClickListener { b ->
+        tvAudioOn = !tvAudioOn
+        getPreferences(MODE_PRIVATE).edit().putBoolean("tvAudio", tvAudioOn).apply()
+        (b as Button).text = if (tvAudioOn) "3D ♪ ●" else "3D ♪ ○"
+        lastPan = 9f; lastGain = 9f      // push the new state on the next tick
+      }
+    })
     bar.addView(url, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
     bar.addView(btn("Go") { web.loadUrl(fix(url.text.toString())) })
 
@@ -585,6 +645,9 @@ class MainActivity : AppSystemActivity() {
           "toJSON:()=>({brands:b,mobile:false,platform:'Linux'})})});}}catch(e){}",
           setOf("*"))
     }
+    // TV sound comes from the TV: the app calls __mcSpatial(pan, gain) as you move (updateTvAudio).
+    if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT))
+      androidx.webkit.WebViewCompat.addDocumentStartJavaScript(web, TV_AUDIO_JS, setOf("*"))
     // When a text box on the page gets focus, bring the keyboard over.
     web.addJavascriptInterface(PageBridge(), "MCBridge")
     if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) {
@@ -844,6 +907,25 @@ class MainActivity : AppSystemActivity() {
     val TV_SIZES = floatArrayOf(3.0f, 3.6f, 4.2f, 5.0f)
     const val WALK_SPEED = 2.0f
     const val TURN_SPEED = 100f      // degrees per second
+    /**
+     * Same-origin / MSE (blob:) video is routed through Web Audio (element -> stereo pan -> gain) so it pans
+     * towards the TV. DRM video (Kayo, Netflix: mediaKeys set) and cross-origin files can't be routed without
+     * going silent, so they only get the distance fade via element.volume. Routing is decided once per element.
+     */
+    const val TV_AUDIO_JS = "(function(){var S={pan:0,gain:1};" +
+        "function route(v){if(v.__mc)return v.__mc;var src=v.currentSrc||'';" +
+        "var ok=!v.mediaKeys&&(src.indexOf('blob:')==0||src.indexOf(location.origin)==0);" +
+        "if(!ok||v.paused)return null;" +
+        "try{var C=window.__mcCtx||(window.__mcCtx=new (window.AudioContext||window.webkitAudioContext)());" +
+        "var n=C.createMediaElementSource(v),p=C.createStereoPanner(),g=C.createGain();" +
+        "n.connect(p);p.connect(g);g.connect(C.destination);v.__mc={p:p,g:g,C:C};}catch(e){v.__mc={fail:1};}" +
+        "return v.__mc;}" +
+        "function apply(){document.querySelectorAll('video,audio').forEach(function(v){var m=route(v);" +
+        "if(m&&!m.fail){if(m.C.state!=='running')m.C.resume();m.p.pan.value=S.pan;m.g.gain.value=S.gain;" +
+        "if(v.__mcVol!==undefined){v.volume=v.__mcVol;delete v.__mcVol;}}" +
+        "else{if(v.__mcVol===undefined)v.__mcVol=v.volume;v.volume=Math.max(0,Math.min(1,v.__mcVol*S.gain));}});}" +
+        "window.__mcSpatial=function(pan,gain){S.pan=pan;S.gain=gain;apply();};" +
+        "document.addEventListener('play',function(){setTimeout(apply,300);},true);})();"
     const val KB_W = 0.7f            // keyboard width, metres (was 1.1 m)
     val LIGHT_LEVELS = floatArrayOf(0.5f, 1f, 1.8f, 3f)   // A button cycles these
     const val KAYO = "https://kayosports.com.au/"

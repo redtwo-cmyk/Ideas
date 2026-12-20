@@ -70,8 +70,13 @@ class MainActivity : AppSystemActivity() {
   override fun registerFeatures(): List<SpatialFeature> =
       listOf(VRFeature(this, LocomotionControls.Right))   // right stick: Meta turn/teleport. Left stick: our smooth walk (onSceneTick)
 
+  // Keep the system loading screen up until the room's models have had time to load, so it never pops in.
+  private val sceneShown = java.util.concurrent.CompletableFuture<Unit>()
+  private var readyAt = 0L
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    holdSplashScreenUntil(sceneShown, 8000L)
     // Kayo checks you're in Australia: ask for location up front.
     requestPermissions(
         arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), 1)
@@ -98,16 +103,30 @@ class MainActivity : AppSystemActivity() {
                     display = DpDisplayOptions(width = 1100f, height = 550f),
                 )
               },
+          ),
+          ViewPanelRegistration(
+              R.id.welcome_panel,
+              { _, ctx -> buildWelcome(ctx) },
+              {
+                UIPanelSettings(
+                    shape = QuadShapeOptions(width = WELCOME_W, height = WELCOME_W * 0.5f),
+                    display = DpDisplayOptions(width = 1200f, height = 600f),
+                )
+              },
           ))
 
   override fun onSceneReady() {
     super.onSceneReady()
-    // The room is baked (emissive); this ambient + the lamps in buildLights() light the props to match it.
+    runCatching { spatial.setPerformanceLevel(com.meta.spatial.core.PerformanceLevel.SUSTAINED_HIGH) }
+    readyAt = System.nanoTime()
+    // Reflections and fill for the lit (glossy) models come from the room itself: room.env is a 360° render of the
+    // lit warehouse from the car's spot (blender/ibl_env.py), so the paint reflects the TV wall, LEDs and lamps.
+    scene.updateIBLEnvironment("room.env")
     scene.setLightingEnvironment(
-        ambientColor = Vector3(0.2f, 0.18f, 0.16f),
-        sunColor = Vector3(0.18f, 0.15f, 0.12f),
+        ambientColor = Vector3(0.02f, 0.02f, 0.02f),
+        sunColor = Vector3(0f, 0f, 0f),
         sunDirection = Vector3(-0.3f, -1f, 0.25f),
-        environmentIntensity = 0.22f,
+        environmentIntensity = 1.0f,
     )
     lightLevel = getPreferences(MODE_PRIVATE).getInt("lightLevel", 1).coerceIn(0, LIGHT_LEVELS.size - 1)
     // Which yaw turns a panel's front (it faces -Z by default) to face east (+X)? Work it out from the
@@ -125,6 +144,15 @@ class MainActivity : AppSystemActivity() {
     keyboardEntity = Entity.create(listOf(Panel(R.id.keyboard_panel), Visible(false),
         Grabbable(enabled = true, type = GrabbableType.FACE, minHeight = 0.4f, maxHeight = 2.2f), Transform(Pose(p(3.55f, 0.95f, 9.5f), Quaternion(0f, eastYaw, 0f)))))
     goEntrance()
+    // welcome card: just in front of the entrance, below eye level so the car stays in view; any button hides it
+    val tilt = if ((Quaternion(15f, 0f, 0f) * Vector3(0f, 0f, -1f)).y > 0f) 15f else -15f   // lean back towards your eyes
+    welcomeEntity = Entity.create(listOf(Panel(R.id.welcome_panel),
+        Transform(Pose(p(12f, 1.12f, 14.75f), Quaternion(tilt, 0f, 0f)))))
+  }
+  private var welcomeEntity: Entity? = null
+  private var welcomeShownAt = 0L
+  private fun hideWelcome() {
+    welcomeEntity?.let { it.destroy(); welcomeEntity = null }
   }
 
   // TV size: the toolbar's Size button cycles through these widths (metres). Remembered between visits.
@@ -150,9 +178,14 @@ class MainActivity : AppSystemActivity() {
 
   override fun onSceneTick() {
     super.onSceneTick()
+    if (!sceneShown.isDone && readyAt != 0L && System.nanoTime() - readyAt > 3_500_000_000L) {
+      sceneShown.complete(Unit); welcomeShownAt = System.nanoTime()
+    }
+    if (welcomeEntity != null && welcomeShownAt != 0L && System.nanoTime() - welcomeShownAt > 25_000_000_000L) hideWelcome()
     if (keyboardPending) { keyboardPending = false; applyKeyboard() }
     keyboardAutoHide()
     updateTvGlow()
+    scene.getViewerPose().t.let { val tv = p(0.16f, 1.9f, 9.5f); viewerNearTv = (it.x - tv.x) * (it.x - tv.x) + (it.z - tv.z) * (it.z - tv.z) < 81f }
     if (tvSizePending) {
       tvSizePending = false
       tvSize = (tvSize + 1) % TV_SIZES.size
@@ -165,6 +198,7 @@ class MainActivity : AppSystemActivity() {
       val c = e.getComponent<Controller>()
       if (!c.isActive) continue
       val pressed = c.changedButtons and c.buttonState
+      if (pressed != 0 && welcomeEntity != null && sceneShown.isDone) hideWelcome()
       if (pressed and ButtonBits.ButtonB != 0) { if (seated) standUp() else goSofa() }
       if (pressed and ButtonBits.ButtonY != 0) goEntrance()
       if (pressed and ButtonBits.ButtonA != 0) cycleLightLevel()
@@ -416,29 +450,21 @@ class MainActivity : AppSystemActivity() {
 
   private fun buildLights() {
     val down = Vector3(0f, -1f, 0f)
-    val wr = 1f; val wg = 0.78f; val wb = 0.52f
-    // car: theatre spots from the truss line + two raking spots (paint highlights, floor sheen)
+    // v1.3: the room and the static props carry baked light (Blender/Cycles), so real-time lamps are only for
+    // what stays glossy and lit: the Supercar, the F1 car, the helmets and the trophies. Fewer lights = steadier
+    // frame rate, and no lamp-selection popping as you walk.
+    // car: theatre spots from the truss line + one raking spot (paint highlights)
     for (x in listOf(10.3f, 12f, 13.7f)) lamp(x, 7.5f, 9.5f, 1f, 0.93f, 0.82f, 14f, 12f, down, outer = 26f, inner = 14f)
     lamp(12f, 6.5f, 14.5f, 1f, 0.92f, 0.8f, 7f, 12f, Vector3(0f, -0.9f, -0.9f), outer = 30f, inner = 18f)
-    // lounge soffit downlights
-    for (z in listOf(6.5f, 9.5f, 12.5f)) for (x in listOf(2f, 5f)) {
-      lamp(x, 3.95f, z, wr, wg, wb, 5f, 6f, down, outer = 50f, inner = 30f)
-      ceilingHalo(x, 4.0f, z)
-    }
-    lamp(4.25f, 1.55f, 11.65f, 1f, 0.75f, 0.45f, 2.2f, 4f)              // floor lamp
-    // under-mezzanine downlights (bar stools, trophies)
-    for (x in listOf(4.5f, 10.5f, 13.5f)) lamp(x, 3.75f, 2.7f, wr, wg, wb, 6f, 5f, down, outer = 60f, inner = 35f)
+    // soffit glow round the downlights (additive halos; the light itself is baked)
+    for (z in listOf(6.5f, 9.5f, 12.5f)) for (x in listOf(2f, 5f)) ceilingHalo(x, 4.0f, z)
     for (x in listOf(1.5f, 4.5f, 7.5f, 10.5f, 13.5f, 16.5f, 21f)) for (z in listOf(1.6f, 3.8f)) ceilingHalo(x, mz - 0.4f, z, 0.26f)
     for (z in listOf(6.5f, 9f)) ceilingHalo(21f, mz - 0.4f, z, 0.26f)
     for (z in listOf(12.5f, 15.5f)) for (x in listOf(20.8f, 22.8f)) ceilingHalo(x, 4.0f, z, 0.3f)
     lamp(6.15f, 1.9f, 0.6f, 1f, 0.85f, 0.65f, 3f, 2.6f)   // between the trophy cabinets
-    // F1 display (car + three helmets) + suit case + sim rig
+    // F1 display: wash on the car, pin light on the three helmet shelves
     lamp(21.6f, 3.7f, 8.0f, 1f, 0.92f, 0.8f, 11f, 5f, Vector3(0.4f, -1f, 0f), outer = 55f, inner = 30f)
-    lamp(22.4f, 2.6f, 14.5f, 1f, 0.9f, 0.75f, 2.5f, 3f, Vector3(1f, -1.2f, 0f), outer = 35f, inner = 20f)
-    lamp(22.4f, 1.4f, 12.3f, 0.5f, 0.65f, 1f, 2.5f, 4f)
-    lamp(21.8f, 3.95f, 14f, wr, wg, wb, 6f, 6f, down, outer = 60f, inner = 35f)
-    // red LED rim light near the strips, so props pick up the colour
-    lamp(0.4f, 0.3f, 13f, 1f, 0.12f, 0.06f, 1.2f, 3f)
+    lamp(23.0f, 3.6f, 8.0f, 1f, 0.92f, 0.8f, 5f, 3f, Vector3(0.45f, -1f, 0f), outer = 62f, inner = 40f)
   }
 
   // ---------------------------------------------------------------- TV light: the screen lights the lounge a little
@@ -447,6 +473,7 @@ class MainActivity : AppSystemActivity() {
   // Colour comes from sampling the TV panel ~6x a second. DRM video (Kayo etc.) can't be read - it samples as
   // black - so while protected or unreadable video plays we fake a TV-ish flicker instead.
   private var tvScreen: View? = null
+  @Volatile private var viewerNearTv = true        // updated each tick: within ~9 m of the TV wall
   @Volatile private var tvFullscreen = false
   @Volatile private var lastPlaying = 0L
   @Volatile private var lastProtected = 0L
@@ -463,11 +490,17 @@ class MainActivity : AppSystemActivity() {
     val bmp = android.graphics.Bitmap.createBitmap(24, 14, android.graphics.Bitmap.Config.ARGB_8888)
     val px = IntArray(24 * 14)
     val h = android.os.Handler(android.os.Looper.getMainLooper())
+    var interval = 200L
     val task = object : Runnable {
       override fun run() {
         val v = tvScreen
-        if (tvGlowOn && v != null && v.width > 0 && v.height > 0) {
+        // Drawing the WebView into a bitmap runs on the main (frame) thread, so only do it when it can matter:
+        // glow on, you're in the lounge, and the video isn't DRM (that reads as black; the glow fakes a flicker).
+        val near = viewerNearTv
+        val drm = System.nanoTime() - lastProtected < 3_000_000_000L   // same clock as MCBridge.media
+        if (tvGlowOn && near && !drm && v != null && v.width > 0 && v.height > 0) {
           try {
+            val t0 = System.nanoTime()
             bmp.eraseColor(Color.BLACK)
             val c = android.graphics.Canvas(bmp)
             c.scale(24f / v.width, 14f / v.height)
@@ -480,9 +513,12 @@ class MainActivity : AppSystemActivity() {
             }
             val n = px.size.toFloat()
             sampled = floatArrayOf(r / n, g / n, b / n)
+            // keep this under ~5% of the main thread: a 10 ms draw means sampling every 200 ms at most
+            val ms = (System.nanoTime() - t0) / 1_000_000L
+            interval = (ms * 20L).coerceIn(200L, 2000L)
           } catch (e: Exception) { sampled = floatArrayOf(0f, 0f, 0f) }
         }
-        h.postDelayed(this, 160)
+        h.postDelayed(this, if (near) interval else 1000L)
       }
     }
     getPreferences(MODE_PRIVATE).getBoolean("tvGlow", true).let { tvGlowOn = it }
@@ -573,9 +609,14 @@ class MainActivity : AppSystemActivity() {
       text = "✕ Exit fullscreen"; textSize = 18f; isAllCaps = false; alpha = 0.55f
       setOnClickListener { fullCallback?.onCustomViewHidden() ?: web?.evaluateJavascript("document.exitFullscreen&&document.exitFullscreen()", null) }
     }
+    // Toolbar (v1.3): dark glass bar, pill buttons, a thin racing-red line underneath.
     val bar = LinearLayout(ctx).apply {
       orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-      setBackgroundColor(Color.rgb(20, 20, 22)); setPadding(12, 8, 12, 8)
+      background = android.graphics.drawable.LayerDrawable(arrayOf(
+          android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+              intArrayOf(Color.rgb(24, 24, 28), Color.rgb(12, 12, 14))),
+          android.graphics.drawable.ColorDrawable(ACCENT))).apply { setLayerGravity(1, Gravity.BOTTOM); setLayerHeight(1, 3) }
+      setPadding(14, 10, 14, 12)
     }
     val web = WebView(ctx).also { this.web = it }
     web.setOnTouchListener { _, _ -> typeIntoUrl = false; false }
@@ -583,43 +624,58 @@ class MainActivity : AppSystemActivity() {
       showSoftInputOnFocus = false
       setOnFocusChangeListener { _, f -> if (f) { typeIntoUrl = true; keyboardShow = true; keyboardPending = true } }
       setOnClickListener { typeIntoUrl = true; keyboardShow = true; keyboardPending = true }
-      setSingleLine(); textSize = 22f; setTextColor(Color.WHITE); setHintTextColor(Color.GRAY)
-      hint = "Address"; imeOptions = EditorInfo.IME_ACTION_GO
+      setSingleLine(); textSize = 19f; setTextColor(Color.rgb(230, 230, 235)); setHintTextColor(Color.rgb(120, 120, 128))
+      hint = "Search or enter address"; imeOptions = EditorInfo.IME_ACTION_GO
+      background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 40f; setColor(Color.rgb(34, 34, 40)); setStroke(2, Color.rgb(52, 52, 60)) }
+      setPadding(26, 10, 26, 10)
       setOnEditorActionListener { v, action, ev ->
         if (action == EditorInfo.IME_ACTION_GO || ev?.keyCode == KeyEvent.KEYCODE_ENTER) { web.loadUrl(fix(v.text.toString())); true } else false
       }
     }
-    fun btn(label: String, onClick: () -> Unit) = Button(ctx).apply {
-      text = label; textSize = 20f; isAllCaps = false; setOnClickListener { onClick() }
+    val medium = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+    fun pillBg(base: Int) = android.graphics.drawable.StateListDrawable().apply {
+      fun shape(c: Int) = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 40f; setColor(c) }
+      addState(intArrayOf(android.R.attr.state_pressed), shape(ACCENT))
+      addState(intArrayOf(android.R.attr.state_hovered), shape(Color.rgb(78, 78, 88)))
+      addState(intArrayOf(), shape(base))
     }
-    bar.addView(btn("◀") { if (web.canGoBack()) web.goBack() })
-    bar.addView(btn("⟳") { web.reload() })
-    bar.addView(btn("Kayo") { web.loadUrl(KAYO) })
-    bar.addView(btn("Sign in") { web.loadUrl("https://kayosports.com.au/login") })
-    bar.addView(btn("YouTube") { web.loadUrl("https://m.youtube.com/") })
-    bar.addView(btn("Size") { tvSizePending = true })
-    bar.addView(btn("⌨") { keyboardShow = !keyboardShow; keyboardPending = true })
-    bar.addView(btn(if (tvGlowOn) "Glow ●" else "Glow ○") {}.apply {
-      setOnClickListener { b ->
-        tvGlowOn = !tvGlowOn
-        getPreferences(MODE_PRIVATE).edit().putBoolean("tvGlow", tvGlowOn).apply()
-        (b as Button).text = if (tvGlowOn) "Glow ●" else "Glow ○"
+    fun btn(label: String, base: Int = Color.rgb(40, 40, 46), onClick: () -> Unit) = Button(ctx).apply {
+      text = label; textSize = 18f; isAllCaps = false; typeface = medium; setTextColor(Color.WHITE)
+      stateListAnimator = null; minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0
+      setPadding(24, 8, 24, 8); background = pillBg(base); setOnClickListener { onClick() }
+    }
+    fun add(v: View, gap: Int = 5) = bar.addView(v, LinearLayout.LayoutParams(WRAP_CONTENT, 58).apply { setMargins(gap, 0, gap, 0) })
+    fun spacer() = bar.addView(View(ctx).apply { setBackgroundColor(Color.rgb(50, 50, 58)) }, LinearLayout.LayoutParams(2, 34).apply { setMargins(10, 0, 10, 0) })
+    // a toggle pill shows its state by colour (red = on)
+    fun toggle(label: String, key: String, def: Boolean, onChange: (Boolean) -> Unit): Button {
+      var on = getPreferences(MODE_PRIVATE).getBoolean(key, def)
+      val b = btn(label, if (on) ACCENT_DIM else Color.rgb(40, 40, 46)) {}
+      b.setOnClickListener {
+        on = !on
+        getPreferences(MODE_PRIVATE).edit().putBoolean(key, on).apply()
+        b.background = pillBg(if (on) ACCENT_DIM else Color.rgb(40, 40, 46))
+        onChange(on)
       }
-    })
+      return b
+    }
+    add(btn("‹  Back") { if (web.canGoBack()) web.goBack() })
+    add(btn("⟳") { web.reload() })
+    spacer()
+    add(btn("Kayo", Color.rgb(58, 58, 68)) { web.loadUrl(KAYO) })
+    add(btn("YouTube", Color.rgb(58, 58, 68)) { web.loadUrl("https://m.youtube.com/") })
+    add(btn("Sign in") { web.loadUrl("https://kayosports.com.au/login") })
+    spacer()
+    bar.addView(url, LinearLayout.LayoutParams(0, 58, 1f).apply { setMargins(5, 0, 5, 0) })
+    add(btn("Go", ACCENT_DIM) { web.loadUrl(fix(url.text.toString())) })
+    spacer()
+    add(btn("Size") { tvSizePending = true })
+    add(btn("⌨") { keyboardShow = !keyboardShow; keyboardPending = true })
+    add(toggle("Glow", "tvGlow", tvGlowOn) { tvGlowOn = it })
     tvAudioOn = getPreferences(MODE_PRIVATE).getBoolean("tvAudio", true)
-    bar.addView(btn(if (tvAudioOn) "3D ♪ ●" else "3D ♪ ○") {}.apply {
-      setOnClickListener { b ->
-        tvAudioOn = !tvAudioOn
-        getPreferences(MODE_PRIVATE).edit().putBoolean("tvAudio", tvAudioOn).apply()
-        (b as Button).text = if (tvAudioOn) "3D ♪ ●" else "3D ♪ ○"
-        lastPan = 9f; lastGain = 9f      // push the new state on the next tick
-      }
-    })
-    bar.addView(url, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-    bar.addView(btn("Go") { web.loadUrl(fix(url.text.toString())) })
+    add(toggle("3D ♪", "tvAudio", tvAudioOn) { tvAudioOn = it; lastPan = 9f; lastGain = 9f })   // push the new state next tick
     bar.addView(android.widget.TextView(ctx).apply {   // which build is installed
       text = "v" + (runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "?")
-      textSize = 16f; setTextColor(Color.GRAY); setPadding(12, 0, 8, 0); gravity = Gravity.CENTER_VERTICAL
+      textSize = 14f; setTextColor(Color.rgb(110, 110, 120)); setPadding(12, 0, 6, 0); gravity = Gravity.CENTER_VERTICAL
     }, LinearLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT))
 
     CookieManager.getInstance().apply { setAcceptCookie(true); setAcceptThirdPartyCookies(web, true) }
@@ -709,6 +765,37 @@ class MainActivity : AppSystemActivity() {
     screen.addView(full, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     web.loadUrl(KAYO)
     return screen
+  }
+
+  // ---------------------------------------------------------------- welcome card
+  private fun buildWelcome(ctx: Context): View {
+    val bold = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.ITALIC)
+    val medium = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+    val root = LinearLayout(ctx).apply {
+      orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(60, 44, 60, 40)
+      background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+          intArrayOf(Color.argb(242, 22, 22, 27), Color.argb(242, 10, 10, 12))).apply { cornerRadius = 44f; setStroke(2, Color.argb(90, 255, 255, 255)) }
+    }
+    fun tv(t: String, size: Float, col: Int, tf: android.graphics.Typeface = medium, ls: Float = 0f) = android.widget.TextView(ctx).apply {
+      text = t; textSize = size; setTextColor(col); typeface = tf; letterSpacing = ls; gravity = Gravity.CENTER
+    }
+    root.addView(tv("MAN CAVE", 64f, Color.WHITE, bold, 0.04f))
+    root.addView(View(ctx).apply { setBackgroundColor(ACCENT) }, LinearLayout.LayoutParams(220, 6).apply { setMargins(0, 6, 0, 14) })
+    root.addView(tv("SUPERCARS  ·  FORMULA 1", 22f, Color.rgb(200, 200, 208), medium, 0.3f))
+    val grid = android.widget.GridLayout(ctx).apply { columnCount = 2; setPadding(0, 34, 0, 26) }
+    for ((k, v) in listOf("Left stick" to "Walk", "Right stick" to "Turn", "B" to "Sit on the sofa / stand up",
+        "Y" to "Back to the entrance", "A" to "Lighting level", "Trigger" to "Use the TV and keyboard")) {
+      grid.addView(tv(k, 22f, Color.WHITE, medium).apply {
+        gravity = Gravity.END
+        background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 30f; setColor(Color.rgb(44, 44, 52)) }
+        setPadding(22, 6, 22, 6)
+      }, android.widget.GridLayout.LayoutParams().apply { setMargins(0, 6, 22, 6); setGravity(Gravity.END) })
+      grid.addView(tv(v, 22f, Color.rgb(205, 205, 212)).apply { gravity = Gravity.START },
+          android.widget.GridLayout.LayoutParams().apply { setMargins(0, 6, 0, 6); setGravity(Gravity.START or Gravity.CENTER_VERTICAL) })
+    }
+    root.addView(grid)
+    root.addView(tv("Press any button to start", 18f, Color.rgb(140, 140, 150)))
+    return root
   }
 
   // ---------------------------------------------------------------- in-VR keyboard
@@ -928,8 +1015,11 @@ class MainActivity : AppSystemActivity() {
         "else{if(v.__mcVol===undefined)v.__mcVol=v.volume;v.volume=Math.max(0,Math.min(1,v.__mcVol*S.gain));}});}" +
         "window.__mcSpatial=function(pan,gain){S.pan=pan;S.gain=gain;apply();};" +
         "document.addEventListener('play',function(){setTimeout(apply,300);},true);})();"
+    const val WELCOME_W = 0.9f       // welcome card width, metres
     const val KB_W = 0.7f            // keyboard width, metres (was 1.1 m)
     val LIGHT_LEVELS = floatArrayOf(0.5f, 1f, 1.8f, 3f)   // A button cycles these
     const val KAYO = "https://kayosports.com.au/"
+    val ACCENT = Color.rgb(225, 6, 0)          // racing red: pressed buttons, the bar's underline
+    val ACCENT_DIM = Color.rgb(150, 18, 14)    // toggles that are on, Go
   }
 }

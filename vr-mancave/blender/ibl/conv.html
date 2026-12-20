@@ -1,0 +1,15 @@
+<!doctype html><html><body><canvas id="c" width="64" height="64"></canvas>
+<script src="node_modules/babylonjs/babylon.js"></script>
+<script>
+window.convert = async function (hdrUrl, size) {
+  const engine = new BABYLON.Engine(document.getElementById('c'), false, {preserveDrawingBuffer: true});
+  const scene = new BABYLON.Scene(engine);
+  const tex = new BABYLON.HDRCubeTexture(hdrUrl, scene, size, false, true, false, true);   // gammaSpace false, prefilterOnLoad true
+  await new Promise((res, rej) => { tex.onLoadObservable.addOnce(res); setTimeout(() => rej('timeout'), 240000); });
+  await new Promise(r => setTimeout(r, 500));
+  const buf = await BABYLON.EnvironmentTextureTools.CreateEnvTextureAsync(tex, {imageType: 'image/png'});
+  const b = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+</script></body></html>

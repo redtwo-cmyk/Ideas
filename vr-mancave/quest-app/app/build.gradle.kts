@@ -2,10 +2,10 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
   namespace = "com.redtwo.mancave"
   compileSdk = 34
-  defaultConfig { applicationId = "com.redtwo.mancave"; minSdk = 29; targetSdk = 32; versionCode = 121; versionName = "1.2.1" }
+  defaultConfig { applicationId = "com.redtwo.mancave"; minSdk = 29; targetSdk = 32; versionCode = 130; versionName = "1.3" }
   buildTypes { getByName("debug") { isMinifyEnabled = false } }
   compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-  kotlinOptions { jvmTarget = "17" }
+  kotlinOptions { jvmTarget = "17"; freeCompilerArgs += listOf("-opt-in=com.meta.spatial.core.SpatialSDKExperimentalAPI") }
   packaging { jniLibs { useLegacyPackaging = true } }
 }
 dependencies {

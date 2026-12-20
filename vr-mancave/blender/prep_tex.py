@@ -316,3 +316,33 @@ for i in range(3):
 for i in (0, 2, 3):
     art(f"bigprint{i}", 1.6, 30, 0, 1600)       # south wall, 2.4 x 1.5 m
 print("ok", sorted(os.listdir(OUT)))
+
+# ---- v1.3 helmet shelves: engraved black-anodised plaques (name, years, titles)
+from PIL import ImageDraw, ImageFont
+PLAQUES = [("AYRTON SENNA", "McLAREN · WORLD CHAMPION 1988 · 1990 · 1991", "plaque0"),
+           ("MICHAEL SCHUMACHER", "FERRARI · 7× WORLD CHAMPION", "plaque1"),
+           ("MAX VERSTAPPEN", "RED BULL RACING · WORLD CHAMPION", "plaque2")]
+for title, sub, nm in PLAQUES:
+    w, h = 1200, 240
+    rng = np.random.default_rng(7)
+    a = 0.055 + 0.012 * rng.standard_normal((h, w)).astype(np.float32)   # brushed: streaks along x
+    a = np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(0)).resize((w, h)))
+    a = np.array(Image.fromarray(a).resize((w // 40, h), Image.BILINEAR).resize((w, h), Image.BICUBIC))
+    im = Image.fromarray(a).convert("RGB")
+    d = ImageDraw.Draw(im)
+    gold = (206, 168, 98)
+    d.rectangle([10, 10, w - 11, h - 11], outline=(90, 74, 46), width=3)
+    f1 = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf", 86)
+    f2 = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Medium.otf", 36 if len(sub) > 34 else 40)
+    def ctext(y, s, f, col, spacing=0.0):
+        # letter-spaced centred text
+        widths = [d.textlength(c, font=f) for c in s]
+        tw = sum(widths) + spacing * (len(s) - 1)
+        x = (w - tw) / 2
+        for c, cw in zip(s, widths):
+            d.text((x, y), c, font=f, fill=col)
+            x += cw + spacing
+    ctext(32, title, f1, gold, 10 if len(title) < 16 else 4)
+    ctext(150, sub, f2, (170, 170, 172), 6)
+    im.save(os.path.join(OUT, nm + ".jpg"), quality=94)
+print("plaques ok")

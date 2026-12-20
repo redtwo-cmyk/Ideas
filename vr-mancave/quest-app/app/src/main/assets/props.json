@@ -382,7 +382,7 @@
    "name": "helmet-senna",
    "x": 23.7,
    "z": 6.6,
-   "floorY": 2.27,
+   "floorY": 2.202,
    "height": 0.36,
    "face": "west"
   },
@@ -390,7 +390,7 @@
    "name": "helmet-schumacher",
    "x": 23.7,
    "z": 8.0,
-   "floorY": 2.27,
+   "floorY": 2.202,
    "height": 0.36,
    "face": "west"
   },
@@ -398,7 +398,7 @@
    "name": "helmet-max",
    "x": 23.7,
    "z": 9.4,
-   "floorY": 2.27,
+   "floorY": 2.202,
    "height": 0.36,
    "face": "west"
   }

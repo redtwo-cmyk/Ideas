@@ -16,7 +16,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TEX = os.path.join(HERE, "tex", "out")
 APP = os.path.join(HERE, "..", "quest-app", "app", "src", "main", "assets")
 W, D, H, MZ = 24.0, 18.0, 9.0, 4.2
-HELMET_CELLS = (6.6, 8.0, 9.4)   # z of the three helmet cells on the east wall
+HELMET_CELLS = (6.6, 8.0, 9.4)   # z of the three helmet shelves on the east wall
+SHELF_Y = 2.2                     # top of the helmet shelves
 EXPOSURE = float(os.environ.get("EXPOSURE", "1.5"))
 
 # lightmap atlas per group: (size px)
@@ -63,6 +64,8 @@ M("red", emit=(1.0, 0.05, 0.02), strength=3.5)
 M("warmled", emit=(1.0, 0.78, 0.55), strength=10.0)
 M("downlight", emit=(1.0, 0.85, 0.65), strength=30.0)
 M("cellback", emit=(1.0, 0.86, 0.68), strength=2.2)
+for n in ["plaque0", "plaque1", "plaque2"]:
+    M(n, n + ".jpg", image=True)
 M("shelfled", emit=(1.0, 0.82, 0.6), strength=6.0)
 M("screenglow", emit=(0.55, 0.7, 0.95), strength=2.0)
 for n in ["poster0", "poster1", "poster2", "poster3", "track0", "track1", "track2", "track3", "print0", "print1", "print2", "flag"]:
@@ -307,7 +310,7 @@ def extras():
     box("fit", 0.3, 3.72, 0.85, 4.5, 3.76, 0.89, "black")
     for x in (0.75, 1.75, 2.75, 3.75):
         box("fit", x - 0.04, 3.6, 0.83, x + 0.04, 3.72, 0.93, "black")
-        disc("fit", x, 3.598, 0.88, 0.03, "downlight", n=8)
+        disc("fit", x, 3.592, 0.88, 0.03, "downlight", n=8)
         SPOTS.append(((x, 3.58, 0.86), (0, -2.0, -0.86), 55, 34, 0.7, (1.0, 0.88, 0.72), 0.03))   # aimed at the posters; the maps above get the soft edge
     # ---- kitchen: pendants over the island, fridge, sink + tap, coffee machine, bottles on the shelf
     for x in (10.6, 11.75, 12.9):
@@ -338,7 +341,7 @@ def extras():
             x += 0.25
     # ---- neon "37" on the north slats east of the kitchen (black acrylic backing)
     box("fit", 16.2, 1.55, 0, 18.8, 2.95, 0.03, "black", skip=("-z",))
-    box("fit", 16.25, 1.6, 0.03, 18.75, 2.9, 0.032, "neon37", fit="+z", skip=("-z",))
+    box("fit", 16.25, 1.6, 0.03, 18.75, 2.9, 0.04, "neon37", fit="+z", skip=("-z",))
     POINTS.append(((17.5, 2.25, 0.35), 18, (1.0, 0.12, 0.06), 0.4))
     # ---- big framed prints on the south wall with picture lights
     for i, x0 in enumerate((2.2, 5.8, 15.6, 19.4)):
@@ -361,7 +364,7 @@ def extras():
     box("fit", 22.9, 0.95, 11.6, 23.0, 1.0, 13.0, "black")
     # ---- lounge: soundbar under the TV, books on the coffee table, a timber side table
     box("fit", 0.2, 0.55, 8.95, 0.45, 0.585, 10.05, "black", skip=("-y",))
-    box("fit", 0.45, 0.556, 9.0, 0.451, 0.58, 10.0, "carbon")
+    box("fit", 0.45, 0.556, 9.0, 0.458, 0.58, 10.0, "carbon", skip=("-x",))
     for k, (m, h) in enumerate((("redbook", 0.04), ("black", 0.035), ("beige", 0.03))):
         y0 = 0.42 + sum(hh for _, hh in (("", 0.04), ("", 0.035), ("", 0.03))[:k])
         box("fit", 2.45 + k * 0.02, y0, 9.75 - k * 0.03, 2.75 + k * 0.02, y0 + h, 9.98 - k * 0.03, m, skip=("-y",))
@@ -369,7 +372,7 @@ def extras():
     disc("fit", 4.45, 0.5, 7.85, 0.22, "timber", n=16, down=False)
     # ---- office: monitor glow, desk lamps
     for x in [2.5, 7.5, 14.5, 20.0]:
-        box("mezz", x + 0.63, MZ + 0.89, 1.18, x + 1.17, MZ + 1.09, 1.182, "monitor", skip=("-z",))
+        box("mezz", x + 0.63, MZ + 0.89, 1.18, x + 1.17, MZ + 1.09, 1.19, "monitor", skip=("-z",))
         beam("mezz", (x + 1.55, MZ + 0.76, 1.15), (x + 1.55, MZ + 1.2, 1.25), 0.02, "black")
         beam("mezz", (x + 1.55, MZ + 1.2, 1.25), (x + 1.45, MZ + 1.25, 1.5), 0.02, "black")
         frustum("mezz", x + 1.45, 1.5, MZ + 1.27, MZ + 1.17, 0.03, 0.07, "black", cap="pendant")
@@ -402,7 +405,7 @@ DL = float(os.environ.get("DL", "4.5"))   # downlight power multiplier (tuning)
 
 
 def downlight(g, x, y, z, watts=60, cone=95, color=WARM, r=0.075):
-    disc(g, x, y - 0.002, z, r, "downlight")
+    disc(g, x, y - 0.008, z, r, "downlight")
     SPOTS.append(((x, y - 0.03, z), (0, -1, 0), watts * DL, min(cone, 75), 0.5, color, r))
 
 
@@ -445,7 +448,7 @@ def build():
             zz = z0 + k * 0.5
             box("walls", -0.2, 5.2, zz - 0.02, -0.15, 8.4, zz + 0.02, "steel", skip=("-x",))
         for yy in [6.0, 6.8, 7.6]:   # transoms
-            box("walls", -0.2, yy - 0.02, z0, -0.15, yy + 0.02, z0 + 3.0, "steel", skip=("-x",))
+            box("walls", -0.2, yy - 0.02, z0, -0.16, yy + 0.02, z0 + 3.0, "steel", skip=("-x",))
         box("walls", -0.2, 5.2, z0 - 0.05, 0.02, 8.4, z0, "steel", skip=("-x",))
         box("walls", -0.2, 5.2, z0 + 3.0, 0.02, 8.4, z0 + 3.05, "steel", skip=("-x",))
         prev = z0 + 3.0
@@ -501,8 +504,8 @@ def build():
         box("mezz", cx - 0.15, MZ + 1.1, cz - 0.15, cx + 0.15, H - 1.3, cz + 0.15, "steel", skip=("-y",))
 
     # ---- mezzanine: slab with black fascia, timber-board soffit, downlights, red LED under the edge
-    box("mezz", 0, MZ - 0.4, 0, 24, MZ - 0.38, 5, "boards", skip=("+y", "-x", "+x", "-z", "+z"))
-    box("mezz", 19, MZ - 0.4, 5, 24, MZ - 0.38, 11, "boards", skip=("+y", "-x", "+x", "-z", "+z"))
+    box("mezz", 0, MZ - 0.4, 0, 24, MZ - 0.38, 4.95, "boards", skip=("+y", "-x", "+x", "-z", "+z"))
+    box("mezz", 19.05, MZ - 0.4, 5.05, 24, MZ - 0.38, 10.95, "boards", skip=("+y", "-x", "+x", "-z", "+z"))
     box("mezz", 0, MZ - 0.4, 4.95, 19.05, MZ, 5.05, "black", skip=("-z",))
     box("mezz", 18.95, MZ - 0.4, 5.05, 19.05, MZ, 11.05, "black", skip=("+x",))
     box("mezz", 19.05, MZ - 0.4, 10.95, 24, MZ, 11.05, "black", skip=("-z",))
@@ -591,10 +594,10 @@ def build():
 
     # ---- lounge furniture-built: media unit, rug, wheel plaque
     box("fit", 0, 0, 8.2, 0.55, 0.55, 10.8, "cabinet", skip=("-x", "-y"))
-    box("fit", 0.55, 0.2, 8.4, 0.552, 0.4, 10.6, "black", skip=("-x",))
+    box("fit", 0.55, 0.2, 8.4, 0.558, 0.4, 10.6, "black", skip=("-x",))
     box("fit", 1.4, 0, 6.8, 6.6, 0.012, 12.2, "rug", skip=("-y",))
     for (a0, b0, a1, b1) in ((1.62, 7.02, 6.38, 7.045), (1.62, 11.955, 6.38, 11.98), (1.62, 7.045, 1.645, 11.955), (6.355, 7.045, 6.38, 11.955)):
-        box("fit", a0, 0.012, b0, a1, 0.0135, b1, "taupe", skip=("-y",))   # inset border line
+        box("fit", a0, 0.012, b0, a1, 0.02, b1, "taupe", skip=("-y",))   # inset border line
     box("fit", 0.0, 1.55, 12.55, 0.02, 2.55, 13.85, "warmled", skip=("-x",))   # backlight bleed
     box("fit", 0.02, 1.6, 12.6, 0.07, 2.5, 13.8, "carbon", skip=("-x",))
     box("fit", 0.07, 1.68, 13.05, 0.075, 1.78, 13.35, "brass", skip=("-x",))
@@ -625,21 +628,25 @@ def build():
     # ---- plinth: floating black base with warm LED underside, inset light line on top
     box("fit", 8.85, 0.05, 7.85, 15.15, 0.25, 11.15, "black", skip=("-y",))
     box("fit", 9.0, 0, 8.0, 15.0, 0.05, 11.0, "warmled", skip=("-y", "+y"))
-    box("fit", 9.15, 0.25, 8.15, 14.85, 0.253, 8.19, "warmled", skip=("-y",))
-    box("fit", 9.15, 0.25, 10.81, 14.85, 0.253, 10.85, "warmled", skip=("-y",))
-    box("fit", 9.15, 0.25, 8.19, 9.19, 0.253, 10.81, "warmled", skip=("-y",))
-    box("fit", 14.81, 0.25, 8.19, 14.85, 0.253, 10.81, "warmled", skip=("-y",))
+    box("fit", 9.15, 0.25, 8.15, 14.85, 0.258, 8.19, "warmled", skip=("-y",))
+    box("fit", 9.15, 0.25, 10.81, 14.85, 0.258, 10.85, "warmled", skip=("-y",))
+    box("fit", 9.15, 0.25, 8.19, 9.19, 0.258, 10.81, "warmled", skip=("-y",))
+    box("fit", 14.81, 0.25, 8.19, 14.85, 0.258, 10.81, "warmled", skip=("-y",))
     # ---- F1 display (v1.1): black feature panel with red LED edges, three lit hex cells (Senna, Schumacher,
     # Max) above a floating plinth carrying the F1 car along the east wall
     box("fit", 23.94, 0, 5.4, 24.0, 3.78, 10.6, "black", skip=("+x",))
     for z0 in (5.38, 10.58):
         box("fit", 23.88, 0.0, z0, 23.94, 3.78, z0 + 0.04, "red", skip=("+x",))
-    for zc in HELMET_CELLS:
-        hexcell("fit", zc, 2.45, 23.5, 23.94, 0.36, "beige", "cellback")
+    # v1.3: three floating black shelves (no enclosed cells: nothing coplanar to z-fight), warm LED underside,
+    # engraved plaque on each front edge. Helmets stand on top at y = SHELF_Y.
+    for i, zc in enumerate(HELMET_CELLS):
+        box("fit", 23.42, SHELF_Y - 0.09, zc - 0.32, 23.94, SHELF_Y, zc + 0.32, "black", skip=("+x",))
+        box("fit", 23.5, SHELF_Y - 0.098, zc - 0.27, 23.9, SHELF_Y - 0.094, zc + 0.27, "shelfled", skip=("+y",))
+        box("fit", 23.405, SHELF_Y - 0.082, zc - 0.19, 23.415, SHELF_Y - 0.008, zc + 0.19, f"plaque{i}", fit="-x", skip=("+x",))
     box("fit", 21.0, 0.03, 5.6, 23.6, 0.15, 10.4, "black", skip=("-y",))
     box("fit", 21.1, 0, 5.7, 23.5, 0.03, 10.3, "warmled", skip=("-y", "+y"))
     for (a0, b0, a1, b1) in ((21.15, 5.75, 23.45, 5.79), (21.15, 10.21, 23.45, 10.25), (21.15, 5.79, 21.19, 10.21), (23.41, 5.79, 23.45, 10.21)):
-        box("fit", a0, 0.15, b0, a1, 0.153, b1, "warmled", skip=("-y",))
+        box("fit", a0, 0.15, b0, a1, 0.158, b1, "warmled", skip=("-y",))
     # ---- race suit case base + lit cap (moved beside the sim rig)
     box("fit", 22.6, 0, 14.1, 23.4, 0.15, 14.9, "black", skip=("-y",))
     box("fit", 22.6, 2.2, 14.1, 23.4, 2.32, 14.9, "black")
@@ -767,6 +774,8 @@ def car_and_feature_lights():
     SPOTS.append(((21.0, 3.7, 8.0), (1, -0.35, 0), 160, 75, 0.6, (1.0, 0.88, 0.7), 0.1))   # wash on the F1 panel
     for z in (6.6, 9.4):
         SPOTS.append(((22.3, 3.74, z), (0, -1, 0), 220, 40, 0.5, (1.0, 0.93, 0.82), 0.05))   # pin spots on the F1 car
+    for z in HELMET_CELLS:   # tight pin spot onto each helmet shelf
+        SPOTS.append(((23.2, 3.7, z), (0.3, -1, 0), 70, 26, 0.6, (1.0, 0.92, 0.8), 0.03))
     SPOTS.append(((22.4, 2.15, 14.5), (0.3, -1, 0), 40, 60, 0.6, (1.0, 0.9, 0.75), 0.05))
     POINTS.append(((22.6, 1.4, 12.3), 25, (0.55, 0.7, 1.0), 0.6))
     POINTS.append(((4.25, 1.55, 11.65), 35, (1.0, 0.72, 0.45), 0.2))
@@ -1087,8 +1096,56 @@ def export():
     objs["mirror"] = mirror
     for g, ob in objs.items():
         export_obj(ob, os.path.join(out_dir, f"room-{g}.glb"), mirror_x=True)
+    unlit_all()
     export_glass(out_dir)
     export_car_mirror(out_dir)
+
+
+def make_unlit(path, keep_alpha=True, dim=1.0):
+    """Rewrite a GLB so every emissive-driven ("baked") material is KHR_materials_unlit: the baked texture becomes
+    the base colour and the renderer skips all lighting maths for it (cheaper, and no light-selection popping)."""
+    import struct
+    d = open(path, "rb").read()
+    jl = struct.unpack("<I", d[12:16])[0]
+    j = json.loads(d[20:20 + jl])
+    rest = d[20 + jl:]
+    changed = 0
+    for m in j.get("materials", []):
+        if "emissiveTexture" not in m:
+            continue
+        pbr = m.setdefault("pbrMetallicRoughness", {})
+        pbr["baseColorTexture"] = m.pop("emissiveTexture")
+        ef = m.pop("emissiveFactor", [1, 1, 1])
+        k = m.get("extensions", {}).pop("KHR_materials_emissive_strength", {}).get("emissiveStrength", 1.0)
+        a = pbr.get("baseColorFactor", [1, 1, 1, 1])[3] if keep_alpha else 1.0
+        pbr["baseColorFactor"] = [min(1.0, ef[0] * k * dim), min(1.0, ef[1] * k * dim), min(1.0, ef[2] * k * dim), a]
+        pbr.pop("metallicRoughnessTexture", None)
+        pbr["metallicFactor"] = 0.0; pbr["roughnessFactor"] = 1.0
+        m.pop("normalTexture", None); m.pop("occlusionTexture", None)
+        m.setdefault("extensions", {})["KHR_materials_unlit"] = {}
+        if not m["extensions"].get("KHR_materials_emissive_strength", True):
+            m["extensions"].pop("KHR_materials_emissive_strength", None)
+        changed += 1
+    if not changed:
+        return 0
+    used = set(j.get("extensionsUsed", [])) | {"KHR_materials_unlit"}
+    still = any("KHR_materials_emissive_strength" in m.get("extensions", {}) for m in j["materials"])
+    if not still:
+        used.discard("KHR_materials_emissive_strength")
+    j["extensionsUsed"] = sorted(used)
+    js = json.dumps(j, separators=(",", ":")).encode()
+    js += b" " * ((4 - len(js) % 4) % 4)
+    out = d[:12] + struct.pack("<I", len(js)) + b"JSON" + js + rest
+    out = out[:8] + struct.pack("<I", len(out)) + out[12:]
+    open(path, "wb").write(out)
+    print("unlit", os.path.basename(path), changed, flush=True)
+    return changed
+
+
+def unlit_all():
+    out_dir = os.path.join(APP, "models")
+    for g in ["mirror", "floor", "walls", "mezz", "fit", "roof"]:
+        make_unlit(os.path.join(out_dir, f"room-{g}.glb"))
 
 
 def export_glass(out_dir):
@@ -1140,8 +1197,17 @@ def export_car_mirror(out_dir):
     ob.parent = None
     ob.scale.z *= -1   # Blender Z = glTF Y (up)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    bpy.ops.export_scene.gltf(filepath=os.path.join(out_dir, "car-mirror.glb"), export_format="GLB", use_selection=True,
+    # the reflection is seen dimmed through the glossy floor: a quarter of the triangles and a 1k texture are plenty
+    dec = ob.modifiers.new("dec", "DECIMATE")
+    dec.ratio = 0.3
+    bpy.ops.object.modifier_apply(modifier=dec.name)
+    for im in bpy.data.images:
+        if im.size[0] > 1024:
+            im.scale(1024, 1024 * im.size[1] // im.size[0])
+    path = os.path.join(out_dir, "car-mirror.glb")
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True,
                               export_image_format="JPEG", export_jpeg_quality=85, export_yup=True)
+    make_unlit(path)
     print("exported car-mirror", flush=True)
 
 
@@ -1177,6 +1243,8 @@ if __name__ == "__main__":
         export()
     elif cmd == "carmirror":
         export_car_mirror(os.path.join(APP, "models"))
+    elif cmd == "unlit":
+        unlit_all()
     elif cmd == "glass":
         export_glass(os.path.join(APP, "models"))
     elif cmd == "merge":

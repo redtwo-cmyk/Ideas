@@ -1175,6 +1175,8 @@ if __name__ == "__main__":
         bake(args[1:] or list(GROUPS), samples=int(os.environ.get("SAMPLES", "256")))
     elif cmd == "export":
         export()
+    elif cmd == "carmirror":
+        export_car_mirror(os.path.join(APP, "models"))
     elif cmd == "glass":
         export_glass(os.path.join(APP, "models"))
     elif cmd == "merge":

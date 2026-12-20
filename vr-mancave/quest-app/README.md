@@ -28,6 +28,10 @@ lookalikes). That's fine for a private headset; don't publish the APK or share f
   Meshy paints the far side of a car as a mirror image, so `../blender/car/fix_sides.py` repaints it from the good
   side and flips each text box in place so the lettering reads forwards on both sides. The race suit case moved
   beside the sim rig, and the neon now reads "97". The 25-helmet honeycomb is gone.
+- v1.2 clean-up: Meshy's normal maps faked bumps along every livery line, and its metallic/roughness maps made
+  the paint blotchy, so `../blender/car/clean_model.py` drops both. It gives cars even, satin paint, smooths
+  the lumpy window glass into a separate glossy material (keeping the window stickers sharp), and decimates
+  the F1 car to 26k triangles. Lighter on the GPU too, with real-time lamps cut from about 30 to 21 for frame rate.
 - The building (v0.11) is modelled, lit and light-baked in Blender (`../blender/build_room.py`, run with the
   `bpy` module): timber slat walls, dark lounge feature wall, steel-framed windows, trusses, mezzanine with
   timber-board soffit, office upstairs, steel stairs, kitchenette, honeycomb helmet wall, plinth and sim

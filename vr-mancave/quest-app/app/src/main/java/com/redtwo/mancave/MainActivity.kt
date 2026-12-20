@@ -419,8 +419,7 @@ class MainActivity : AppSystemActivity() {
     val wr = 1f; val wg = 0.78f; val wb = 0.52f
     // car: theatre spots from the truss line + two raking spots (paint highlights, floor sheen)
     for (x in listOf(10.3f, 12f, 13.7f)) lamp(x, 7.5f, 9.5f, 1f, 0.93f, 0.82f, 14f, 12f, down, outer = 26f, inner = 14f)
-    lamp(12f, 6.5f, 14.5f, 1f, 0.92f, 0.8f, 6f, 12f, Vector3(0f, -0.9f, -0.9f), outer = 30f, inner = 18f)
-    lamp(12f, 6.5f, 4.8f, 1f, 0.92f, 0.8f, 4f, 12f, Vector3(0f, -0.9f, 0.8f), outer = 30f, inner = 18f)
+    lamp(12f, 6.5f, 14.5f, 1f, 0.92f, 0.8f, 7f, 12f, Vector3(0f, -0.9f, -0.9f), outer = 30f, inner = 18f)
     // lounge soffit downlights
     for (z in listOf(6.5f, 9.5f, 12.5f)) for (x in listOf(2f, 5f)) {
       lamp(x, 3.95f, z, wr, wg, wb, 5f, 6f, down, outer = 50f, inner = 30f)
@@ -428,20 +427,18 @@ class MainActivity : AppSystemActivity() {
     }
     lamp(4.25f, 1.55f, 11.65f, 1f, 0.75f, 0.45f, 2.2f, 4f)              // floor lamp
     // under-mezzanine downlights (bar stools, trophies)
-    for (x in listOf(4.5f, 10.5f, 13.5f)) for (z in listOf(1.6f, 3.8f)) lamp(x, 3.75f, z, wr, wg, wb, 4f, 5f, down, outer = 48f, inner = 28f)
+    for (x in listOf(4.5f, 10.5f, 13.5f)) lamp(x, 3.75f, 2.7f, wr, wg, wb, 6f, 5f, down, outer = 60f, inner = 35f)
     for (x in listOf(1.5f, 4.5f, 7.5f, 10.5f, 13.5f, 16.5f, 21f)) for (z in listOf(1.6f, 3.8f)) ceilingHalo(x, mz - 0.4f, z, 0.26f)
     for (z in listOf(6.5f, 9f)) ceilingHalo(21f, mz - 0.4f, z, 0.26f)
     for (z in listOf(12.5f, 15.5f)) for (x in listOf(20.8f, 22.8f)) ceilingHalo(x, 4.0f, z, 0.3f)
-    for (x in listOf(5.4f, 6.9f)) lamp(x, 1.9f, 0.5f, 1f, 0.85f, 0.65f, 2.2f, 2.2f)   // inside each cabinet
+    lamp(6.15f, 1.9f, 0.6f, 1f, 0.85f, 0.65f, 3f, 2.6f)   // between the trophy cabinets
     // F1 display (car + three helmets) + suit case + sim rig
-    for (z in listOf(6.6f, 9.4f)) lamp(22.3f, 3.7f, z, 1f, 0.93f, 0.82f, 9f, 6f, down, outer = 34f, inner = 20f)
-    lamp(21.0f, 3.6f, 8.0f, 1f, 0.88f, 0.7f, 5f, 6f, Vector3(2.4f, -0.8f, 0f), outer = 42f, inner = 26f)
+    lamp(21.6f, 3.7f, 8.0f, 1f, 0.92f, 0.8f, 11f, 5f, Vector3(0.4f, -1f, 0f), outer = 55f, inner = 30f)
     lamp(22.4f, 2.6f, 14.5f, 1f, 0.9f, 0.75f, 2.5f, 3f, Vector3(1f, -1.2f, 0f), outer = 35f, inner = 20f)
     lamp(22.4f, 1.4f, 12.3f, 0.5f, 0.65f, 1f, 2.5f, 4f)
-    for (z in listOf(12.5f, 15.5f)) lamp(21.8f, 3.95f, z, wr, wg, wb, 4f, 6f, down, outer = 50f, inner = 30f)
+    lamp(21.8f, 3.95f, 14f, wr, wg, wb, 6f, 6f, down, outer = 60f, inner = 35f)
     // red LED rim light near the strips, so props pick up the colour
     lamp(0.4f, 0.3f, 13f, 1f, 0.12f, 0.06f, 1.2f, 3f)
-    lamp(23.6f, 0.3f, 14f, 1f, 0.12f, 0.06f, 1.2f, 3f)
   }
 
   // ---------------------------------------------------------------- TV light: the screen lights the lounge a little

@@ -92,7 +92,7 @@ bl/bin/python build_room.py glass                                      # glass.g
    Developer mode). Needs a free Meta developer account.
 2. On your Mac, install **Meta Quest Developer Hub** (MQDH), connect the headset by USB-C, accept
    the "Allow USB debugging" prompt in the headset.
-3. Drag the APK (sent in chat; not kept in git any more, too big) onto the device in MQDH (or `adb install -r mancave.apk`). To build it yourself see below; it lands in `app/build/outputs/apk/debug/`.
+3. Drag the APK (sent in chat; not kept in git any more, too big) onto the device in MQDH (or `adb install -r mancave-vX.Y.apk`). The installed version shows at the right end of the TV toolbar. To build it yourself see below; it lands in `app/build/outputs/apk/debug/`.
 4. In the headset: Library → filter **Unknown sources** → "Man Cave".
 5. Allow location when asked.
 

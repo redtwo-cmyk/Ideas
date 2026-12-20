@@ -617,6 +617,10 @@ class MainActivity : AppSystemActivity() {
     })
     bar.addView(url, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
     bar.addView(btn("Go") { web.loadUrl(fix(url.text.toString())) })
+    bar.addView(android.widget.TextView(ctx).apply {   // which build is installed
+      text = "v" + (runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "?")
+      textSize = 16f; setTextColor(Color.GRAY); setPadding(12, 0, 8, 0); gravity = Gravity.CENTER_VERTICAL
+    }, LinearLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT))
 
     CookieManager.getInstance().apply { setAcceptCookie(true); setAcceptThirdPartyCookies(web, true) }
     web.settings.apply {

@@ -2,7 +2,7 @@
 
 Native Quest 3 app (Meta Spatial SDK 0.15, Kotlin): a walkable, light-baked Supercars and F1 man cave – warehouse,
 mezzanine office, lounge with a big web TV (Kayo, YouTube…), the Red Bull Ampol #97 Supercar on a lit plinth, a
-Red Bull F1 car under Senna, Schumacher and Verstappen helmets, sim rig, trophies and official-style posters. Version 1.3.
+Red Bull F1 car under Senna, Schumacher and Verstappen helmets, sim rig, trophies and official-style posters. Version 1.3.1.
 
 **Personal build only.** Since v1.1 it uses real team liveries, sponsor logos and official-style posters (AI-made
 lookalikes). That's fine for a private headset; don't publish the APK or share footage of it. The v1.0 assets
@@ -47,12 +47,17 @@ lookalikes). That's fine for a private headset; don't publish the APK or share f
   - **Liveries:** both cars repainted in texture space: `../blender/car/livery_clean.py` fills the black creases
     and blotches the AI left in the navy paint, and `livery_project.py` projects clean, hand-laid correction
     patches (SUPERCARS windscreen banner, roof and boot 97, AMPOL wing, ORACLE / Red Bull on the F1 wing and
-    sidepods) from top, front and rear views onto the model. Paint is glossier (roughness 0.22 Supercar, 0.42 F1).
+    sidepods) from top, front and rear views onto the model.
   - **Reflections:** the cars, helmets and trophies reflect the actual room. `../blender/ibl_env.py` renders a
     360° HDR from the plinth; `../blender/ibl/conv.js` turns it into `assets/room.env` (Babylon .env format, which
     the Spatial SDK reads; needs `npm i babylonjs@7 playwright` beside it).
   - **Presentation:** the loading splash stays up until the room is ready (no pop-in), then a welcome card with
     the controls appears at the entrance. The TV toolbar was restyled (pill buttons, red accents, address field).
+- v1.3.1: both cars back to a satin race finish (roughness 0.55 Supercar, 0.6 F1; the v1.3 gloss looked waxed).
+  The Supercar has clear windows (windscreen below the SUPERCARS banner, both front door windows, cut along clean
+  outlines) and a modelled race interior: bucket seat with red harness, flat-bottom wheel, carbon dash with display,
+  centre console, light-grey roll cage with door X-bars, fire extinguisher, black cabin tub - driver on the right
+  (`../blender/car/supercar_interior.py`).
 - The building (v0.11) is modelled, lit and light-baked in Blender (`../blender/build_room.py`, run with the
   `bpy` module): timber slat walls, dark lounge feature wall, steel-framed windows, trusses, mezzanine with
   timber-board soffit, office upstairs, steel stairs, kitchenette, helmet shelves, plinth and sim

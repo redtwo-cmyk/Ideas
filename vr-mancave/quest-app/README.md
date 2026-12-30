@@ -58,6 +58,14 @@ lookalikes). That's fine for a private headset; don't publish the APK or share f
   outlines) and a modelled race interior: bucket seat with red harness, flat-bottom wheel, carbon dash with display,
   centre console, light-grey roll cage with door X-bars, fire extinguisher, black cabin tub - driver on the right
   (`../blender/car/supercar_interior.py`).
+- v1.3.2: Supercar remodel (`../blender/car/supercar_remodel.py`, textures from `remodel_textures.py`). The parts the
+  AI mesh got wrong are cut out along clean outlines and rebuilt: windscreen with a real SUPERCARS banner and one
+  wiper, side windows (tinted rear doors with the 97 decal), rear screen, black rubber seals round all glass;
+  headlights with clear lenses, black-chrome housings, twin projectors and LED running strips; red taillights with
+  three LED bars; honeycomb grille, lower intake and diffuser behind gloss-black bezels; fog lights; quad exhaust
+  tips; new wheels (DUNLOP tyres, 10-spoke gunmetal centre-lock rims with red nuts, discs, red calipers, black arch
+  liners). ~109k tris. Rebuild: `bl/bin/python supercar_remodel.py car_int.glb car.glb views.json ../../assets/car/remodel`
+  then `build_room.py carmirror`.
 - The building (v0.11) is modelled, lit and light-baked in Blender (`../blender/build_room.py`, run with the
   `bpy` module): timber slat walls, dark lounge feature wall, steel-framed windows, trusses, mezzanine with
   timber-board soffit, office upstairs, steel stairs, kitchenette, helmet shelves, plinth and sim
@@ -152,4 +160,5 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`.
 | 2026-12-19 | Helmet retextures ×3 (Senna, Schumacher, Max) | Meshy | 30 credits |
 | 2026-12-19 | Official-style wall art ×14 (2K): Bathurst 1000 / Australian GP / Monaco / Senna posters, Bathurst, Albert Park, Monaco, Spa maps, Supercars and F1 photos (`assets/art/official/`) | Nano Banana Pro | ≈ $1.88 |
 | 2026-12-20 | v1.3 polish: liveries, baked props, room reflections – all done locally in Blender (Nano Banana prepaid credits ran out, so none used) | – | $0 |
+| 2026-12-30 | v1.3.2 Supercar remodel (glass, lights, grille, wheels) – modelled in Blender, no paid tools | – | $0 |
 | | **Total** | Meshy 610 credits (720 left) · Nano Banana ≈ $6.93 | |

@@ -1,0 +1,1 @@
+{"name": "Francis and Basil", "short_name": "Lighthouse", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "portrait", "background_color": "#0b0c10", "theme_color": "#0b0c10", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}

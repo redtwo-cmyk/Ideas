@@ -1,0 +1,2 @@
+// The models travel as plain JSON, so the page works for anyone who can open it, signed in or not.
+export async function pack(name,seen){const r=await fetch(name+'.json');if(!r.ok)throw Error('part of the lighthouse did not arrive ('+name+')');const o=await r.json();if(seen)seen(.8);const s=atob(o.d),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);if(seen)seen(1);return [o.meta,u.buffer];}

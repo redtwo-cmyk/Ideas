@@ -62,4 +62,7 @@ button.main{background:#ffd27a;color:#4a2508}
 <h2>His journal</h2><ol id="log"></ol>
 <h2>This screen</h2><p id="about"></p><p id="fps"></p><button id="test">Run a speed test</button><button id="mode" hidden>Use this phone as the remote</button></div></section><p id="say" role="status"></p><p id="tip">Tap the stove, the bed, the desk or Basil</p>
 <div id="load"><h1>Francis and Basil's little screen</h1><div id="msg">Lighting the stove</div><div id="bar"><i></i></div></div>
+<script>/* if the page ever stops while loading, say why instead of sitting there */
+(function(){var m=document.getElementById("msg"),l=document.getElementById("load"),d=false;function bad(t){if(d||l.classList.contains("gone"))return;d=true;m.textContent="It could not start: "+t+". Close it and open it again.";}
+addEventListener("error",function(e){if(e.message)bad(e.message);},true);addEventListener("unhandledrejection",function(e){bad(e.reason&&e.reason.message||"something did not load");});setTimeout(function(){bad("it is taking too long");},90000);})();</script>
 <script type="module" src="b/remote.js"></script></body></html>

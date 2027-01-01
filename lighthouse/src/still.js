@@ -9,7 +9,7 @@ export function makeStill({r,scene,cam,aim,G,ROOMS,W,RH}){
   const mat=(k,sh)=>new THREE.ShaderMaterial({depthFunc:THREE.AlwaysDepth,toneMapped:false,uniforms:{A:{value:null},B:{value:null},Z:{value:null},inv:{value:new THREE.Matrix4()},sky:{value:new THREE.Color()},...cast,...env},
     vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:`varying vec2 v;uniform sampler2D A,B;uniform highp sampler2D Z;uniform mat4 inv;uniform vec3 sky;${CAST}${ENV}void main(){vec4 a=texture2D(A,v),b=texture2D(B,v);float z=texture2D(Z,v).r;vec3 c=mix(a.rgb,b.rgb,uN);
-      ${sh?'if(z<1.){vec4 p=inv*vec4(vec3(v,z)*2.-1.,1.);c=castOn(c,p.xyz/p.w);}':''}c=dull(c*mix(vec3(1.),vec3(1.05,.80,.70),uW),b.a/max(a.a,.01));gl_FragColor=vec4(c+sky*(1.-a.a),1.);gl_FragDepth=z;}`});
+      ${sh?'if(z<1.){vec4 p=inv*vec4(vec3(v,z)*2.-1.,1.);c=castOn(c,p.xyz/p.w);}':''}c=dull(c*mix(vec3(1.),vec3(1.03,.90,.79),uW),b.a/max(a.a,.01));gl_FragColor=vec4(c+sky*(1.-a.a),1.);gl_FragDepth=z;}`});
   const R=ROOMS.map(q=>{const plain=mat(q.f,false),shade=mat(q.f,true),m=new THREE.Mesh(geo,plain),s=new THREE.Scene();m.frustumCulled=false;s.add(m);return {q,plain,shade,m,s,t:[]};});
   const S={ready:false,make(ratio){
     const w=Math.round(W*ratio),h=Math.round(RH*ratio);r.setScissorTest(false);

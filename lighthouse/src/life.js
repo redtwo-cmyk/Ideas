@@ -15,9 +15,9 @@ export const cast={cA:{value:V3(0,-99,0)},cB:{value:V3(0,-99,0)},cK:{value:new T
 export const CAST=`uniform vec3 cA,cB,cR,cU,cS;uniform vec2 cK;uniform sampler2D cM;const float cH=1.7;
 float c1(vec3 q,float o){vec2 u=vec2(dot(q,cR),dot(q,cU))/cH;if(max(abs(u.x),abs(u.y))>.97)return 0.;u=u*.5+.5;u.x=(u.x+o)*.5;float d=dot(q,cS)+.05,s=0.;const vec2 e=vec2(.0011,.0022);
 s+=step(d,textureLod(cM,u,0.).r);s+=step(d,textureLod(cM,u+e*vec2(1.,.4),0.).r);s+=step(d,textureLod(cM,u+e*vec2(-.4,1.),0.).r);s+=step(d,textureLod(cM,u+e*vec2(-1.,-.4),0.).r);s+=step(d,textureLod(cM,u+e*vec2(.4,-1.),0.).r);return s*.2;}
-float castSun(vec3 w){vec3 a=w-cA,b=w-cB;float s=0.;if(dot(a,a)<20.)s=c1(a,0.)*cK.x;if(dot(b,b)<20.)s=max(s,c1(b,1.)*cK.y);return s;}
+float castSun(vec3 w){vec3 a=w-cA,b=w-cB;float s=0.;if(dot(a,a)<20.&&a.y>-.33)s=c1(a,0.)*cK.x;if(dot(b,b)<20.&&b.y>-.33)s=max(s,c1(b,1.)*cK.y);return s;}
 float castAO(vec3 w){vec3 a=w-cA,b=w-cB;float s=(1.-smoothstep(.05,.42,length(a.xz)))*.42*(1.-smoothstep(.0,.35,abs(a.y)));return max(s,(1.-smoothstep(.02,.34,length(b.xz)))*.38*(1.-smoothstep(.0,.3,abs(b.y))));}
-vec3 castOn(vec3 c,vec3 w){vec3 a=w-cA,b=w-cB;if(min(dot(a,a),dot(b,b))>20.)return c;return c*mix(vec3(1.),vec3(.46,.52,.66),castSun(w))*(1.-castAO(w));}`;
+vec3 castOn(vec3 c,vec3 w){vec3 a=w-cA,b=w-cB;if(min(dot(a,a),dot(b,b))>20.)return c;return c*mix(vec3(1.),vec3(.62,.63,.68),castSun(w))*(1.-castAO(w));}`;
 
 // ---- walking routes: four height grids (island, kitchen, bedroom, study) joined by the front door and the stairs
 class Nav{
@@ -220,7 +220,7 @@ export async function makeLife({parts,env,game,scene,renderer,sun,G,day,say,lamp
     c.root.position.set(b.x,b.base+b.ny,-b.y);c.root.rotation.set(b.pit,b.yaw+(b.wiggle?.05*sin(t*13):0),0);
   }
   const inside=c=>c.l>0&&c.l<4,region=c=>c.l===4?2:c.l>0?1:0;
-  const light=(c,u,dt)=>{const s=nav.sun(c.l,c.x,c.y);c.sun+=(s-c.sun)*min(1,dt*6);u.uSun.value=c.sun;const i=inside(c)?1:0;c.in=(c.in||0)+(i-(c.in||0))*min(1,dt*4);let g=0;const y=c===f?F.root.position.y+.8:B.root.position.y+.3;if(!i&&day.night>.01)for(const q of lamps)g+=q[3]/(.6+(q[0]-c.x)**2+(q[1]-c.y)**2+(q[2]-y)**2);if(c.l===4)g+=env.uL.value*1.5;c.gl=(c.gl||0)+(min(1.7,g)-(c.gl||0))*min(1,dt*6);u.uFill.value.set(1,.62,.32).multiplyScalar(.42*c.in+c.gl*.8*day.night);};
+  const light=(c,u,dt)=>{const s=nav.sun(c.l,c.x,c.y);c.sun+=(s-c.sun)*min(1,dt*6);u.uSun.value=c.sun;const i=inside(c)?1:0;c.in=(c.in||0)+(i-(c.in||0))*min(1,dt*4);let g=0;const y=c===f?F.root.position.y+.8:B.root.position.y+.3;if(!i&&day.night>.01)for(const q of lamps)g+=q[3]/(.6+(q[0]-c.x)**2+(q[1]-c.y)**2+(q[2]-y)**2);if(c.l===4)g+=env.uL.value*1.5;c.gl=(c.gl||0)+(min(1.7,g)-(c.gl||0))*min(1,dt*6);u.uFill.value.set(.94,.85,.74).multiplyScalar(.42*c.in+c.gl*.8*day.night);};
   let coat=1;const L3={lure:null};
   function update(dt,t,cam,tower,oa=+tower){{const S4=env.uS.value,O4=env.uO.value,inn=f.l>0&&f.l<4&&!(f.q&&f.q.door);coat=clamp(coat+(inn?-dt:dt)*2.2,0,1);O4.set(S4.x,S4.y+(S4.z+S4.w)*(1-coat),S4.z*coat,S4.w*coat);F.scarf.visible=O4.w>.5;B.scarf.visible=S4.w>.5;}open.on=tower;game.tick(dt,f.sleep,day.wantLamp!==day.lit,game.sky?game.sky.rain:0,day.lit);francis(dt,t,cam);basil(dt,t);mood();light(f,uF,dt);light(b,uB,dt);
     // the door swings for whoever is on the step

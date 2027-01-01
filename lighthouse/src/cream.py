@@ -1,4 +1,5 @@
-# How the walls were painted cream: python3 cream.py OLD OUT, run once on the plank-wall pictures from commit 4c2795a (not on these ones).
+# How the walls were painted: python3 cream.py OLD OUT, run once on the plank-wall pictures from commit 4c2795a (not on these ones).
+# The wall colour looks dark here on purpose: the iPad glows, so this is the shade that looks like the cream filament beside it.
 import json,base64,numpy as np,cv2
 import sys;D=sys.argv[1]+'/'
 J=json.load(open(D+'rooms.json'));M=J['meta'];d=J['d'];buf=base64.b64decode(d+'='*(-len(d)%4))
@@ -51,7 +52,7 @@ def wall(n,cream,ref,gam,top):
     # the thin edge round each piece takes its neighbour's value
     wt=hit.astype(np.float32);n_=cv2.GaussianBlur(f*wt,(0,0),1.5);d_=cv2.GaussianBlur(wt,(0,0),1.5);e=m&~hit&(d_>1e-4);f[e]=(n_/np.maximum(d_,1e-6))[e];f=np.clip(f,0,255)/255
     l=lin(f);k=np.clip((l/ref)**gam,0,top)[...,None];cr=lin(np.array(cream)/255)
-    sh=np.clip(k,0,1);tint=np.array([.97,.99,1.05])*(1-sh)+np.array([1.,1.,1.])*sh
+    sh=np.clip(k,0,1);tint=np.array([1.,1.,1.02])*(1-sh)+np.array([1.,1.,1.])*sh
     o=enc(np.clip(cr*k*tint,0,1))
     g=cv2.dilate(raster(U[rev],S,np.zeros((S,S),np.uint8)),np.ones((3,3)))>0;g&=~m;q=cv2.medianBlur((L*255).astype(np.uint8),5)/255.;kk=np.clip((lin(q)/ref)**gam*1.15,0,top)[...,None];o[g]=enc(np.clip(cr*kk,0,1))[g];m=m|g
     a=cv2.GaussianBlur(m.astype(np.float32),(0,0),.6)[...,None]
@@ -61,6 +62,6 @@ def rest(im,mul,lift):
 def save(n,o,q=90): cv2.imwrite(OUT+n,np.round(np.clip(o,0,1)*255).astype(np.uint8)[:,:,::-1],[cv2.IMWRITE_JPEG_QUALITY,q])
 DM,DL=np.array([1.,1.18,1.5]),.9
 NM,NL=np.array([.97,1.15,1.45]),.93
-im,o=wall('open.jpg',(233,214,176),lin(.66),.72,1.14);save('open.jpg',o)
-im,o=wall('n_open.jpg',(222,194,148),lin(.68),.8,1.08);save('n_open.jpg',o)
+im,o=wall('open.jpg',(141,115,78),lin(.66),.6,1.14);save('open.jpg',o)
+im,o=wall('n_open.jpg',(132,105,67),lin(.68),.66,1.08);save('n_open.jpg',o)
 for n,a,b in(('interior.jpg',DM,DL),('n_interior.jpg',NM,NL)):save(n,rest(cv2.imread(SRC+n)[:,:,::-1].astype(np.float32)/255,a,b))

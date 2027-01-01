@@ -266,7 +266,10 @@ export function makeJobs({boat,mend,parts,scene,f,F,b,B,nav,day,env,say,lit,uF,S
     if(game.sky&&game.sky.storm&&f.l===0&&!(J.job&&(J.job.user||J.job.id==='lamp'||J.job.id==='shelter'))){J.stop();start('shelter');}
     if(boat.near()&&boat.state!=='out'&&!boat.landed&&!famished()&&!due&&!f.sleep&&!(game.sky&&game.sky.storm)&&!(J.job&&(J.job.user||!['potter','pet','veg','mend','shelter','paint','tune','kite','snowman'].includes(J.job.id)))&&!J.carry&&!J.load&&!J.log){J.stop();start('boat');}
     if(!J.job){if(J.rest>0){J.rest-=dt;return;}let w=J.choose?J.choose():game.want(day.phase);if(w==='sleep'&&J.slept)w='potter';if(w==='nap')start('sleep',true);else start(w);}
-    if(!J.cmd){next();if(!J.cmd)return;}run(dt);};
+    if(!J.cmd){next();if(!J.cmd)return;}
+    // stuck on the way to something for half a minute: let it go, and get on with the day
+    const c=J.cmd,sp=f.x.toFixed(2)+f.y.toFixed(2);if(c.act||c!==stuckC||sp!==stuckP){stuckC=c;stuckP=sp;stuckT=0;}else if((stuckT+=dt)>30){stuckT=0;const id=J.job.id;J.stuck=(J.stuck||0)+1;J.stop();if(J.finished)J.finished(id);J.rest=2;return;}
+    run(dt);};let stuckC=null,stuckP='',stuckT=0;
   const EASY=.84;
   const run=dt=>{const c=J.cmd;
     if(c.act){J.seat=c.seat||J.seat;if(c.face!==undefined)f.lookYaw=c.face;c.T+=dt*(c.sleep?1:EASY);if(c.on)c.on(c.T,dt);if(c.lie&&!c.called){c.called=true;b.tm=min(b.tm,3);if(b.nap&&b.mode==='nap')b.tm=min(b.tm,3);}if(c.T>c.dur||(c.until&&c.until())){J.held=c;if(c.done)c.done();next();}}

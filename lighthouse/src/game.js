@@ -4,7 +4,7 @@ const {min,max,exp,random}=Math,cl=(x,a=0,b=1)=>min(b,max(a,x));
 export const CAP=12,ILL=150,DARK=50;   // seconds in bed at the least, and seconds of dark that make it a dark night
 import {clean} from './letters.js';
 export function makeGame(){
-  const g={v:1,day:1,fish:2,veg:2,food:.5,energy:.9,mood:.7,bfood:.5,bmood:.7,bowl:0,wet:.2,plants:[1,1,.8,1,.55,1],phase:'day',t:0,lit:false,oil:5,timber:3,goods:0,boat:1,broken:0,season:'auto',sky:'clear',skyset:'auto',sound:true,begun:false,end:28,part:false,nFish:0,nVeg:0,nLamp:0,nMend:0,nDark:0,run:0,dark:0,late:0,faint:0,ill:0,nIll:0,music:true,jDay:0,tF:0,tV:0,log:[],btl:0,btlDay:2,nNote:0,mail:[],unread:0,letDay:1,pics:[],nPic:0,joyDay:0,joyN:0,snow:0,feast:0,trick:3,trim:0,bed:1,dishes:0,dust1:.5,dust2:.4,dust3:.3,dry1:.5,dry3:.4,ship:0,ships:0,gym:0,star:0,errs:0,pinch:0,bmade:0},fresh=JSON.stringify(g);
+  const g={v:1,day:1,fish:2,veg:2,food:.5,energy:.9,mood:.7,bfood:.5,bmood:.7,bowl:0,wet:.2,plants:[1,1,.8,1,.55,1],phase:'day',t:0,lit:false,oil:5,timber:3,goods:0,boat:1,broken:0,season:'auto',sky:'clear',skyset:'auto',sound:true,begun:false,end:28,part:false,nFish:0,nVeg:0,nLamp:0,nMend:0,nDark:0,run:0,dark:0,late:0,faint:0,ill:0,nIll:0,music:true,jDay:0,tF:0,tV:0,log:[],btl:0,btlDay:2,nNote:0,mail:[],unread:0,letDay:1,pics:[],nPic:0,joyDay:0,joyN:0,snow:0,feast:0,trick:3,trim:0,bed:1,dishes:0,dust1:.5,dust2:.4,dust3:.3,dry1:.5,dry3:.4,ship:0,ships:0,gym:0,star:0,errs:0,jar:0,pinch:0,bmade:0},fresh=JSON.stringify(g);
   const rec={},cheer={},told={},once=(k,on,m,s)=>{if(!on)told[k]=false;else if(!told[k]){told[k]=true;if(G.say)G.say(m,s||8);}};let loaded=false,dirtyT=0,db=null,doc=null,dbReady=false,busy=false;
   const G={g,rec,doing:'',more:[],
     ripe:()=>g.plants.filter(p=>p>=1).length,
@@ -49,10 +49,10 @@ export function makeGame(){
       once('oil',g.oil<=1.5,g.oil>.05?`The lamp oil is running low. ${tap} the oil cans by the stairs to boil fish into more`:'There is no lamp oil left',9);
       once('dry',burning&&g.oil<=0,'The oil has run out and the lamp has gone dark. Two fish will boil down into a can of oil',10);
       once('hungry',g.food<.22&&!asleep&&!g.ill,G.stock()?`Francis is hungry. ${tap} the stove and he will cook`:'Francis is hungry and the kitchen is empty. He needs fish or cabbages soon',9);
-      once('weak',g.food<=.03&&!asleep&&!g.ill,'Francis is weak with hunger. He will fall ill if he does not eat',9);
+      once('weak',g.food<=.03&&!asleep&&!g.ill,'Francis is very hungry',9);
       if(ph==='night'&&!(burning&&g.oil>0))g.dark+=dt;
-      if(!g.ill){g.faint=g.food<=.03&&!asleep?g.faint+dt:max(0,g.faint-dt*2);if(g.faint>50&&!(G.eating&&G.eating())){g.faint=0;G.note('Too weak to stand. I should have eaten. Taking to my bed.');g.ill=ILL;g.nIll++;g.mood=cl(g.mood-.25);if(G.say)G.say('Francis has gone too long without food. He is ill, and has taken to his bed',11);}}
-      else{g.ill=max(.01,g.ill-dt);if(g.ill<=.01&&(ph==='day'||ph==='dawn')){g.ill=0;g.food=max(g.food,.38);g.energy=max(g.energy,.7);if(G.say)G.say('Francis is back on his feet after a rest and some broth. He could do with a proper meal',9);}}},
+      // this is a house to look at, not one to keep alive: nobody is ever taken ill, and anyone who was gets up again
+      g.faint=0;if(g.ill){g.ill=0;g.food=max(g.food,.5);g.energy=max(g.energy,.7);g.mood=max(g.mood,.5);}},
     // the morning after: was there a light to steer by?
     morning(mend){const d=g.dark;g.dark=0;if(d<DARK){g.nLamp++;g.run++;return;}
       g.nDark++;G.note('The lamp was dark last night. That must not happen again.');g.run=0;g.mood=cl(g.mood-.2);const i=[0,1].find(k=>!mend.broken(k)),l=!g.late&&!(G.boat&&G.boat.near());if(i!==undefined)mend.snap(i,true);if(l){g.late=1;g.boat=max(g.boat,g.day+1);}

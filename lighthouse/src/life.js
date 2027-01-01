@@ -174,7 +174,7 @@ export async function makeLife({parts,env,game,scene,renderer,sun,G,day,say,lamp
   function francis(dt,t,cam){
     let moving=false,arrived=false;jobs.brain(dt);
     if(f.mode==='walk'){if(jobs.free()){arrived=follow(f,dt,(jobs.hurry()?1.18:.92)*jobs.pace(),5.5);moving=!arrived;}if(arrived){f.mode='idle';if(f.asked){f.tm=day.wantLamp!==day.lit?4:8;f.g='wave';f.gt=0;f.lookYaw='cam';}}}
-    else{f.tm-=dt;f.gt=(f.gt||0)+dt;if(f.lookYaw!==null){const y=f.lookYaw==='cam'?atan2(cam.position.x-f.x,cam.position.z+f.y):f.lookYaw;if(abs(dA(f.yaw,y))>.02)f.yaw+=clamp(dA(f.yaw,y)*2.6,-dt*2.2,dt*2.2);}
+    else{f.tm-=dt;f.gt=(f.gt||0)+dt;if(f.lookYaw!==null){const y=f.lookYaw==='cam'?atan2(cam.position.x-f.x,cam.position.z+f.y):f.lookYaw;if(abs(dA(f.yaw,y))>.02)f.yaw+=clamp(dA(f.yaw,y)*min(1,dt*5),-dt*2.2,dt*2.2);}
       if(f.g==='wave'&&f.gt>2.8)f.g=null;if(f.asked&&f.tm<0){f.asked=false;f.g=null;f.lookYaw=null;}}
     const stair=f.q.st!==undefined,cyc=stair?.70:.80,wT=moving?clamp(f.v/.45,0,1):0;f.w+=(wT-f.w)*min(1,dt*7);f.cl+=((stair&&moving?1:0)-f.cl)*min(1,dt*6);
     // feet: each one stays exactly where it landed until it is its turn to swing

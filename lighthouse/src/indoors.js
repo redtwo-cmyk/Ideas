@@ -103,17 +103,21 @@ export function makeIndoors({life,game,day}){
   J.finished=(id,user)=>{if(!plan)return;if(id==='scope'&&part==='eve')id='scope2';const i=plan.indexOf(id);if(i>=0&&(i<3||!user))plan.splice(i,1);};
   J.choose=()=>{if(!plan||part!==partOf()||(part==='day'&&at0!==g.day))make();const ph=day.phase,night=ph==='night';
     // some things will not wait
-    if(g.food<.30&&game.stock())return 'cook';if(!game.stock()&&g.food<.45&&ph!=='night'&&!(game.sky&&game.sky.storm))return 'out';if(g.bfood<.28&&g.fish>0&&!g.bowl)return 'feed';if(g.oil<1.6&&g.fish>=2&&!night)return 'press';if(g.dishes&&!night)return 'dishes';if(g.bed&&part==='day')return 'makebed';if(g.energy<.14&&part==='day')return 'nap';
+    const fair=!night&&!(game.sky&&game.sky.storm),jar=()=>{if(g.jar!==g.day){g.jar=g.day;game.note('Opened a jar from the back of the pantry. Glad I put it by.');}};
+    if(g.food<.30&&game.stock())return 'cook';if(game.stock()<2&&g.food<.55&&fair)return 'out';
+    // and if he cannot get out, there is always something at the back of the pantry, for both of them
+    if(g.food<.30){jar();g.veg++;return 'cook';}if(g.bfood<.28&&!g.bowl){if(!g.fish){jar();g.fish++;}return 'feed';}if(g.oil<1.6&&g.fish>=5&&!night)return 'press';if(g.dishes&&!night)return 'dishes';if(g.bed&&part==='day')return 'makebed';if(g.energy<.14&&part==='day')return 'nap';
     if(night&&day.t>LEN.night*.48)return J.slept?'read':'sleep';
     while(plan.length){const id=plan[0];if(id==='scope2'&&!night)break;if(!DO[id]||DO[id]())return id==='scope2'?'scope':id==='sleep'&&J.slept?'read':id;plan.shift();}
     // nothing that has to be done: a bit of time to himself
     return part==='eve'?pick(['pet','read','potter']):pick(['potter','pet','read','tea','map','scope','play'].filter(k=>k!==last1));};
+  let blow=0,oilDay=0;J.afters.push(dt=>{const s=game.sky;if(s&&s.kind==='storm'){blow+=dt;if(blow>300){blow=0;s.set('clear');}}else blow=0;if(oilDay!==g.day){oilDay=g.day;g.oil=max(g.oil,4);}});
   let last1='';{const s=J.finished;J.finished=(id,u)=>{last1=id;s(id,u);};}
   J.plan=()=>plan&&plan.slice();
   // ============================================================== Basil's own business. Each act is a list of steps: run somewhere, or do something for a while
   // speeds and times below are written for a kitten; LAZY makes a grown cat of him. Leaps keep nearly their own time, or he would float
   const LAZY=.60,to=(l,x,y,v=1.4,o)=>({to:nav.near(l,x,y),l,v:v*(v>2?.56:LAZY)+(v>2?0:.05),fast:v>1.8,...o}),doing=(d,p,o)=>({d:d>.9?d*1.6:d*1.15,p,...o}),hop=(x,y,h,d=.5,l)=>({hop:[x,y,h],d:d*1.15,l}),down=(l,x,y,d=.52)=>{const n=nav.near(l,x,y);return {hop:[n[0],n[1],0],d,l};};
-  const look=(p,T,turn=true)=>{const dx=p.x-b.x,dz=p.z+b.y,ds=hypot(dx,dz),e=turnTo(atan2(dx,dz),turn);T.look=cl(e,-.8,.8);T.headX=cl(-Math.atan2(p.y-(b.base+b.ny)-.33,max(.22,ds))*.85,-.75,.45);return ds;},turnTo=(y,turn=true)=>{let e=(y-b.yaw)%(2*PI);if(e>PI)e-=2*PI;if(e<-PI)e+=2*PI;if(turn&&abs(e)>.12)b.yaw+=cl(e*4,-dtNow*3.2,dtNow*3.2);return e;};let dtNow=0;
+  const look=(p,T,turn=true)=>{const dx=p.x-b.x,dz=p.z+b.y,ds=hypot(dx,dz),e=turnTo(atan2(dx,dz),turn);T.look=cl(e,-.8,.8);T.headX=cl(-Math.atan2(p.y-(b.base+b.ny)-.33,max(.22,ds))*.85,-.75,.45);return ds;},turnTo=(y,turn=true)=>{let e=(y-b.yaw)%(2*PI);if(e>PI)e-=2*PI;if(e<-PI)e+=2*PI;if(turn&&abs(e)>.12)b.yaw+=cl(e*min(1,dtNow*7),-dtNow*3.2,dtNow*3.2);return e;};let dtNow=0;
   // his toys
   const ball=keep();add(ball,Sp(.085,14,10),wool);for(let i=0;i<6;i++)add(ball,To(.083,.0065),yarn,0,0,0,i*.55,i*1.1,i*.4);fuse(ball);ball.scale.setScalar(1.3);
   const moth=keep(),wings=[-1,1].map(s=>{const w=new THREE.Group();const q=new THREE.Shape();q.moveTo(0,0);q.bezierCurveTo(.02,.09,.12,.10,.11,.02);q.bezierCurveTo(.12,-.02,.06,-.10,0,-.02);const m=add(w,new THREE.ShapeGeometry(q,5),mat('#f2a63a',{side:THREE.DoubleSide,roughness:.8}),0,0,0,-PI/2,0,0,[s,1,1]);add(w,new THREE.CircleGeometry(.018,10),snowy,s*.075,.002,-.035,-PI/2);moth.add(w);return w;});moth.scale.setScalar(1.6);add(moth,Sp(.012,8,6),M.dark,0,0,0,0,0,0,[1,1,4]);
@@ -165,7 +169,7 @@ export function makeIndoors({life,game,day}){
   show.end=end;
   const start=(id,o)=>{if(cur)end();b.nap=null;b.lure=null;if(b.q.st===undefined&&!b.q.door){b.R=null;b.v=0;}cur=ACT[id](o||{});step=null;b.show=show;J.basil=id;};
   // which act next. He does not repeat himself, and he saves the best for when he has the place to himself
-  const seen=[];const next=away=>{const o=['wool','moth','mouse',...(random()<.3?['zoom']:[]),'seat','seat',...(g.fish>1?['fish']:[]),...(away?['door']:[])].filter(k=>!seen.includes(k)),k=pick(o);seen.push(k);if(seen.length>4)seen.shift();return k;};
+  const seen=[];const next=away=>{const o=['wool','moth','mouse',...(random()<.3?['zoom']:[]),'seat','seat',...(g.fish>1?['fish']:[]),...(away?['door']:[])].filter(k=>!seen.includes(k)),k=o.length?pick(o):seen.find(q=>q!=='fish'&&q!=='door')||'seat';const i=seen.indexOf(k);if(i>=0)seen.splice(i,1);seen.push(k);if(seen.length>3)seen.shift();return k;};
   const SAY={wool:'Basil has found the wool',moth:'Basil is after a butterfly',mouse:'Basil has seen a mouse',zoom:'Basil has gone mad on the stairs',seat:'Basil is trying out the furniture',fish:'Basil is eyeing up the fish',door:'Basil is waiting by the door'};
   hooks.show=()=>{const c=J.cmd,quiet=f.sleep||day.phase==='night';if(playing)return false;
     if(c&&c.sweep===b.l&&b.l>0){start('broom',{l:c.sweep});return true;}if(c&&c.exercise&&random()<.8){start('copy');return true;}

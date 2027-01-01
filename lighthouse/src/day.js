@@ -7,7 +7,7 @@ export const ENV=`uniform float uN,uW,uL,uA,uG,uH,uV,uR,uZ,uSn;uniform vec4 uS;
 vec3 air(){return mix(mix(vec3(.80,.845,.875),vec3(.90,.70,.60),uW*.6),vec3(.085,.125,.205),uN)*(1.-(.12*uG+.34*uG*uG)*(1.-uN))+uZ*vec3(.16,.19,.26);}
 vec3 hazy(vec3 c,float d){return mix(c,air(),uH*.92*smoothstep(5.,78.,d));}
 vec3 dull(vec3 c,float k){float g=uG*k*(1.-.6*uN)*(1.-.38*uSn);c=mix(c,mix(vec3(dot(c,vec3(.3,.6,.1))),c,.78)*mix(vec3(.72,.77,.85),vec3(.47,.535,.65),uG),g);return c*(1.-.17*uR*k)+c*uZ*k*vec3(.55,.70,1.05);}`;
-export const LEN={day:420,dusk:60,night:170,dawn:40},ORDER=['day','dusk','night','dawn'];
+export const LEN={day:1080,dusk:210,night:300,dawn:60},ORDER=['day','dusk','night','dawn'];
 export function makeDay({scene,meta,G}){
   const D={phase:'day',t:0,lit:false,wantLamp:false,night:0,warm:0,onPhase:null},c=new THREE.Vector3(3.9,2.75+10.3,-2.1);
   D.skip=()=>{if(D.onSkip&&(D.phase==='dusk'||D.phase==='night'))D.onSkip(D.phase==='night'?LEN.night-D.t:LEN.night,D.phase==='dusk'||D.lit);D.go(D.phase==='day'||D.phase==='dawn'?'dusk':'dawn');};

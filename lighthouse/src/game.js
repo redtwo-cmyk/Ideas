@@ -1,9 +1,10 @@
 // What the days add up to: food in the kitchen, how Francis and Basil are doing, what is growing, and remembering it all.
+export const SLOW=.445;   // how fast they get hungry and things need doing, now that the day is longer
 const {min,max,exp,random}=Math,cl=(x,a=0,b=1)=>min(b,max(a,x));
 export const CAP=12,ILL=150,DARK=50;   // seconds in bed at the least, and seconds of dark that make it a dark night
 import {clean} from './letters.js';
 export function makeGame(){
-  const g={v:1,day:1,fish:2,veg:2,food:.5,energy:.9,mood:.7,bfood:.5,bmood:.7,bowl:0,wet:.2,plants:[1,1,.8,1,.55,1],phase:'day',t:0,lit:false,oil:5,timber:3,goods:0,boat:1,broken:0,season:'auto',sky:'clear',skyset:'auto',sound:true,begun:false,end:28,part:false,nFish:0,nVeg:0,nLamp:0,nMend:0,nDark:0,run:0,dark:0,late:0,faint:0,ill:0,nIll:0,music:true,jDay:0,tF:0,tV:0,log:[],btl:0,btlDay:2,nNote:0,mail:[],unread:0,letDay:1,pics:[],nPic:0,joyDay:0,joyN:0,snow:0,feast:0,trick:3,trim:0,bed:1,dishes:0,dust1:.5,dust2:.4,dust3:.3,dry1:.5,dry3:.4,ship:0,ships:0,gym:0,star:0,pinch:0,bmade:0},fresh=JSON.stringify(g);
+  const g={v:1,day:1,fish:2,veg:2,food:.5,energy:.9,mood:.7,bfood:.5,bmood:.7,bowl:0,wet:.2,plants:[1,1,.8,1,.55,1],phase:'day',t:0,lit:false,oil:5,timber:3,goods:0,boat:1,broken:0,season:'auto',sky:'clear',skyset:'auto',sound:true,begun:false,end:28,part:false,nFish:0,nVeg:0,nLamp:0,nMend:0,nDark:0,run:0,dark:0,late:0,faint:0,ill:0,nIll:0,music:true,jDay:0,tF:0,tV:0,log:[],btl:0,btlDay:2,nNote:0,mail:[],unread:0,letDay:1,pics:[],nPic:0,joyDay:0,joyN:0,snow:0,feast:0,trick:3,trim:0,bed:1,dishes:0,dust1:.5,dust2:.4,dust3:.3,dry1:.5,dry3:.4,ship:0,ships:0,gym:0,star:0,errs:0,pinch:0,bmade:0},fresh=JSON.stringify(g);
   const rec={},cheer={},told={},once=(k,on,m,s)=>{if(!on)told[k]=false;else if(!told[k]){told[k]=true;if(G.say)G.say(m,s||8);}};let loaded=false,dirtyT=0,db=null,doc=null,dbReady=false,busy=false;
   const G={g,rec,doing:'',more:[],
     ripe:()=>g.plants.filter(p=>p>=1).length,
@@ -25,10 +26,10 @@ export function makeGame(){
     add(k,n){const b=g[k];g[k]=min(CAP,b+n);return g[k]-b;},
     newDay(){const l=G.tally();if(l)G.note(l);g.day++;for(const k in cheer)cheer[k]*=.3;},
     tick(dt,asleep,lampWrong,rain=0,burning=false){
-      if(!(dt>0))return;{const k=G.sky&&G.sky.kind,s=G.season?G.season.i:0;if(!G.was)G.was={k,s,goods:g.goods};if(k!==G.was.k){if(k==='storm')G.note('Storm coming in. Everything tied down that can be.');G.was.k=k;}if(s!==G.was.s){G.was.s=s;G.note(['Spring is here. The garden can wake up.','First day of summer.','Autumn. The oak has started to turn.','Winter now. Nothing new will grow until spring.'][s]);}if(g.goods===3&&G.was.goods!==3)G.note('The supply boat came in with oil and timber.');G.was.goods=g.goods;}
+      if(!(dt>0))return;dt*=SLOW;{const k=G.sky&&G.sky.kind,s=G.season?G.season.i:0;if(!G.was)G.was={k,s,goods:g.goods};if(k!==G.was.k){if(k==='storm')G.note('Storm coming in. Everything tied down that can be.');G.was.k=k;}if(s!==G.was.s){G.was.s=s;G.note(['Spring is here. The garden can wake up.','First day of summer.','Autumn. The oak has started to turn.','Winter now. Nothing new will grow until spring.'][s]);}if(g.goods===3&&G.was.goods!==3)G.note('The supply boat came in with oil and timber.');G.was.goods=g.goods;}
       if(burning){const o=g.oil;g.oil=max(0,o-dt/100);if(o>1.5&&g.oil<=1.5)g.boat=min(g.boat,g.late?g.boat:g.day+1);}
       G.stakes(dt,asleep,burning);for(const k in rec)rec[k]+=dt;
-      g.food=cl(g.food-dt/(asleep?1400:640));g.energy=cl(g.energy+(asleep?dt/110:-dt/900));g.bfood=cl(g.bfood-dt/(asleep?1300:760));
+      g.food=cl(g.food-dt/(asleep?1400:740));g.energy=cl(g.energy+(asleep?dt/55:-dt/1000));g.bfood=cl(g.bfood-dt/(asleep?1300:760));
       const want=.07+.32*cl(g.food/.45)+.22*cl(g.energy/.4)+.13*g.bmood+(lampWrong?0:.12);g.mood+=(want-g.mood)*dt/95;
       const bw=.2+.55*cl(g.bfood/.4);g.bmood+=(bw-g.bmood)*dt/200;
       g.wet=cl(g.wet-dt/260+rain*dt/40);const r=dt/(g.wet>.02?520:1100);const se=G.season?G.season.i:1;g.plants=g.plants.map((p,i)=>se>1&&p<=0?0:min(1,p+r*[1.2,1,.8,.7][se]*(.85+.06*((i*7)%6))));  // in autumn and winter a crop can finish, but a picked bed stays bare until spring

@@ -109,11 +109,14 @@ function poseUpper(m,ph,w,climb,t,look){const sw=sin(ph),id=1-w;
   m.torso.rotation.x=.05*w+.13*climb*w;m.torso.rotation.y=.2*sw*w;m.torso.rotation.z=.08*sw*w+.014*sin(t*.45)*id;m.torso.scale.set(1+.009*sin(t*1.9+.4)*id,1+.012*sin(t*1.9)*id+.012*cos(ph*2+.6)*w,1);
   for(const A of m.arms){const s=A.s,p=ph+(s>0?0:PI),q=sin(p),g=sin(p-.5);A.sh.rotation.set(.62*q*w+.05*sin(t*1.3+s)*id,-s*.16*q*w,s*(.19+.03*id+.03*abs(q)*w)+.03*s*sin(t*.8)*id);A.el.rotation.set(-(.28+.5*max(0,-g)*w+.12*max(0,g)*w)-.12*id-.04*sin(t*1.1+s)*id,0,0);}
   m.head.rotation.set(-.05*climb+.02*sin(t*1.1)*id+.035*cos(ph*2-.9)*w-.1*min(1,w+.4),look*.8,-m.torso.rotation.z*.65+.012*sin(t*.6)*id);m.torso.rotation.y+=look*.18;}
+const UPT=1,eu=new THREE.Euler(),qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),ZZ=new THREE.Vector3(0,0,1),YY=new THREE.Vector3(0,1,0);
 const GEST={ // small things he does when he stops: [right arm, left arm] as shoulder x,z and elbow x,z
   wave:(m,k,t)=>{const A=m.arms[1];const q=sin(t*8.5);mixR(A.sh,k,-1.3,-.4,1.62+.06*q);mixR(A.el,k,-1.05+.32*q,0,0);m.torso.rotation.z-=.04*k;m.head.rotation.z-=.07*k;},
   look:(m,k,t)=>{const A=m.arms[1];mixR(A.sh,k,-1.78,-1,.72);mixR(A.el,k,-1.12,0,0);m.head.rotation.y+=k*.45*sin(t*.7);m.torso.rotation.y+=k*.18*sin(t*.7);},
   hips:(m,k)=>{for(const A of m.arms){mixR(A.sh,k,.35,0,A.s*.75);mixR(A.el,k,-.5,0,-A.s*1.35);}m.torso.rotation.x-=.06*k;m.head.rotation.x-=.05*k;},
-  stretch:(m,k,t)=>{for(const A of m.arms){mixR(A.sh,k,-1.6,-A.s*.7,A.s*(1.62+.06*sin(t*2)));mixR(A.el,k,-.35,0,0);}m.torso.rotation.x-=.16*k;m.head.rotation.x-=.22*k;},
+  // an arm lifted out to the side and up. Past shoulder height it turns over, as a real one does, so the palm ends up facing in
+  up:(A,k,th,fw=0,bend=.10)=>{const tw=A.s*PI*UPT*ss((th-1.15)/1.3);eu.set(-fw,0,0);qa.setFromEuler(eu);qb.setFromAxisAngle(ZZ,A.s*th);qa.multiply(qb).multiply(qb.setFromAxisAngle(YY,tw*.5));A.sh.quaternion.slerp(qa,k);qa.setFromAxisAngle(YY,tw*.5);eu.set(-bend,0,0);qa.multiply(qb.setFromEuler(eu));A.el.quaternion.slerp(qa,k);},
+  stretch:(m,k,t)=>{for(const A of m.arms)GEST.up(A,k,2.72+.05*sin(t*2),.05,.12);m.torso.rotation.x-=.10*k;m.head.rotation.x-=.16*k;},
   think:(m,k,t)=>{const A=m.arms[1],B=m.arms[0];mixR(A.sh,k,-.75,0,-.25);mixR(A.el,k,-2.0,0,-.35);mixR(B.sh,k,-.45,0,.25);mixR(B.el,k,-1.45,0,.75);m.head.rotation.x+=.08*k;m.head.rotation.z+=.07*k*sin(t*.8);},
   lever:(m,k,t)=>{const A=m.arms[1];m.torso.rotation.x+=.30*k;m.torso.rotation.y-=.12*k;mixR(A.sh,k,-1.05,0,-.05);mixR(A.el,k,-.45,0,0);m.head.rotation.x+=.05*k;m.down=.03*k;},
   stoop:(m,k,t)=>{m.torso.rotation.x+=.62*k;m.head.rotation.x+=.1*k;for(const A of m.arms){mixR(A.sh,k,-.85-.18*sin(t*2.6+A.s),0,A.s*.12);mixR(A.el,k,-.35-.2*sin(t*2.6+A.s),0,0);}m.down=.05*k;}};
@@ -154,9 +157,9 @@ export async function makeLife({parts,env,game,scene,renderer,sun,G,day,say,lamp
       pre=R.slice(b+1,e).filter(q=>back?q.s<c.s:q.s>c.s);if(back)pre.reverse();pre.unshift({...c.q,x:c.x,y:c.y,h:c.q.h});pre=pre.map(q=>({x:q.x,y:q.y,h:q.h,l:q.l,st:q.st,t:q.t,door:q.door}));f=[T.x,T.y];fl=T.l;}
     let R=nav.route(fl,f,l,p);if(pre){let s=0;const O=[];for(const q of[...pre,...R]){const z=O[O.length-1];if(z){const d=hypot(q.x-z.x,q.y-z.y);if(d<1e-3)continue;s+=d;}O.push({...q,s});}O.len=s;R=O;}
     if(R.len<.12){c.R=null;return false;}R[0].x=c.x;R[0].y=c.y;{let q=0;for(let i=1;i<R.length;i++){q+=hypot(R[i].x-R[i-1].x,R[i].y-R[i-1].y);R[i].s=q;}R[0].s=0;R.len=q;}c.R=R;c.s=0;return true;};
-  const follow=(c,dt,top,turn)=>{ // advance along the route, returns true on arrival
-    const q=c.q=nav.sample(c.R,c.s),stair=q.st!==undefined,want=atan2(q.dx,-q.dy),off=abs(dA(c.yaw,want));let v=top*(stair?.62:1)*clamp(1.35-off*1.1,.0,1);v=min(v,(c.R.len-c.s)*2.6+.12);if(q.door&&doorA<.6&&!open.on&&hypot(q.x-nav.tw[0],q.y-nav.tw[1])>2.3)v=0;
-    c.v+=(v-c.v)*min(1,dt*(v>c.v?5:9));c.s+=c.v*dt;const a=nav.sample(c.R,c.s+.22),w2=atan2(a.x-c.x,-(a.y-c.y)),n=nav.sample(c.R,c.s);if(hypot(a.x-c.x,a.y-c.y)>.05)c.yaw+=dA(c.yaw,w2)*min(1,dt*turn);c.x=n.x;c.y=n.y;c.h=n.h;c.l=n.l;c.q=n;if(c.s>=c.R.len-.01){c.R=null;c.v=0;c.q={l:c.l,h:c.h};return true;}return false;};
+  const follow=(c,dt,top,turn)=>{const calm=turn<5; // advance along the route, returns true on arrival
+    const q=c.q=nav.sample(c.R,c.s),stair=q.st!==undefined,want=atan2(q.dx,-q.dy),off=abs(dA(c.yaw,want));let v=top*(stair?.62:1)*clamp(1.35-off*1.1,.10,1);v=min(v,(c.R.len-c.s)*(calm?1.5:2.6)+.10);if(q.door&&doorA<.6&&!open.on&&hypot(q.x-nav.tw[0],q.y-nav.tw[1])>2.3)v=0;
+    c.v+=(v-c.v)*min(1,dt*(calm?(v>c.v?2.2:6):v>c.v?5:9));c.s+=c.v*dt;const a=nav.sample(c.R,c.s+.22),w2=atan2(a.x-c.x,-(a.y-c.y)),n=nav.sample(c.R,c.s);if(hypot(a.x-c.x,a.y-c.y)>.05)c.yaw+=dA(c.yaw,w2)*min(1,dt*turn);c.x=n.x;c.y=n.y;c.h=n.h;c.l=n.l;c.q=n;if(c.s>=c.R.len-.01){c.R=null;c.v=0;c.q={l:c.l,h:c.h};return true;}return false;};
   const iS=G.interior.scale.clone(),iP=G.interior.position.clone(); // drawn a touch smaller behind the closed wall, so no floor edge shows through
   const open={on:false};
 
@@ -170,10 +173,10 @@ export async function makeLife({parts,env,game,scene,renderer,sun,G,day,say,lamp
   const stepTo=(k,x,h,y,yaw)=>{k.a.copy(k.p);k.b.set(x,h,-y);k.ya=k.yaw;k.yb=yaw;k.k=0;k.down=false;};
   function francis(dt,t,cam){
     let moving=false,arrived=false;jobs.brain(dt);
-    if(f.mode==='walk'){if(jobs.free()){arrived=follow(f,dt,(jobs.hurry()?1.5:1.22)*jobs.pace(),7);moving=!arrived;}if(arrived){f.mode='idle';if(f.asked){f.tm=day.wantLamp!==day.lit?4:8;f.g='wave';f.gt=0;f.lookYaw='cam';}}}
-    else{f.tm-=dt;f.gt=(f.gt||0)+dt;if(f.lookYaw!==null){const y=f.lookYaw==='cam'?atan2(cam.position.x-f.x,cam.position.z+f.y):f.lookYaw;if(abs(dA(f.yaw,y))>.02)f.yaw+=clamp(dA(f.yaw,y),-dt*2.6,dt*2.6);}
+    if(f.mode==='walk'){if(jobs.free()){arrived=follow(f,dt,(jobs.hurry()?.92:.66)*jobs.pace(),4.2);moving=!arrived;}if(arrived){f.mode='idle';if(f.asked){f.tm=day.wantLamp!==day.lit?4:8;f.g='wave';f.gt=0;f.lookYaw='cam';}}}
+    else{f.tm-=dt;f.gt=(f.gt||0)+dt;if(f.lookYaw!==null){const y=f.lookYaw==='cam'?atan2(cam.position.x-f.x,cam.position.z+f.y):f.lookYaw;if(abs(dA(f.yaw,y))>.02)f.yaw+=clamp(dA(f.yaw,y)*2.4,-dt*1.7,dt*1.7);}
       if(f.g==='wave'&&f.gt>2.8)f.g=null;if(f.asked&&f.tm<0){f.asked=false;f.g=null;f.lookYaw=null;}}
-    const stair=f.q.st!==undefined,cyc=stair?.70:.88,wT=moving?clamp(f.v/.55,0,1):0;f.w+=(wT-f.w)*min(1,dt*7);f.cl+=((stair&&moving?1:0)-f.cl)*min(1,dt*6);
+    const stair=f.q.st!==undefined,cyc=stair?.70:.74,wT=moving?clamp(f.v/.36,0,1):0;f.w+=(wT-f.w)*min(1,dt*7);f.cl+=((stair&&moving?1:0)-f.cl)*min(1,dt*6);
     // feet: each one stays exactly where it landed until it is its turn to swing
     if(moving&&f.v>.02){f.ph=(f.ph+f.v*dt/cyc)%1;feet.forEach((k,i)=>{const p=(f.ph+(i?0:.5))%1,sw=p>=.56;if(sw){const u=(p-.56)/.44,ahead=(1-p)*cyc+cyc*.27,q=nav.sample(f.R,f.s+ahead);
         if(k.k>=1){k.a.copy(k.p);k.ya=k.yaw;k.k=0;}let yw=atan2(q.dx,-q.dy);if(!q.dx&&!q.dy)yw=f.yaw;let X=q.x,Y=q.y,o=k.s*.066*SCALE*1.15;if(q.st!==undefined){const T=nav.st[q.st],n=nav.at(nav.ri(lerp(T.z0,T.z1,q.t)-2.75)-T.o,292-120*(Math.floor(clamp(q.t,0,.999)*T.N)+.5)/T.N);X=n[0];Y=n[1];}

@@ -67,7 +67,7 @@ im,o=wall('n_open.jpg',(132,105,67),lin(.68),.66,1.08);save('n_open.jpg',o)
 # the wooden floors: the printed floorboards' dark brown, with boards running front to back from where the printed ones stop
 IT,IU,IN,IA=mesh('interior');IC=IT.mean(1)
 VX,VZ=np.array([.927,.375]),np.array([.375,-.927])   # across the picture, and away from the viewer
-ROOM=((5.80,(3.610,-1.383),4.056),(8.39,(3.605,-1.372),3.648));GAP=.112
+ROOM=((3.17,(3.609,-1.381),4.778),(5.80,(3.610,-1.383),4.056),(8.39,(3.605,-1.372),3.648));GAP=.112
 def floors(n,o,brown):
     src=cv2.imread(SRC+n)[:,:,::-1].astype(np.float32)/255;S=len(src);br=lin(np.array(brown)/255.)
     for y,mid,wide in ROOM:
@@ -78,12 +78,15 @@ def floors(n,o,brown):
             if abs(D_)<1e-6:continue
             l1=((by-cy)*(gx-cx)+(cx-bx)*(gy-cy))/D_;l2=((cy-ay)*(gx-cx)+(ax-cx)*(gy-cy))/D_;l3=1-l1-l2;e=3/np.sqrt(abs(D_));e=min(e,.5);k=(l1>-e)&(l2>-e)&(l3>-e);k&=np.isnan(A_[y0:y1,x0:x1])|((l1>=0)&(l2>=0)&(l3>=0))
             A_[y0:y1,x0:x1][k]=(l1*aa[0]+l2*aa[1]+l3*aa[2])[k];B_[y0:y1,x0:x1][k]=(l1*bb[0]+l2*bb[1]+l3*bb[2])[k]
-        wood=(src[...,0]>src[...,2]*1.9)|(src.max(2)<.1);good=m&wood&np.isfinite(A_)
+        wood=(src[...,0]>src[...,2]*1.9)|(src.max(2)<.1)
+        if y<4:   # the kitchen was stone: leave out only the flat filler hidden under the furniture
+            vals,cnt=np.unique((src[m]*255).astype(int)//6,axis=0,return_counts=True);fill=(vals[cnt.argmax()]+.5)*6/255;wood=cv2.dilate((np.abs(src-fill).max(2)<.03).astype(np.uint8),np.ones((3,3)))==0
+        good=m&wood&np.isfinite(A_)
         R_=160;N_=int(6.4*R_);ix=np.clip(((A_+3.2)*R_),0,N_-1);iy=np.clip(((B_+3.2)*R_),0,N_-1);f=np.zeros((N_,N_),np.float32);w=f.copy();gi=(iy[good].astype(int),ix[good].astype(int));np.add.at(f,gi,src[...,0][good]);np.add.at(w,gi,1.)
         val=f/np.maximum(w,1);done=w>0;wt=done.astype(np.float32);acc=val*wt
         for sg in(1,2,4,8,16,40,150):
             n_=cv2.GaussianBlur(acc,(0,0),sg);d_=cv2.GaussianBlur(wt,(0,0),sg);new=~done&(d_>(.02 if sg<150 else -1));val[new]=(n_/np.maximum(d_,1e-6))[new];done|=new
-        f8=np.clip(val*255,0,255).astype(np.uint8);f8=cv2.medianBlur(f8,15)
+        f8=np.clip(val*255,0,255).astype(np.uint8);f8=cv2.medianBlur(f8,31 if y<4 else 15)
         for _ in range(3):f8=cv2.bilateralFilter(f8,13,30,7)
         L=cv2.GaussianBlur(f8.astype(np.float32)/255,(0,0),1.5);ref=lin(np.percentile(src[...,0][good],70))
         hit=m|(cv2.dilate(m.astype(np.uint8),np.ones((5,5)))>0);hit&=np.isfinite(A_);l=lin(L[iy[hit].astype(int),ix[hit].astype(int)]);k=np.clip((l/ref)**.5,.38,1.25)

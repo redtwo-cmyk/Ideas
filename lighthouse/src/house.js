@@ -8,6 +8,7 @@ import {loadFerry} from './boat.js';
 import {pack} from './pack.js';
 import {makeStill,STILL} from './still.js';
 import {makeIndoors} from './indoors.js';
+import {loadMoves} from './moves.js';
 const $=s=>document.querySelector(s),{min,max,sin,cos,abs,PI,random}=Math,cl=(x,a=0,b=1)=>min(b,max(a,x));
 const W=480,H=800,RH=250,GAP=25;                                  // the display, a room on it, and the strip a printed floor covers
 const ROOMS=[{f:2,y:0,n:'Study'},{f:1,y:RH+GAP,n:'Bedroom'},{f:0,y:2*(RH+GAP),n:'Kitchen'}],FRONT=[-.375,.927],DIST=16,VH=[2.38,2.42,2.24];   // how much of each room's height is shown
@@ -31,7 +32,7 @@ export async function main(){
     const hw=v/2*W/RH,wb=wall(y-v/2)/hw,wt=wall(y+v/2)/hw,a=2/(wb+wt),b=(wt-wb)/(wt+wb);H4.set(a,0,0,0, 0,1,0,b, 0,0,1,0, 0,b,0,1);cam.projectionMatrix.premultiply(H4);
     if(pick){const nx=pick[0]/W*2-1,ny=1-pick[1]/RH*2;PK.set(W,0,0,-nx*W, 0,RH,0,-ny*RH, 0,0,1,0, 0,0,0,1);cam.projectionMatrix.premultiply(PK);}cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();};
   const day=makeDay({scene,meta,G}),snd={},game=makeGame(),g=game.g,sky=makeSky(g);game.snd=snd;game.sky=sky;game.touch=true;for(const k of['play','hold','step','thunder'])snd[k]=()=>{};let sayT=0;const say=(m,s=6)=>{$('#say').textContent=m;$('#say').classList.add('on');sayT=s;};
-  const parts=await loadFerry(G),life=await makeLife({parts,env,game,scene,day,say,lamps:meta.lamps,renderer:r,sun:new THREE.Vector3(...meta.sun),G}),J=life.jobs,indoors=makeIndoors({life,game,day});await ready;await game.load(day);sky.set(g.sky==='storm'?'storm':'clear');J.phase=day.phase;day.onSkip=(a,b)=>game.skipped(a,b);
+  const parts=await loadFerry(G),life=await makeLife({parts,env,game,scene,day,say,lamps:meta.lamps,renderer:r,sun:new THREE.Vector3(...meta.sun),G}),J=life.jobs,mv=await loadMoves(scene),indoors=makeIndoors({life,game,day,mv});await ready;await game.load(day);sky.set(g.sky==='storm'?'storm':'clear');J.phase=day.phase;day.onSkip=(a,b)=>game.skipped(a,b);
   const D={day:new THREE.Color('#8fc6ea'),dusk:new THREE.Color('#e58a5c'),night:new THREE.Color('#101c3c'),storm:new THREE.Color('#5c6b7a'),white:new THREE.Color('#dfe8ff'),c:new THREE.Color()};
   // ---------------------------------------------------------------- touch
   const rc=new THREE.Raycaster(),pt=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),pm=new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:'varying vec3 w;void main(){gl_FragColor=vec4(w,1.);}'});
@@ -59,7 +60,7 @@ export async function main(){
     if(game.doing!==shown){shown=game.doing;$('#doing').textContent=shown;}outside();};
   const still=makeStill({r,scene,cam,aim,G,ROOMS,W,RH});cv.addEventListener('webglcontextrestored',()=>{still.ready=false;});
   const draw=()=>{if(!still.ready)still.make(r.getPixelRatio());const c=D.c.copy(D.day).lerp(D.storm,sky.gloom).lerp(D.dusk,day.warm*.8).lerp(D.night,day.night).lerp(D.white,env.uZ.value*.8);r.setScissorTest(false);r.setViewport(0,0,W,H);r.setClearColor(0x000000,1);r.clear();r.setScissorTest(true);r.setClearColor(c,1);
-    const who=[life.F,life.B],vis=who.map(o=>o.root.visible);for(const q of ROOMS){aim(q.f);let any=false;who.forEach((o,i)=>{o.root.visible=vis[i]&&seen(o,q.f);any=any||o.root.visible;});r.setViewport(0,H-q.y-RH,W,RH);r.setScissor(0,H-q.y-RH,W,RH);still.lay(q.f,c,any&&!off.flat);if(off.who)who.forEach(o=>o.root.visible=false);if(!off.bare)r.render(scene,cam);}who.forEach((o,i)=>o.root.visible=vis[i]);r.setScissorTest(false);r.setViewport(0,0,W,H);};
+    const who=[life.F,life.B],vis=who.map(o=>o.root.visible);for(const q of ROOMS){aim(q.f);mv.room(q.f);life.room(1-env.uLm.value,q.f===0?env.uFi.value:0);let any=false;who.forEach((o,i)=>{o.root.visible=vis[i]&&seen(o,q.f);any=any||o.root.visible;});r.setViewport(0,H-q.y-RH,W,RH);r.setScissor(0,H-q.y-RH,W,RH);still.lay(q.f,c,any&&!off.flat);if(off.who)who.forEach(o=>o.root.visible=false);if(!off.bare)r.render(scene,cam);}life.room(0,0);who.forEach((o,i)=>o.root.visible=vis[i]);r.setScissorTest(false);r.setViewport(0,0,W,H);};
   // a speed test: leave parts out in turn and see how quickly the pictures come
   const TESTS=[['Nothing drawn',{none:1}],['Rooms only',{bare:1,flat:1}],['Rooms and shadows',{bare:1}],['And the small things',{who:1}],['Everything',{}]];let off={},tt=null;
   api.test=done=>{let i=-1,n=0,s=0;const out=[];const next=()=>{if(++i>=TESTS.length){off={};tt=null;sayT=0;$('#say').classList.remove('on');done(out);return;}off=TESTS[i][1];n=0;s=performance.now();say('Speed test: '+(i+1)+' of '+TESTS.length,5);};next();tt=now=>{n++;const e=now-s;if(e>4000){out.push([TESTS[i][0],Math.round((n-m0)/(e-1000)*1000)]);next();m0=0;}else if(e<1000)m0=n;};let m0=0;};

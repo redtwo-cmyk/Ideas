@@ -2,11 +2,14 @@
 import * as THREE from 'three';
 const {sin,cos,min,max,PI}=Math,ss=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
 // shared by every shader on the island: n night 0..1, w sunset glow 0..1, l lamp lit 0..1, a beam direction
-export const env={uN:{value:0},uW:{value:0},uL:{value:0},uA:{value:0},uG:{value:0},uH:{value:0},uV:{value:.1},uR:{value:0},uZ:{value:0},uB:{value:new THREE.Vector4()},uBd:{value:new THREE.Vector2(.9578,.2873)},uS:{value:new THREE.Vector4(0,1,0,0)},uSn:{value:0},uO:{value:new THREE.Vector4(0,1,0,0)},uAu:{value:0},uAt:{value:0},uMk:{value:0},uM0:{value:new THREE.Vector3()},uM1:{value:new THREE.Vector3(0,1,0)}}; // weather: g gloom, h haze, v wind, r wet ground, z lightning
+export const env={uN:{value:0},uW:{value:0},uL:{value:0},uA:{value:0},uG:{value:0},uH:{value:0},uV:{value:.1},uR:{value:0},uZ:{value:0},uB:{value:new THREE.Vector4()},uBd:{value:new THREE.Vector2(.9578,.2873)},uS:{value:new THREE.Vector4(0,1,0,0)},uSn:{value:0},uO:{value:new THREE.Vector4(0,1,0,0)},uAu:{value:0},uAt:{value:0},uLm:{value:1},uFi:{value:0},uMk:{value:0},uM0:{value:new THREE.Vector3()},uM1:{value:new THREE.Vector3(0,1,0)}}; // weather: g gloom, h haze, v wind, r wet ground, z lightning
 export const ENV=`uniform float uN,uW,uL,uA,uG,uH,uV,uR,uZ,uSn;uniform vec4 uS;
 vec3 air(){return mix(mix(vec3(.80,.845,.875),vec3(.90,.70,.60),uW*.6),vec3(.085,.125,.205),uN)*(1.-(.12*uG+.34*uG*uG)*(1.-uN))+uZ*vec3(.16,.19,.26);}
 vec3 hazy(vec3 c,float d){return mix(c,air(),uH*.92*smoothstep(5.,78.,d));}
 vec3 dull(vec3 c,float k){float g=uG*k*(1.-.6*uN)*(1.-.38*uSn);c=mix(c,mix(vec3(dot(c,vec3(.3,.6,.1))),c,.78)*mix(vec3(.72,.77,.85),vec3(.47,.535,.65),uG),g);return c*(1.-.17*uR*k)+c*uZ*k*vec3(.55,.70,1.05);}`;
+// a room with its lamp out keeps the daylight's shapes, in moonlight. And the stove throws its glow forward across the floor
+export const MOON=`uniform float uLm,uFi;vec3 moon(vec3 d,vec3 n){float l=dot(d,vec3(.3,.6,.1));return mix(vec3(l),d,.55)*vec3(.20,.29,.50)+n*.05;}
+vec3 fire(vec3 d,vec3 w){if(uFi<.01)return vec3(0.);vec3 q=w-vec3(5.50,3.55,-2.97);float a=1./(.55+dot(q,q)*1.5),f=clamp(dot(normalize(q+vec3(-.16,0.,.12)),vec3(-.807,.0,.59))*1.3+.25,0.,1.);return (d*.85+.05)*vec3(1.15,.46,.13)*uFi*a*f*step(w.y,5.75)*2.3+vec3(1.,.36,.05)*smoothstep(.26,.17,length(w-vec3(5.27,3.53,-3.35)))*smoothstep(.50,.75,d.b)*min(1.,uFi*9.)*uN;}`;
 export const LEN={day:1080,dusk:210,night:300,dawn:60},ORDER=['day','dusk','night','dawn'];
 export function makeDay({scene,meta,G}){
   const D={phase:'day',t:0,lit:false,wantLamp:false,night:0,warm:0,onPhase:null},c=new THREE.Vector3(3.9,2.75+10.3,-2.1);

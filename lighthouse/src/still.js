@@ -2,14 +2,14 @@
 // Every frame then lays that picture down (light, weather and the two shadows still live) and only what moves is drawn on top.
 import * as THREE from 'three';
 import {cast,CAST} from './life.js';
-import {env,ENV} from './day.js';
+import {env,ENV,MOON} from './day.js';
 export const STILL=2;                                             // the layer the big room models live on; only the baking camera and taps look there
 export function makeStill({r,scene,cam,aim,G,ROOMS,W,RH}){
   const big=[G.interior,G.open],mode={value:0},live=big.map(m=>m.material),bake=big.map((m,i)=>G.baking(live[i],i?'open':'interior',mode)),geo=new THREE.PlaneGeometry(2,2),ocam=new THREE.Camera();big.forEach(m=>m.layers.set(STILL));
   const mat=(k,sh)=>new THREE.ShaderMaterial({depthFunc:THREE.AlwaysDepth,toneMapped:false,uniforms:{A:{value:null},B:{value:null},Z:{value:null},inv:{value:new THREE.Matrix4()},sky:{value:new THREE.Color()},...cast,...env},
     vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader:`varying vec2 v;uniform sampler2D A,B;uniform highp sampler2D Z;uniform mat4 inv;uniform vec3 sky;${CAST}${ENV}void main(){vec4 a=texture2D(A,v),b=texture2D(B,v);float z=texture2D(Z,v).r;vec3 c=mix(a.rgb,b.rgb,uN);
-      ${sh?'if(z<1.){vec4 p=inv*vec4(vec3(v,z)*2.-1.,1.);c=castOn(c,p.xyz/p.w);}':''}c=dull(c*mix(vec3(1.),vec3(1.03,.90,.79),uW),b.a/max(a.a,.01));gl_FragColor=vec4(c+sky*(1.-a.a),1.);gl_FragDepth=z;}`});
+    fragmentShader:`varying vec2 v;uniform sampler2D A,B;uniform highp sampler2D Z;uniform mat4 inv;uniform vec3 sky;${CAST}${ENV}${MOON}void main(){vec4 a=texture2D(A,v),b=texture2D(B,v);float z=texture2D(Z,v).r;vec3 c=mix(a.rgb,mix(moon(a.rgb,b.rgb),b.rgb,uLm),uN);
+      ${sh?'if(z<1.){vec4 p=inv*vec4(vec3(v,z)*2.-1.,1.);c=castOn(c,p.xyz/p.w);c+=fire(a.rgb,p.xyz/p.w);}':''}c=dull(c*mix(vec3(1.),vec3(1.03,.90,.79),uW),b.a/max(a.a,.01));gl_FragColor=vec4(c+sky*(1.-a.a),1.);gl_FragDepth=z;}`});
   const R=ROOMS.map(q=>{const plain=mat(q.f,false),shade=mat(q.f,true),m=new THREE.Mesh(geo,plain),s=new THREE.Scene();m.frustumCulled=false;s.add(m);return {q,plain,shade,m,s,t:[]};});
   const S={ready:false,make(ratio){
     const w=Math.round(W*ratio),h=Math.round(RH*ratio);r.setScissorTest(false);
@@ -19,6 +19,6 @@ export function makeStill({r,scene,cam,aim,G,ROOMS,W,RH}){
       aim(o.q.f);r.setClearColor(0,0);o.t.forEach((t,i)=>{mode.value=i===1?1:0;r.setRenderTarget(t);r.clear();r.render(scene,cam);});
       const inv=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).invert();for(const m of[o.plain,o.shade]){const u=m.uniforms;u.A.value=o.t[0].texture;u.B.value=o.t[1].texture;u.Z.value=z;u.inv.value.copy(inv);}}
     r.setRenderTarget(null);cam.layers.set(0);big.forEach((m,i)=>{m.material=live[i];for(const k of['m','mn'])live[i].uniforms[k].value.dispose();});S.ready=true;},   // the big room pictures leave the graphics memory until they are needed again
-  lay(k,sky,shaded){const o=R.find(o=>o.q.f===k);o.m.material=shaded?o.shade:o.plain;o.m.material.uniforms.sky.value.copy(sky).convertLinearToSRGB();r.render(o.s,ocam);}};
+  lay(k,sky,shaded){shaded=shaded||k===0&&env.uFi.value>.02;const o=R.find(o=>o.q.f===k);o.m.material=shaded?o.shade:o.plain;o.m.material.uniforms.sky.value.copy(sky).convertLinearToSRGB();r.render(o.s,ocam);}};
   return S;
 }

@@ -111,8 +111,9 @@ export function makeIndoors({life,game,day}){
   let last1='';{const s=J.finished;J.finished=(id,u)=>{last1=id;s(id,u);};}
   J.plan=()=>plan&&plan.slice();
   // ============================================================== Basil's own business. Each act is a list of steps: run somewhere, or do something for a while
-  const to=(l,x,y,v=1.4,o)=>({to:nav.near(l,x,y),l,v,...o}),doing=(d,p,o)=>({d,p,...o}),hop=(x,y,h,d=.5,l)=>({hop:[x,y,h],d,l}),down=(l,x,y,d=.45)=>{const n=nav.near(l,x,y);return {hop:[n[0],n[1],0],d,l};};
-  const look=(p,T,turn=true)=>{const dx=p.x-b.x,dz=p.z+b.y,ds=hypot(dx,dz),e=turnTo(atan2(dx,dz),turn);T.look=cl(e,-.8,.8);T.headX=cl(-Math.atan2(p.y-(b.base+b.ny)-.33,max(.22,ds))*.85,-.75,.45);return ds;},turnTo=(y,turn=true)=>{let e=(y-b.yaw)%(2*PI);if(e>PI)e-=2*PI;if(e<-PI)e+=2*PI;if(turn&&abs(e)>.12)b.yaw+=cl(e,-dtNow*5,dtNow*5);return e;};let dtNow=0;
+  // speeds and times below are written for a kitten; LAZY makes a grown cat of him. Leaps keep nearly their own time, or he would float
+  const LAZY=.60,to=(l,x,y,v=1.4,o)=>({to:nav.near(l,x,y),l,v:v*(v>2?.56:LAZY)+(v>2?0:.05),fast:v>1.8,...o}),doing=(d,p,o)=>({d:d>.9?d*1.6:d*1.15,p,...o}),hop=(x,y,h,d=.5,l)=>({hop:[x,y,h],d:d*1.15,l}),down=(l,x,y,d=.52)=>{const n=nav.near(l,x,y);return {hop:[n[0],n[1],0],d,l};};
+  const look=(p,T,turn=true)=>{const dx=p.x-b.x,dz=p.z+b.y,ds=hypot(dx,dz),e=turnTo(atan2(dx,dz),turn);T.look=cl(e,-.8,.8);T.headX=cl(-Math.atan2(p.y-(b.base+b.ny)-.33,max(.22,ds))*.85,-.75,.45);return ds;},turnTo=(y,turn=true)=>{let e=(y-b.yaw)%(2*PI);if(e>PI)e-=2*PI;if(e<-PI)e+=2*PI;if(turn&&abs(e)>.12)b.yaw+=cl(e*4,-dtNow*3.2,dtNow*3.2);return e;};let dtNow=0;
   // his toys
   const ball=keep();add(ball,Sp(.085,14,10),wool);for(let i=0;i<6;i++)add(ball,To(.083,.0065),yarn,0,0,0,i*.55,i*1.1,i*.4);fuse(ball);ball.scale.setScalar(1.3);
   const moth=keep(),wings=[-1,1].map(s=>{const w=new THREE.Group();const q=new THREE.Shape();q.moveTo(0,0);q.bezierCurveTo(.02,.09,.12,.10,.11,.02);q.bezierCurveTo(.12,-.02,.06,-.10,0,-.02);const m=add(w,new THREE.ShapeGeometry(q,5),mat('#f2a63a',{side:THREE.DoubleSide,roughness:.8}),0,0,0,-PI/2,0,0,[s,1,1]);add(w,new THREE.CircleGeometry(.018,10),snowy,s*.075,.002,-.035,-PI/2);moth.add(w);return w;});moth.scale.setScalar(1.6);add(moth,Sp(.012,8,6),M.dark,0,0,0,0,0,0,[1,1,4]);
@@ -147,28 +148,28 @@ export function makeIndoors({life,game,day}){
     // waiting for him
     *door(){yield to(1,3.42,2.02,1.2);yield doing(7,T=>{turnTo(-.38);T.look=.25*sin(toyT*.7);T.sit=1;T.tailUp=.3;});},
     // with Francis on the other end of the string
-    *feather({l,bp}){yield to(l,...bp,1.8);const mid=()=>fAt.y>-50?fAt:F.root.position;for(let i=0;i<40&&playing;i++){yield doing(1+random()*1.2,T=>{look(mid(),T);T.sit=1;T.bat=1;T.tailUp=.4;});yield doing(.55,(T,u)=>{look(mid(),T);T.bat=1;T.stretch=.25;b.ny=.34*sin(PI*u);if(u>.45&&u<.55&&fAt.y>-50)fv.add(V((random()-.5)*2.4,.8,(random()-.5)*2.4));});}},
+    *feather({l,bp}){yield to(l,...bp,1.8);const mid=()=>fAt.y>-50?fAt:F.root.position;for(let i=0;i<40&&playing;i++){yield doing(1.6+random()*2,T=>{look(mid(),T);T.sit=1;T.bat=1;T.tailUp=.4;});yield doing(.55,(T,u)=>{look(mid(),T);T.bat=1;T.stretch=.25;b.ny=.34*sin(PI*u);if(u>.45&&u<.55&&fAt.y>-50)fv.add(V((random()-.5)*2.4,.8,(random()-.5)*2.4));});}},
     // a broom is only a very big toy
-    *broom({l}){for(let i=0;i<12;i++){if(!(J.cmd&&J.cmd.sweep===l))return;const n=nav.near(l,...near(broomAt,.42));if(hypot(n[0]-b.x,n[1]-b.y)>.30)yield to(l,...n,1.7);yield doing(1.1,T=>{look(broomAt,T);T.crouch=1;T.tailUp=.15;b.wiggle=1;});yield doing(.5,(T,u)=>{look(broomAt,T);T.bat=1;b.ny=.14*sin(PI*u);});}},
+    *broom({l}){for(let i=0;i<12;i++){if(!(J.cmd&&J.cmd.sweep===l))return;const n=nav.near(l,...near(broomAt,.42));if(hypot(n[0]-b.x,n[1]-b.y)>.30)yield to(l,...n,1.7);yield doing(2.6,T=>{look(broomAt,T);T.crouch=1;T.tailUp=.15;b.wiggle=T0>2.8;});yield doing(.5,(T,u)=>{look(broomAt,T);T.bat=1;b.ny=.14*sin(PI*u);});}},
     *copy(){yield to(2,2.85,1.80,1.3);for(let i=0;i<14;i++){if(i&&!(J.cmd&&J.cmd.exercise))return;yield doing(1.5,T=>{turnTo(.6);T.stretch=1;T.tailUp=.9;});yield doing(.9,T=>{T.sit=1;});}},
   };
   const near=(p,d)=>{const x=b.x-p.x,y=b.y+p.z,r=max(.01,hypot(x,y));return nav.near(lvl(),p.x+x/r*d,-p.z+y/r*d);};
   // the mouse keeps to a line of its own, and the butterfly wanders about a point
-  const run={P:null,s:0,v:1,path(P,v){run.P=P.map(p=>V(p[0],K0+.012,-p[1]));run.v=v;run.s=0;mouse.position.copy(run.P[0]);}},fly={l:1,c:V(),out:0};let mouthful=false,cur=null,step=null,T0=0,went=false,hx=null;
-  const end=()=>{cur=step=null;const left=J.away;b.show=null;b.fix=undefined;b.wiggle=0;mouthful=false;for(const o of[ball,moth,mouse,snack])o.visible=false;mouse.rotation.z=0;if(b.q.st===undefined&&!b.q.door){b.R=null;b.v=0;b.q={l:b.l,h:b.h};}b.mode='idle';b.tm=left?.25:1.5+random()*2;};
+  const run={P:null,s:0,v:1,path(P,v){run.P=P.map(p=>V(p[0],K0+.012,-p[1]));run.v=v*.58;run.s=0;mouse.position.copy(run.P[0]);}},fly={l:1,c:V(),out:0};let mouthful=false,cur=null,step=null,T0=0,went=false,hx=null;
+  const end=()=>{cur=step=null;const left=J.away;b.show=null;b.fix=undefined;b.wiggle=0;mouthful=false;for(const o of[ball,moth,mouse,snack])o.visible=false;mouse.rotation.z=0;if(b.q.st===undefined&&!b.q.door){b.R=null;b.v=0;b.q={l:b.l,h:b.h};}b.mode='idle';b.tm=left?2+random()*3:14+random()*16;};
   const adv=()=>{if(step&&step.end)step.end();const n=cur.next();if(n.done){end();return false;}step=n.value;T0=0;went=false;return true;};
   const show=(dt,t,T)=>{dtNow=dt;b.wiggle=0;b.mode='idle';b.tm=2;b.nap=null;b.lure=null;T0+=dt;if(!step&&!adv())return 0;
-    if(step.to){if(!went){went=true;b.fix=undefined;b.ny=0;if(!go(b,step.l,...step.to)){adv();return 0;}}const fast=step.v>1.8;T.tailUp=fast?.9:.7;T.crouch=fast?.25:0;const done=follow(b,dt,step.v,fast?14:9);if(done||T0>16)adv();return 1;}
+    if(step.to){if(!went){went=true;b.fix=undefined;b.ny=0;if(!go(b,step.l,...step.to)){adv();return 0;}}const fast=step.fast;T.tailUp=fast?.9:.7;T.crouch=fast?.25:0;const done=follow(b,dt,step.v,fast?9:6);if(done||T0>34)adv();return 1;}
     if(step.hop){if(!went){went=true;hx=[b.x,b.y,b.ny];b.fix=nav.F[(step.l||b.l)-1]+.012;}const u=cl(T0/step.d),[x,y,h]=step.hop;b.x=lerp(hx[0],x,u);b.y=lerp(hx[1],y,u);b.ny=lerp(hx[2],h,ss(u))+.20*sin(PI*u);turnTo(atan2(x-hx[0],-(y-hx[1])));T.stretch=.5;T.tailUp=.6;if(u>=1){b.ny=h;if(!h)b.fix=undefined;adv();}return 0;}
     step.p(T,cl(T0/step.d),T0);if(T0>=step.d)adv();return 0;};
   show.end=end;
   const start=(id,o)=>{if(cur)end();b.nap=null;b.lure=null;if(b.q.st===undefined&&!b.q.door){b.R=null;b.v=0;}cur=ACT[id](o||{});step=null;b.show=show;J.basil=id;};
   // which act next. He does not repeat himself, and he saves the best for when he has the place to himself
-  const seen=[];const next=away=>{const o=['wool','moth','mouse','zoom','seat',...(g.fish>1?['fish']:[]),...(away?['door']:[])].filter(k=>!seen.includes(k)),k=pick(o);seen.push(k);if(seen.length>4)seen.shift();return k;};
+  const seen=[];const next=away=>{const o=['wool','moth','mouse',...(random()<.3?['zoom']:[]),'seat','seat',...(g.fish>1?['fish']:[]),...(away?['door']:[])].filter(k=>!seen.includes(k)),k=pick(o);seen.push(k);if(seen.length>4)seen.shift();return k;};
   const SAY={wool:'Basil has found the wool',moth:'Basil is after a butterfly',mouse:'Basil has seen a mouse',zoom:'Basil has gone mad on the stairs',seat:'Basil is trying out the furniture',fish:'Basil is eyeing up the fish',door:'Basil is waiting by the door'};
   hooks.show=()=>{const c=J.cmd,quiet=f.sleep||day.phase==='night';if(playing)return false;
     if(c&&c.sweep===b.l&&b.l>0){start('broom',{l:c.sweep});return true;}if(c&&c.exercise&&random()<.8){start('copy');return true;}
-    if(J.away||random()<(quiet?.12:.42)){const k=next(J.away);start(k);if(J.away)game.doing=(game.doing.split('. ')[0]||'Francis is out').replace(/^Popping.*/,'Out for a bit')+'. '+SAY[k];return true;}return false;};
+    if(J.away||random()<(quiet?.08:.30)){const k=next(J.away);start(k);if(J.away)game.doing=(game.doing.split('. ')[0]||'Francis is out').replace(/^Popping.*/,'Out for a bit')+'. '+SAY[k];return true;}return false;};
   let away=false;
   // -------------------------------------------------------------- every frame, after the two of them have been posed
   let dtA=0;J.afters.push((dt,t,vis)=>{toyT=t;dtA=dt;

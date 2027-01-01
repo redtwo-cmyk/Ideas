@@ -251,8 +251,8 @@ export function makeJobs({boat,mend,parts,scene,f,F,b,B,nav,day,env,say,lit,uF,S
 
   // ---------------------------------------------------------------- deciding what is next
   const kill=()=>{J.job=J.cmd=J.gen=null;};
-  const start=(id,user,p)=>{kill();J.heft=1;J.job={id,user};J.gen=JOBS[id](user,p);if(!b.lure)b.tm=min(b.tm,1.5);f.g=null;f.lookYaw=null;};
-  const next=()=>{const c=J.gen.next();J.cmd=c.done?null:c.value;if(c.done){const id=J.job.id;game.did(id);if(J.finished)J.finished(id,J.job.user);J.job=J.gen=null;J.rest=2.5+random()*3.5;f.g=pick([null,'hips','look','hips','think']);f.gt=0;f.lookYaw=null;}};
+  const start=(id,user,p)=>{kill();J.heft=1;J.job={id,user};J.gen=JOBS[id](user,p);if(!b.lure&&user)b.tm=min(b.tm,1.5);f.g=null;f.lookYaw=null;};
+  const next=()=>{const c=J.gen.next();J.cmd=c.done?null:c.value;if(c.done){const id=J.job.id;game.did(id);if(J.finished)J.finished(id,J.job.user);J.job=J.gen=null;J.rest=1.5+random()*2.5;f.g=pick([null,'hips','look','hips','think']);f.gt=0;f.lookYaw=null;}};
   J.pk=0;J.ph=0;J.pv=0;J.free=()=>J.sk<.02&&J.lk<.02&&J.pk<.02;
   J.hurry=()=>J.job&&(J.job.id==='lamp'||J.job.id==='shelter'||!!(game.sky&&game.sky.wetOut&&f.l===0));
   J.poorly=()=>{if(g.ill)say('Francis is ill in bed. He will be up again in the morning, once he has rested');return !!g.ill;};
@@ -267,7 +267,7 @@ export function makeJobs({boat,mend,parts,scene,f,F,b,B,nav,day,env,say,lit,uF,S
     if(boat.near()&&boat.state!=='out'&&!boat.landed&&!famished()&&!due&&!f.sleep&&!(game.sky&&game.sky.storm)&&!(J.job&&(J.job.user||!['potter','pet','veg','mend','shelter','paint','tune','kite','snowman'].includes(J.job.id)))&&!J.carry&&!J.load&&!J.log){J.stop();start('boat');}
     if(!J.job){if(J.rest>0){J.rest-=dt;return;}let w=J.choose?J.choose():game.want(day.phase);if(w==='sleep'&&J.slept)w='potter';if(w==='nap')start('sleep',true);else start(w);}
     if(!J.cmd){next();if(!J.cmd)return;}run(dt);};
-  const EASY=.7;
+  const EASY=.84;
   const run=dt=>{const c=J.cmd;
     if(c.act){J.seat=c.seat||J.seat;if(c.face!==undefined)f.lookYaw=c.face;c.T+=dt*(c.sleep?1:EASY);if(c.on)c.on(c.T,dt);if(c.lie&&!c.called){c.called=true;b.tm=min(b.tm,3);if(b.nap&&b.mode==='nap')b.tm=min(b.tm,3);}if(c.T>c.dur||(c.until&&c.until())){J.held=c;if(c.done)c.done();next();}}
     else if(!c.went){if(!J.free())return;c.went=true;f.mode=go(f,c.l,c.x,c.y)?'walk':'idle';f.lookYaw=null;}

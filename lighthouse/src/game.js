@@ -1,5 +1,5 @@
 // What the days add up to: food in the kitchen, how Francis and Basil are doing, what is growing, and remembering it all.
-export const SLOW=.445;   // how fast they get hungry and things need doing, now that the day is longer
+export const SLOW=.09;   // how fast they get hungry and things need doing, now that the day is longer
 const {min,max,exp,random}=Math,cl=(x,a=0,b=1)=>min(b,max(a,x));
 export const CAP=12,ILL=150,DARK=50;   // seconds in bed at the least, and seconds of dark that make it a dark night
 import {clean} from './letters.js';
@@ -27,7 +27,7 @@ export function makeGame(){
     newDay(){const l=G.tally();if(l)G.note(l);g.day++;for(const k in cheer)cheer[k]*=.3;},
     tick(dt,asleep,lampWrong,rain=0,burning=false){
       if(!(dt>0))return;dt*=SLOW;{const k=G.sky&&G.sky.kind,s=G.season?G.season.i:0;if(!G.was)G.was={k,s,goods:g.goods};if(k!==G.was.k){if(k==='storm')G.note('Storm coming in. Everything tied down that can be.');G.was.k=k;}if(s!==G.was.s){G.was.s=s;G.note(['Spring is here. The garden can wake up.','First day of summer.','Autumn. The oak has started to turn.','Winter now. Nothing new will grow until spring.'][s]);}if(g.goods===3&&G.was.goods!==3)G.note('The supply boat came in with oil and timber.');G.was.goods=g.goods;}
-      if(burning){const o=g.oil;g.oil=max(0,o-dt/100);if(o>1.5&&g.oil<=1.5)g.boat=min(g.boat,g.late?g.boat:g.day+1);}
+      if(burning){const o=g.oil;g.oil=max(0,o-dt/170);if(o>1.5&&g.oil<=1.5)g.boat=min(g.boat,g.late?g.boat:g.day+1);}
       G.stakes(dt,asleep,burning);for(const k in rec)rec[k]+=dt;
       g.food=cl(g.food-dt/(asleep?1400:740));g.energy=cl(g.energy+(asleep?dt/55:-dt/1000));g.bfood=cl(g.bfood-dt/(asleep?1300:760));
       const want=.07+.32*cl(g.food/.45)+.22*cl(g.energy/.4)+.13*g.bmood+(lampWrong?0:.12);g.mood+=(want-g.mood)*dt/95;
@@ -58,7 +58,7 @@ export function makeGame(){
       g.nDark++;G.note('The lamp was dark last night. That must not happen again.');g.run=0;g.mood=cl(g.mood-.2);const i=[0,1].find(k=>!mend.broken(k)),l=!g.late&&!(G.boat&&G.boat.near());if(i!==undefined)mend.snap(i,true);if(l){g.late=1;g.boat=max(g.boat,g.day+1);}
       if(G.say)G.say((i!==undefined?'With no light to steer by, a boat hit the jetty in the night':'It was a dark night, and boats kept well away')+(l?'. The supply boat will be late':''),11);},
     // the rest of a skipped night still burns oil, or stays dark
-    skipped(sec,lit){const n=sec/100,u=lit&&!(g.ill&&!G.lit())?min(g.oil,n):0;g.oil-=u;g.dark+=(n-u)*100;g.food=cl(g.food-sec/1000);if(g.ill)g.ill=max(.01,g.ill-sec);},
+    skipped(sec,lit){sec*=SLOW;const n=sec/170,u=lit&&!(g.ill&&!G.lit())?min(g.oil,n):0;g.oil-=u;g.dark+=(n-u)*170;g.food=cl(g.food-sec/1000);if(g.ill)g.ill=max(.01,g.ill-sec);},
     pack:()=>JSON.stringify({...g,at:Date.now()}),
     // Saved beside the page, and in the browser as well in case one of the two isn't there.
     apply(o,day){if(!o||o.v!==1)return false;

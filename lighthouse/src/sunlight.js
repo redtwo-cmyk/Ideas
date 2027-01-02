@@ -4,14 +4,18 @@ import * as THREE from 'three';
 import {radius,FLOORS,SIDE,WIN} from './panes.js';
 const {min,max,sin,cos,abs,hypot,atan2,sqrt,tan,PI}=Math,cl=(x,a=0,b=1)=>min(b,max(a,x)),ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t);},mix=(a,b,t)=>a+(b-a)*t,DEG=PI/180;
 const AX=[3.9,-2.1],BK=[.375,-.927],RT=[.927,.375];
-export const sun={dir:new THREE.Vector3(0,1,0),col:new THREE.Color(),k:0,moon:0};
+export const sun={dir:new THREE.Vector3(0,1,0),col:new THREE.Color(),k:0,moon:0,at:new THREE.Vector4(0,0,-1,0),mat:new THREE.Vector4(0,0,-1,0)};   // at, mat: where the sun and the moon stand: across, above the horizon, which floor's window, how bright
 // where the light comes from: in at the right in the morning, high by noon, round to the middle windows and down into the sea at dusk
 export function aimSun(day,sky,LEN){
   const u=cl(day.t/LEN[day.phase]),clear=1-.97*ss(.05,.6,sky.gloom);let a,e,k,r,g,b,moon=0;
   if(day.phase==='dawn'){a=mix(2.06,1.98,u);e=mix(3.5,7,u);k=.75*ss(.35,1,u);[r,g,b]=[1,.70,.44];}
-  else if(day.phase==='day'){a=mix(1.98,.16,ss(.03,1,u));e=u<.55?mix(7,46,ss(.08,.55,u)):mix(46,19,ss(.55,1,u));k=mix(.75,1,ss(0,.12,u));const w=max(1-ss(0,.14,u),ss(.84,1,u));[r,g,b]=[1,mix(.86,.72,w),mix(.62,.44,w)];}
-  else if(day.phase==='dusk'){a=mix(.16,.03,u);e=mix(19,9,ss(0,.8,u));k=mix(1,.9,u)*(1-ss(.62,.86,u));[r,g,b]=[1,mix(.72,.50,ss(0,.5,u)),mix(.44,.20,ss(0,.5,u))];}
-  else{a=mix(.20,-.34,u);e=mix(27,38,u);k=.50*ss(.06,.25,u)*(1-ss(.88,1,u));[r,g,b]=[.42,.58,1];moon=1;}
+  else if(day.phase==='day'){a=mix(1.98,.20,ss(.03,.76,u));e=u<.42?mix(7,46,ss(.06,.42,u)):mix(46,17,ss(.42,1,u));k=mix(.75,1,ss(0,.10,u));const w=max(1-ss(0,.12,u),ss(.72,1,u));[r,g,b]=[1,mix(.86,.72,w),mix(.62,.44,w)];}
+  else if(day.phase==='dusk'){a=mix(.20,.06,u);e=mix(17,7,ss(0,.66,u));k=mix(1,.85,u)*(1-ss(.52,.68,u));[r,g,b]=[1,mix(.72,.46,ss(0,.55,u)),mix(.44,.17,ss(0,.55,u))];}
+  else{a=mix(.20,-.34,u);e=mix(18,38,u);k=.50*ss(.06,.25,u)*(1-ss(.90,1,u));[r,g,b]=[.42,.58,1];moon=1;}
+  // the sun comes in at the top of the study window in the late afternoon, passes the bedroom, and goes into the sea past the kitchen. The moon climbs back up the same way
+  sun.at.w=sun.mat.w=0;const st=day.phase==='day'?day.t-(LEN.day-1500):day.phase==='dusk'?day.t+1500:-1;
+  if(st>=0)for(const [f,t0,t1,y0,y1]of[[2,0,1260,.275,.045],[1,1200,2280,.215,.035],[0,2220,3180,.125,-.056]])if(st>=t0&&st<=t1){const q=(st-t0)/(t1-t0),s=min(ss(0,.05,q),f?1-ss(.86,1,q):1);if(s>=sun.at.w)sun.at.set(.050-.012*f,mix(y0,y1,q),f,s);}
+  if(moon)for(const [f,t0,t1,y0,y1]of[[0,0,.33,-.04,.10],[1,.31,.64,.03,.215],[2,.62,1,.04,.28]])if(u>=t0&&u<=t1){const q=(u-t0)/(t1-t0),s=min(f?ss(0,.12,q):1,f<2?1-ss(.94,1,q):1);if(s>=sun.mat.w)sun.mat.set(mix(.068,.046,q),mix(y0,y1,q),f,s);}
   e*=DEG;const h=cos(e);sun.dir.set(h*(sin(a)*RT[0]+cos(a)*BK[0]),sin(e),h*(sin(a)*RT[1]+cos(a)*BK[1]));sun.col.setRGB(r,g,b,THREE.LinearSRGBColorSpace);sun.k=k*clear;sun.moon=moon;return sun;
 }
 // how much of it reaches one point, 0..1

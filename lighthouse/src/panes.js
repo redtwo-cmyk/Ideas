@@ -34,20 +34,20 @@ export async function makePanes({scene,STILL}){
   return {mode,meshes};
 }
 // Everything outside. p is measured from the middle of the window, in room heights. One horizon runs behind the whole tower, so the kitchen sees mostly water and the study mostly sky.
-export const SEA=`uniform float T,F,U,Lit;
+export const SEA=`uniform float T,F,U,Lit;uniform vec4 SP,MP;
 float h1(vec2 p){p=fract(p*vec2(.3183,.3678)+vec2(.71,.113));p*=17.;return fract(p.x*p.y*(p.x+p.y));}
 float n1(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(h1(i),h1(i+vec2(1.,0.)),q.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),q.x),q.y);}
-vec3 outside(vec2 v){vec2 p=vec2((v.x-.5)*1.92,v.y-(.605-.078*F));float st=uG,d=max(0.,-p.y),y=max(0.,p.y),n=uN,w=uW*(1.-.8*st),x=p.x-F*.37;
+vec3 outside(vec2 v){vec2 p=vec2((v.x-.5)*1.92,v.y-(.575-.063*F));float st=uG,d=max(0.,-p.y),y=max(0.,p.y),n=uN,w=uW*(1.-.8*st),x=p.x-F*.37;
   vec3 hi=mix(mix(vec3(.38,.65,.90),vec3(.42,.36,.58),w),vec3(.030,.055,.150),n),lo=mix(mix(vec3(.74,.89,.96),vec3(1.,.64,.34),w),vec3(.10,.16,.31),n);
   hi=mix(hi,mix(vec3(.33,.39,.46),vec3(.035,.05,.09),n),st);lo=mix(lo,mix(vec3(.55,.61,.66),vec3(.08,.11,.17),n),st);
   vec3 c;
   // the sun goes down into the sea at dusk; the moon climbs at night
-  vec2 sp=p-vec2(.055,mix(.30,-.06,clamp(U*1.15,0.,1.))),mp=p-vec2(-.07+.05*F,.03+.035*F+(.085+.045*F)*U);float sun=w*(1.-n),moon=smoothstep(.35,.9,n)*(1.-st),s1f=step(F,.5),m1f=step(1.5,F);   // one sun and one moon: from where you stand only one window can line up with each
-
+  // one sun and one moon for the whole tower: from where you stand, only one window lines up with each
+  vec2 sp=p-SP.xy,mp=p-MP.xy;float s1f=step(abs(SP.z-F),.5)*SP.w*(1.-st),m1f=step(abs(MP.z-F),.5)*MP.w,sun=(1.-n)*(1.-st),moon=smoothstep(.35,.9,n)*(1.-st),near1=max(0.,1.-.5*abs(SP.z-F))*min(1.,SP.w)*w;
   if(p.y>0.){c=mix(lo,hi,smoothstep(0.,.30,y));
     float q=n1(vec2(x*7.+T*.02,y*19.))*.6+n1(vec2(x*16.+T*.03,y*42.))*.4;float cl=smoothstep(mix(.52,.22,st),mix(.70,.62,st),q)*smoothstep(.01,.06,y);
     c=mix(c,mix(mix(vec3(1.,.99,.96),vec3(1.,.70,.52),w),vec3(.16,.21,.34),n)*mix(1.,.62,st),cl*mix(.85,.5,n));
-    c=mix(c,vec3(1.,.90,.62),sun*s1f*smoothstep(.050,.044,length(sp)));c+=vec3(1.,.45,.15)*sun*mix(.16*exp(-max(0.,p.y)*7.),.45*exp(-length(sp)*11.),s1f);
+    float sd=length(sp);c+=mix(vec3(.30,.26,.16),vec3(.55,.24,.07),w)*sun*s1f*(exp(-sd*9.)+.6*exp(-sd*26.));c+=vec3(.20,.09,.02)*near1*sun*(1.-s1f)*exp(-y*7.);c=mix(c,mix(vec3(1.,.95,.70),vec3(1.,.82,.46),smoothstep(.25,.9,w)),sun*s1f*smoothstep(.050,.044,sd));
     vec2 g=floor(p*95.);float s=h1(g);c+=step(.968,s)*smoothstep(.34,.14,length(fract(p*95.)-.5))*(.35+.65*h1(g+7.))*(.7+.3*sin(T*2.+s*900.))*n*(1.-st)*(1.-cl)*smoothstep(.02,.1,y)*vec3(.85,.92,1.);
     float md=length(mp);c=mix(c,vec3(.97,.95,.86),moon*m1f*smoothstep(.036,.031,md)*(1.-.5*cl));c+=vec3(.35,.42,.60)*moon*mix(.10,.5*exp(-md*13.),m1f);
     float isl=.022*smoothstep(.16,.02,abs(x+.22))+.012*smoothstep(.10,.0,abs(x+.10));c=mix(c,mix(mix(vec3(.42,.58,.62),vec3(.46,.32,.40),w),vec3(.055,.085,.17),n)*mix(1.,.75,st),step(y,isl)*step(.001,isl));
@@ -56,8 +56,8 @@ vec3 outside(vec2 v){vec2 p=vec2((v.x-.5)*1.92,v.y-(.605-.078*F));float st=uG,d=
     c=mix(far,near,smoothstep(0.,.20,d));float z=1./(d+.035),sw=mix(.5,1.5,st);
     float a=n1(vec2(x*z*1.5+T*.10*sw,z*3.2+T*.42*sw)),b=n1(vec2(x*z*3.4-T*.13,z*6.5+T*.55*sw));float r=a*.6+b*.4;
     c*=.86+.30*r;c=mix(c,mix(mix(vec3(.86,.97,.98),vec3(1.,.80,.60),w),vec3(.30,.42,.62),n),smoothstep(mix(.70,.58,st),mix(.84,.76,st),r)*mix(.42,.75,st)*smoothstep(.004,.03,d));
-    float gs=smoothstep(.52,.72,b)*exp(-pow(p.x-.055,2.)/(.0006+d*.010)),gm=smoothstep(.50,.72,b)*exp(-pow(p.x+.07-.05*F,2.)/(.0005+d*.008));
-    c+=vec3(1.,.62,.26)*sun*gs*.9*s1f+vec3(.62,.70,.82)*moon*gm*.75*m1f+vec3(1.,1.,.95)*(1.-n)*(1.-w)*(1.-st)*smoothstep(.72,.9,b)*.25;}
+    float gs=smoothstep(.52,.72,b)*exp(-pow(p.x-SP.x,2.)/(.0006+d*.010)),gm=smoothstep(.50,.72,b)*exp(-pow(p.x-MP.x,2.)/(.0005+d*.008));
+    c+=mix(vec3(.9,.80,.55),vec3(1.,.62,.26),w)*sun*gs*.9*s1f+vec3(.62,.70,.82)*moon*gm*.75*m1f+vec3(1.,1.,.95)*(1.-n)*(1.-w)*(1.-st)*smoothstep(.72,.9,b)*.25;}
   // a boat now and then, and her light after dark
   float bx=mod(T*.0045+F*.9,3.1)-1.5;vec2 q=p-vec2(bx,-.014+.0022*sin(T*1.1));if(st<.5&&abs(q.x)<.06){float hull=step(abs(q.y-.002),.0055)*step(abs(q.x),.024+q.y*.8),m=step(.0075,q.y)*step(q.y,.058);float s1=m*step(0.,q.x-.001)*step(q.x,.027*(1.-(q.y-.0075)/.050)),s2=m*step(q.x,-.002)*step(-q.x,.018*(1.-(q.y-.0075)/.042));
     vec3 sail=mix(mix(vec3(.98,.96,.90),vec3(1.,.74,.52),w),vec3(.16,.20,.30),n);c=mix(c,sail,max(s1,s2));c=mix(c,mix(vec3(.55,.16,.12),vec3(.05,.04,.06),n),hull);c+=vec3(1.,.72,.30)*n*exp(-length(q-vec2(0.,.014))*160.)*1.2;}

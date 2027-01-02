@@ -8,7 +8,7 @@ import {makeSunlight,sun} from './sunlight.js';
 export const STILL=2;                                             // the layer the big room models live on; only the baking camera and taps look there
 export function makeStill({r,scene,cam,aim,G,ROOMS,W,RH,panes}){
   const big=[G.interior,G.open],mode=panes.mode,live=big.map(m=>m.material),bake=big.map((m,i)=>G.baking(live[i],i?'open':'interior',mode)),geo=new THREE.PlaneGeometry(2,2),ocam=new THREE.Camera();big.forEach(m=>m.layers.set(STILL));
-  const sea={T:{value:0},U:{value:0}};const mat=(k,sh)=>new THREE.ShaderMaterial({depthFunc:THREE.AlwaysDepth,toneMapped:false,uniforms:{A:{value:null},B:{value:null},Z:{value:null},inv:{value:new THREE.Matrix4()},T:sea.T,U:sea.U,F:{value:k},Lit:{value:0},G:{value:null},sC:{value:new THREE.Vector3()},sA:{value:0},...cast,...env},
+  const sea={T:{value:0},U:{value:0}};const mat=(k,sh)=>new THREE.ShaderMaterial({depthFunc:THREE.AlwaysDepth,toneMapped:false,uniforms:{A:{value:null},B:{value:null},Z:{value:null},inv:{value:new THREE.Matrix4()},T:sea.T,U:sea.U,SP:{value:sun.at},MP:{value:sun.mat},F:{value:k},Lit:{value:0},G:{value:null},sC:{value:new THREE.Vector3()},sA:{value:0},...cast,...env},
     vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:`varying vec2 v;uniform sampler2D A,B;uniform highp sampler2D Z;uniform sampler2D G;uniform vec3 sC;uniform float sA;uniform mat4 inv;${CAST}${ENV}${MOON}${SEA}void main(){vec4 a=texture2D(A,v),b=texture2D(B,v);float z=texture2D(Z,v).r;vec3 c=mix(a.rgb,mix(moon(a.rgb,b.rgb),b.rgb,uLm),uN);
       vec2 sl=vec2(0.);if(sA>.004){sl=texture2D(G,v).rg;c+=(a.rgb*1.25+.085)*sC*sl.x*a.a;}

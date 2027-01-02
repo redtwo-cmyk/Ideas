@@ -10,9 +10,10 @@ import {makeStill,STILL} from './still.js';
 import {makeIndoors} from './indoors.js';
 import {makePanes} from './panes.js';
 import {LEN} from './day.js';
+import {aimSun,sunAt,sun} from './sunlight.js';
 import {loadMoves} from './moves.js';
 import {realLamp,evenings,lampPanel,lampHost} from './lamp.js';
-const $=s=>document.querySelector(s),{min,max,sin,cos,abs,PI,random}=Math,cl=(x,a=0,b=1)=>min(b,max(a,x));
+const $=s=>document.querySelector(s),{min,max,sin,cos,abs,PI,random,sqrt}=Math,cl=(x,a=0,b=1)=>min(b,max(a,x));
 const W=480,H=800,RH=250,GAP=25;                                  // the display, a room on it, and the strip a printed floor covers
 const ROOMS=[{f:2,y:0,n:'Study'},{f:1,y:RH+GAP,n:'Bedroom'},{f:0,y:2*(RH+GAP),n:'Kitchen'}],FRONT=[-.375,.927],DIST=16,VH=[2.38,2.42,2.24];   // how much of each room's height is shown
 // the tower narrows as it climbs; this is the inside of its wall at a height
@@ -57,13 +58,15 @@ export async function main(){
     if(l<.005&&dimmed)return;dimmed=l<.005;const a=env.uA.value,dark=max(n,s*.5,w*.3);beams.forEach((e,i)=>{const c=cos(a+i*PI),z=sin(a+i*PI),len=520*c,h=16+70*abs(c)+40*max(0,z);e.setAttribute('points',`${lx},${ly-9} ${lx+len},${ly-h} ${lx+len},${ly+h} ${lx},${ly+9}`);e.style.opacity=(l*dark*(.35+.5*abs(c))).toFixed(2);});put('--f',(l*max(0,Math.pow(max(0,sin(a)),24),Math.pow(max(0,-sin(a)),24))).toFixed(2));};
   // ---------------------------------------------------------------- one frame
   let t=0,last=performance.now(),acc=0,shown='',dawn=day.phase;
-  const step=dt=>{t+=dt;sky.update(dt,t,snd);day.update(dt,t,H);day.low=g.oil<=0;day.oil=g.oil;env.uH.value=0;
+  const step=dt=>{t+=dt;sky.update(dt,t,snd);day.update(dt,t,H);day.low=g.oil<=0;day.oil=g.oil;env.uH.value=0;aimSun(day,sky,LEN);
     if(day.phase!==dawn){dawn=day.phase;if(dawn==='dawn'){g.oil=min(12,g.oil+3);}}
     aim(max(0,min(2,life.f.l-1)));life.update(dt,t,cam,true,1);life.F.root.visible=life.f.l>0;life.B.root.visible=life.b.l>0;
     if(sayT>0&&(sayT-=dt)<=0)$('#say').classList.remove('on');
     if(game.doing!==shown){shown=game.doing;$('#doing').textContent=shown;}outside();};
+  // somewhere on this floor, or the next, where the sun is on the boards just now
+  life.hooks.sunny=()=>{if(sun.moon||sun.k<.45)return null;const b=life.b,nav=life.nav,C=[];for(const l of[b.l,b.l,1,2,3]){if(l<1||l>3)continue;for(let i=0;i<90;i++){const a=random()*2*PI,q=sqrt(random())*1.75,x=3.9+q*cos(a),y=2.1+q*sin(a);if(!nav.ok(l,x,y))continue;const z=FL[l-1]+.10;let s=0;for(const[dx,dy]of[[0,0],[.2,0],[-.2,0],[0,.2],[0,-.2]])s+=sunAt(x+dx,z,-y+dy,l-1)*(nav.ok(l,x+dx,y-dy)?1:.3);if(s>3.3){const sx=(x-3.9)*.927-(y-2.1)*.375,bk=(x-3.9)*.375+(y-2.1)*.927;if(abs(sx)<1.6&&bk>-.95&&bk<1.1&&!(l===3&&(sx>.55||abs(sx-.35)<.3&&bk>-.5))&&!(l===2&&sx<.12)&&!(l===1&&sx>-.15&&sx<1.15&&bk>-.6))C.push([bk+random()*.4,l,x,y,random()<.5?'side':'curl']);}}if(C.length)break;}if(!C.length)return null;C.sort((a,b)=>a[0]-b[0]);const c=C[0];return [c[1],c[2],c[3],c[4],0];};
   const panes=await makePanes({scene,STILL}),still=makeStill({r,scene,cam,aim,G,ROOMS,W,RH,panes});if(G.X_open_glass)G.X_open_glass.layers.set(5);cv.addEventListener('webglcontextrestored',()=>{still.ready=false;});
-  const draw=()=>{if(!still.ready)still.make(r.getPixelRatio());const c=D.c.copy(D.day).lerp(D.storm,sky.gloom).lerp(D.dusk,day.warm*.8).lerp(D.night,day.night).lerp(D.white,env.uZ.value*.8);r.setScissorTest(false);r.setViewport(0,0,W,H);r.setClearColor(0x000000,1);r.clear();r.setScissorTest(true);r.setClearColor(c,1);
+  const draw=()=>{if(!still.ready)still.make(r.getPixelRatio());const c=D.c.copy(D.day).lerp(D.storm,sky.gloom).lerp(D.dusk,day.warm*.8).lerp(D.night,day.night).lerp(D.white,env.uZ.value*.8);still.tick(t);r.setScissorTest(false);r.setViewport(0,0,W,H);r.setClearColor(0x000000,1);r.clear();r.setScissorTest(true);r.setClearColor(c,1);
     const who=[life.F,life.B],vis=who.map(o=>o.root.visible);for(const q of ROOMS){aim(q.f);mv.room(q.f);life.room(1-env.uLm.value,q.f===0?env.uFi.value:0);let any=false;who.forEach((o,i)=>{o.root.visible=vis[i]&&seen(o,q.f);any=any||o.root.visible;});r.setViewport(0,H-q.y-RH,W,RH);r.setScissor(0,H-q.y-RH,W,RH);still.lay(q.f,t,day.t/LEN[day.phase],any&&!off.flat);if(off.who)who.forEach(o=>o.root.visible=false);if(!off.bare)r.render(scene,cam);}life.room(0,0);who.forEach((o,i)=>o.root.visible=vis[i]);r.setScissorTest(false);r.setViewport(0,0,W,H);};
   // a speed test: leave parts out in turn and see how quickly the pictures come
   const TESTS=[['Nothing drawn',{none:1}],['Rooms only',{bare:1,flat:1}],['Rooms and shadows',{bare:1}],['And the small things',{who:1}],['Everything',{}]];let off={},tt=null;
@@ -71,6 +74,6 @@ export async function main(){
   let fr=0,ft=0,warm=4;const loop=now=>{const gap=(now-last)/1000;acc+=min(.2,gap);last=now;if(tt)tt(now);else if(acc<1/31)return;const dt=min(acc,.06);fr++;ft+=acc;acc=0;if(ft>=2&&!tt){api.fps=Math.round(fr/ft);if(!$('#sheet').classList.contains('on'))api.clear=api.fps;const go=n=>{lv=n;r.setPixelRatio(sharp[lv]);still.ready=false;warm=1;good=0;};if(warm>0)warm--;else if(api.fps<24&&lv<sharp.length-1){good=0;if(++bad>2){bad=0;top=lv+1;topT=now;go(lv+1);}}else if(api.fps>27&&(lv>top||(lv>0&&now-topT>6e5))){bad=0;if(++good>2){top=min(top,lv-1);go(lv-1);}}else good=bad=0;fr=ft=0;}const t0=performance.now();if(off.none)return;game.clock(dt,day);try{step(dt);if(day.lit!==wasLit){wasLit=day.lit;if(evenings())realLamp(wasLit);}}catch(e){console.error(e);api.trips=(api.trips||0)+1;try{indoors.end();J.stop();}catch{}}const t1=performance.now();draw();const t2=performance.now();api.ms=[lerp(api.ms[0],t1-t0),lerp(api.ms[1],t2-t1)];api.sharp=sharp[lv];};
   addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)game.save(day);});addEventListener('pagehide',()=>game.save(day));
   for(let i=0;i<80&&busy;i++)await new Promise(k=>setTimeout(k,100));   // the two of them are dressed before the curtain goes up
-  step(.01);draw();$('#load').classList.add('gone');setTimeout(()=>$('#tip').classList.add('gone'),9000);r.setAnimationLoop(loop);day.onPhase=p=>{if(p==='dusk'||p==='dawn')day.dim=false;};api.order=o=>{if(orders[o.k])orders[o.k](o);};api.face=face;api.say=say;window.francis={order:api.order,say,face:()=>({...face(),host:lampHost()})};lampPanel(on=>orders.real({on}),say);window.__h={spot,still:k=>still.of(k),ROOMS,indoors,api,aim,life,day,game,sky,step,draw,tap,r,scene,env,cam,G,stop:()=>r.setAnimationLoop(null)};
+  step(.01);draw();$('#load').classList.add('gone');setTimeout(()=>$('#tip').classList.add('gone'),9000);r.setAnimationLoop(loop);day.onPhase=p=>{if(p==='dusk'||p==='dawn')day.dim=false;};api.order=o=>{if(orders[o.k])orders[o.k](o);};api.face=face;api.say=say;window.francis={order:api.order,say,face:()=>({...face(),host:lampHost()})};lampPanel(on=>orders.real({on}),say);window.__h={sun,sunAt,spot,still:k=>still.of(k),ROOMS,indoors,api,aim,life,day,game,sky,step,draw,tap,r,scene,env,cam,G,stop:()=>r.setAnimationLoop(null)};
   return api;
 }

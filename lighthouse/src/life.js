@@ -79,10 +79,19 @@ function lit(m,u){m.onBeforeCompile=s=>{Object.assign(s.uniforms,cast,env,u);s.v
       .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','$&directLight.color*=uSun*(1.-.85*castSun(cW));'))
       .replace('#include <opaque_fragment>','float rim=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.);outgoingLight+=diffuseColor.rgb*(uFill*(.65+.35*normal.y)+vec3(1.,.75,.5)*rim*(.25+.55*uSun));\n#include <opaque_fragment>');};return m;}
 // shirt sleeves all year: what is left of his wardrobe when there are no seasons, which is a great deal less to work out for every dot of him
-function summer(m,WR){const wr=WR.toFixed(4),base=m.onBeforeCompile;m.customProgramCacheKey=()=>'summer';m.onBeforeCompile=s=>{base(s);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float arm;attribute vec4 slU;varying vec4 bQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nbQ=vec4(abs(position.x),position.y,arm,step(.5,slU.w)*slU.x);');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 bQ;').replace('#include <map_fragment>',`#include <map_fragment>
-      {float lm=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.57,.42)*(.72+.28*smoothstep(.5,.8,bQ.z)),smoothstep(.50,.53,bQ.z)*step(bQ.w,${wr})*step(lm,.30)*step(.12,bQ.x)*step(.10,bQ.y)*(1.-smoothstep(.2,.3,lm)));}`);};return m;}
+// his eyes are drawn straight onto his own skin, where they have always been, so that they can look about and close
+export const gaze={eL:{value:new THREE.Vector2()},eB:{value:0}};
+function summer(m,WR){const wr=WR.toFixed(4),base=m.onBeforeCompile;m.customProgramCacheKey=()=>'summer';m.onBeforeCompile=s=>{base(s);Object.assign(s.uniforms,gaze);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float arm;attribute vec4 slU;varying vec4 bQ;varying vec3 eP;').replace('#include <begin_vertex>','#include <begin_vertex>\neP=position;bQ=vec4(abs(position.x),position.y,arm,step(.5,slU.w)*slU.x);');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 bQ;varying vec3 eP;uniform vec2 eL;uniform float eB;').replace('#include <map_fragment>',`#include <map_fragment>
+      {float lm=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.57,.42)*(.72+.28*smoothstep(.5,.8,bQ.z)),smoothstep(.50,.53,bQ.z)*step(bQ.w,${wr})*step(lm,.30)*step(.12,bQ.x)*step(.10,bQ.y)*(1.-smoothstep(.2,.3,lm)));}
+      if(eP.z>.09&&abs(eP.y-.6915)<.040){float sd=sign(eP.x);vec2 q=vec2(eP.x-sd*.0685,eP.y-.6915);float aa=max(fwidth(eP.y),.0004);
+        float w=length(q/vec2(.0222,.0275)),top=mix(1.3,-.62,eB)-.0*q.x,ly=q.y/.0275+.34*pow(q.x/.0222,2.)*eB*-1.,A=aa/.025;
+        float in1=1.-smoothstep(1.-A,1.+A,w),open=1.-smoothstep(top-A,top+A,ly);vec3 c=diffuseColor.rgb;c=mix(c,c*vec3(.62,.50,.44),(1.-smoothstep(1.02,1.02+.13+A,w))*open*(1.-smoothstep(.6,.9,eB)));
+        vec3 e=vec3(.93,.915,.87)*(1.-.22*smoothstep(.35,1.,q.y/.0275));vec2 pq=q-vec2(-sd*.0036+eL.x*.0060,eL.y*.0042);float pd=length(pq/vec2(.0140,.0212));
+        e=mix(e,mix(vec3(.020,.010,.007),vec3(.008,.004,.003),smoothstep(1.,.2,pd)),1.-smoothstep(1.-A*1.6,1.+A*1.6,pd));
+        e=mix(e,vec3(1.),1.-smoothstep(1.-.3-A,1.+A,length((pq-vec2(.0038,.0098))/vec2(.0036,.0042))));
+        c=mix(c,e,in1*open*(1.-smoothstep(.78,.95,eB)));float ln=(1.-smoothstep(.05,.10+A,abs(ly-top)))*smoothstep(.45,.8,eB)*(1.-smoothstep(.92,1.02,abs(q.x)/.0222));c=mix(c,vec3(.030,.016,.010),ln);diffuseColor.rgb=c;}`);};return m;}
 // Francis dresses for the season: shirt sleeves down in spring, an open tweed jacket in autumn, a pea coat and mittens in winter
 function dressed(m,WR){const wr=WR.toFixed(4);const base=m.onBeforeCompile;m.customProgramCacheKey=()=>'dressed';m.onBeforeCompile=s=>{base(s);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float arm;attribute vec3 slP,slN;attribute vec4 slU;varying vec3 bP;varying float bA;varying vec4 bS;uniform vec4 uO;').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=normalize(mix(objectNormal,slN,uO.x+uO.z+uO.w));').replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -106,11 +115,10 @@ function makeFrancis(D,buf,mats){
   const root=new THREE.Group(),hip=new THREE.Group(),torso=new THREE.Group(),head=new THREE.Group();root.rotation.order='YXZ';hip.position.y=.385;root.add(hip);hip.add(torso);head.position.y=.352;torso.add(head);const B={hip,torso,head},arms=[],legs=[],feet=[];
   for(const s of[-1,1]){const t=s<0?'L':'R',sh=new THREE.Bone(),el=new THREE.Bone(),hb=new THREE.Bone(),h=new THREE.Bone(),kn=new THREE.Bone(),ft=new THREE.Group();sh.position.set(s*.14,.29,0);torso.add(sh);el.position.y=-.136;sh.add(el);hb.position.y=-.126;el.add(hb);h.position.set(s*.066,-.01,0);hip.add(h);kn.position.y=-.17;h.add(kn);ft.position.y=-.15;kn.add(ft);
     arms.push({sh,el,s});legs.push({h,kn,s});feet.push(ft);Object.assign(B,{['sh'+t]:sh,['el'+t]:el,['hand'+t]:hb,['h'+t]:h,['kn'+t]:kn,['foot'+t]:ft});}
-  const mesh=skinned(D,buf,'francis',B,root,mats),lm=lit(new THREE.MeshStandardMaterial({color:'#e39d62',roughness:.85}),mats),la=lit(new THREE.MeshStandardMaterial({color:'#3a2618',roughness:.9}),mats),lg=new THREE.SphereGeometry(.021,14,10);
-  const lids=[-1,1].map(s=>{const l=new THREE.Mesh(lg,lm);l.position.set(s*.0246,.089,.103);const a=new THREE.Mesh(new THREE.BoxGeometry(.034,.004,.006),la);a.position.set(0,-.011,.0175);l.add(a);l.scale.set(1.08,1.3,.42);head.add(l);return l;});
+  const mesh=skinned(D,buf,'francis',B,root,mats);
   const wool=lit(new THREE.MeshStandardMaterial({color:'#b3261e',roughness:.95}),mats),stripe=lit(new THREE.MeshStandardMaterial({color:'#f0e2c4',roughness:.95}),mats),scarf=new THREE.Group();{const ad=(g,m,x,y,z,rx=0,rz=0,s=[1,1,1])=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);q.rotation.set(rx,0,rz);q.scale.set(...s);q.layers.enable(1);scarf.add(q);return q;};
     ad(new THREE.TorusGeometry(.083,.030,10,28),wool,0,.335,.004,PI/2+.10,0,[1,.98,1.15]);const tail=new THREE.BoxGeometry(.052,.15,.018,1,4,1);ad(tail,wool,.045,.255,.122,-.10,.10);ad(new THREE.BoxGeometry(.053,.018,.020),stripe,.041,.205,.128,-.10,.10);ad(new THREE.BoxGeometry(.053,.018,.020),stripe,.038,.236,.125,-.10,.10);ad(new THREE.SphereGeometry(.032,12,10),wool,.047,.327,.105);scarf.visible=false;torso.add(scarf);}
-  return {scarf,root,hip,torso,head,arms,legs,feet,mesh,lids:c=>{for(const l of lids){l.visible=c>.12;l.scale.y=1.3*min(1,c*1.15);l.position.y=.092+.026*(1-min(1,c*1.15));}}};}
+  return {scarf,root,hip,torso,head,arms,legs,feet,mesh,lids:c=>{gaze.eB.value=c;}};}
 function makeBasil(D,buf,mats){
   const J=D.joints,root=new THREE.Group(),B={},body=new THREE.Group(),core=new THREE.Group(),neck=new THREE.Group(),head=new THREE.Group();root.rotation.order='YXZ';body.position.y=.105;root.add(body);body.add(core);B.body=core;neck.position.fromArray(J.head);core.add(neck);neck.add(head);B.head=head;
   const tail=[],rt=[],tr=new THREE.Group();body.add(tr);{let p=tr,q=core;for(let i=0;i<D.nt;i++){const s=O3();p.add(s);tail.push(s);p=s;const b=new THREE.Bone();b.position.fromArray(i?J.tailSeg[i-1]:J.tailBase);q.add(b);rt.push(b);B['tail'+i]=b;q=b;}}
@@ -223,7 +231,7 @@ export async function makeLife({parts,env,game,scene,renderer,sun,G,day,say,lamp
     // eyes and glances: at the camera when asked, at Basil when he is close, otherwise about
     let lk=0;const db=hypot(b.x-f.x,b.y-f.y);if(f.mode==='idle'){if(f.g==='wave'||f.asked)lk=clamp(dA(f.yaw,atan2(cam.position.x-f.x,cam.position.z+f.y)),-.9,.9);else if(db<2.2&&b.l===f.l&&!f.g)lk=clamp(dA(f.yaw,atan2(b.x-f.x,-(b.y-f.y))),-.9,.9);else lk=jobs.cmd&&jobs.cmd.act?0:.45*sin(t*.5)*sin(t*.23);}else{const a=f.R&&nav.sample(f.R,f.s+.9);if(a)lk=clamp(dA(f.yaw,atan2(a.x-f.x,-(a.y-f.y))),-.7,.7);}
     {const c=jobs.cmd;if(c&&c.act&&c.hands&&!c.bt)lk=0;}   // eyes on the work, except when fishing
-    f.look+=(lk-f.look)*min(1,dt*4);f.blink-=dt;if(f.blink<-.14)f.blink=rnd(1.8,5);F.lids(f.sleep?1:f.blink<0?sin(-f.blink/.14*PI):0);
+    f.look+=(lk-f.look)*min(1,dt*4);f.blink-=dt;if(f.blink<-.14)f.blink=rnd(1.8,5);F.lids(f.sleep?1:f.blink<0?sin(-f.blink/.14*PI):0);glance(dt);
   }
   // ================= Basil
   const b=walker(2,...nav.at(1.2,-25),0);Object.assign(b,{mode:'idle',tm:6,ph:0,nap:null,lure:null,wt:0,look:0,off:0,ny:0});const P={sit:1,loaf:0,side:0,curl:0,stretch:0,groom:0,walk:0,climb:0,tailUp:.2,headX:0,look:0,bat:0,crouch:0,sd:1},T={...P};
@@ -256,6 +264,11 @@ export async function makeLife({parts,env,game,scene,renderer,sun,G,day,say,lamp
   let coat=1;const L3={lure:null};
   const was={k:0,h:0,f:V3(),b:V3(),on:false},room=(dark,fire)=>{const n=day.night*dark;if(!was.on){was.on=true;was.k=key.intensity;was.h=hemi.intensity;was.f.copy(uF.uFill.value);was.b.copy(uB.uFill.value);}
     uP.uFill.value.copy(was.f).multiplyScalar(1-.93*n);uP.uFill.value.x+=fire*.07;uP.uFill.value.y+=fire*.025;key.intensity=was.k*(1-.74*n);hemi.intensity=was.h*(1-.45*n);for(const [u,w,c]of[[uF,was.f,f],[uB,was.b,b]]){u.uFill.value.copy(w).multiplyScalar(1-.80*n);if(fire>.02&&c.l===1){const d=hypot(c.x-5.5,c.y-2.97);u.uFill.value.x+=fire*.85/(.6+d*d);u.uFill.value.y+=fire*.34/(.6+d*d);u.uFill.value.z+=fire*.10/(.6+d*d);}}if(!dark&&!fire&&!n)was.on=false;};
+  // where his eyes go: to Basil when he is close, down to his hands when they are busy, and otherwise about the room
+  let lkT=0,lx=0,ly=0;const hv=V3();const glance=dt=>{const c=jobs.cmd&&jobs.cmd.act?jobs.cmd:null,id=jobs.job?jobs.job.id:'';lkT-=dt;if(lkT<0){lkT=rnd(.8,3);const near=b.l===f.l&&hypot(b.x-f.x,b.y-f.y)<2.6;lx=ly=0;
+      if(near&&(id==='pet'||id==='play'||id==='feed'||!c&&Math.random()<.55)){hv.copy(B.root.position);hv.y+=.3;F.head.worldToLocal(hv);hv.y-=.09;lx=clamp(hv.x/max(.05,hv.z),-1,1);ly=clamp(hv.y/max(.05,hv.z),-1,1);}
+      else if(c&&!c.scope&&!c.sleep&&!c.eat&&Math.random()<.7){lx=rnd(-.35,.35);ly=rnd(-.9,-.5);}else if(Math.random()<.6){lx=rnd(-.9,.9);ly=rnd(-.3,.35);}}
+    const k=min(1,dt*14);gaze.eL.value.x+=(lx-gaze.eL.value.x)*k;gaze.eL.value.y+=(ly-gaze.eL.value.y)*k;};
   function update(dt,t,cam,tower,oa=+tower){{const S4=env.uS.value,O4=env.uO.value,inn=f.l>0&&f.l<4&&!(f.q&&f.q.door);coat=clamp(coat+(inn?-dt:dt)*2.2,0,1);O4.set(S4.x,S4.y+(S4.z+S4.w)*(1-coat),S4.z*coat,S4.w*coat);F.scarf.visible=O4.w>.5;B.scarf.visible=S4.w>.5;}open.on=tower;game.tick(dt,f.sleep,day.wantLamp!==day.lit,game.sky?game.sky.rain:0,day.lit);francis(dt,t,cam);basil(dt,t);mood();light(f,uF,dt);light(b,uB,dt);
     // the door swings for whoever is on the step
     let want=0;for(const c of[f,b]){if(!c.R)continue;for(const o of[-.5,0,.5,1]){if(nav.sample(c.R,c.s+o).door)want=1;}}doorA+=clamp(want-doorA,-dt*1.5,dt*2.2);door.rotation.y=dd.rz+ss(doorA)*1.75;door.visible=oa<.12;G.tower.visible=oa<1;G.open.visible=oa>0;if(G.X_open_glass)G.X_open_glass.visible=oa>.6;const up=c=>c.l===4||(c.q.st===2&&c.q.t>.45);G.interior.visible=oa>0||doorA>.01||up(f)||up(b);{const k=oa>0?1:.982,q=G.interior;q.scale.set(iS.x*k,iS.y,iS.z*k);q.position.set(nav.tw[0]+(iP.x-nav.tw[0])*k,iP.y,-nav.tw[1]+(iP.z+nav.tw[1])*k);}

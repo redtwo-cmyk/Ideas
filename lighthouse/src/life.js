@@ -1,7 +1,7 @@
 // Francis and Basil: walk grids, route finding, planted-foot walking, a day of small habits, and the light that ties them to the baked island.
 import * as THREE from 'three';
 import {sun as daylight,sunAt} from './sunlight.js';
-import {env,ENV} from './day.js';
+import {env,ENV,MOON} from './day.js';
 import {makeJobs} from './jobs.js';
 import {pack} from './pack.js';
 import {makeBoat} from './boat.js';
@@ -62,6 +62,12 @@ function skinned(D,buf,name,bones,root,mats){
   const T=new THREE.TextureLoader(),tx=(k,s)=>{const t=T.load(name+'_'+k+'.jpg');t.flipY=false;t.anisotropy=8;if(s)t.colorSpace=THREE.SRGBColorSpace;return t;};
   const m=lit(new THREE.MeshStandardMaterial({map:tx('map',1),normalMap:tx('normalMap'),roughnessMap:tx('ormMap'),roughness:1,metalness:0}),mats),mesh=new THREE.SkinnedMesh(g,name==='francis'?dressed(m,D.slW):m);mesh.frustumCulled=false;root.add(mesh);root.updateMatrixWorld(true);
   mesh.bind(new THREE.Skeleton(D.bones.map(b=>bones[b]),D.bones.map(b=>new THREE.Matrix4().fromArray(D.inv[b]))),new THREE.Matrix4());{const h=new THREE.BufferGeometry();for(const k of['position','normal','skinIndex','skinWeight'])h.setAttribute(k,g.attributes[k]);h.setIndex(few(1));const s=new THREE.SkinnedMesh(h,m);s.frustumCulled=false;s.layers.set(1);s.bind(mesh.skeleton,mesh.bindMatrix);(mesh.parent||root).add(s);}   // a plainer body that only casts the shadow
+  // soft fur: the same body twice more, each a little further out, with only the tips of the tufts kept
+  if(D.fur){A('fur',U8(D.fur),1,true);for(const [i,out,cut]of[[0,.020,.36],[1,.042,.60]]){const f=lit(new THREE.MeshStandardMaterial({map:m.map,roughness:1,metalness:0}),mats),was=f.onBeforeCompile;f.onBeforeCompile=(s,r)=>{was(s,r);
+      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float fur;varying vec3 fP;varying float fL;').replace('#include <begin_vertex>',`#include <begin_vertex>\nfP=position;fL=fur;transformed+=normal*(${out}*fur)-vec3(0.,${(out*.35).toFixed(4)}*fur,0.);`);
+      s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 fP;varying float fL;float fh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973)+.1);p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}`)
+        .replace('#include <map_fragment>',`#include <map_fragment>\n{vec3 q=fP*vec3(29.,21.,29.),c=floor(q);float h=fh(c),d=length((fract(q)-.5)*vec3(1.,.75,1.));if(fL<.12||h*(1.-d*${i?'.9':'.55'})<${cut})discard;diffuseColor.rgb*=${i?'1.13':'1.05'};}`);};f.customProgramCacheKey=()=>'fur'+i;
+    const o=new THREE.SkinnedMesh(g,f);o.frustumCulled=false;o.bind(mesh.skeleton,mesh.bindMatrix);(mesh.parent||root).add(o);}}
   return mesh;}
 function lit(m,u){m.onBeforeCompile=s=>{Object.assign(s.uniforms,cast,env,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 cW;').replace('#include <project_vertex>','#include <project_vertex>\ncW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 cW;uniform float uSun;uniform vec3 uFill,uTint;'+ENV+CAST).replace('#include <fog_fragment>','gl_FragColor.rgb=hazy(gl_FragColor.rgb,distance(cameraPosition,cW));').replace('#include <map_fragment>','#include <map_fragment>\nfloat gy=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(vec3(gy),diffuseColor.rgb,uTint.y)*uTint.x+uTint.z;')
@@ -102,7 +108,18 @@ function makeBasil(D,buf,mats){
   const mesh=skinned(D,buf,'basil',B,root,mats);
   const sync=()=>{const up=clamp(-body.rotation.x/.9,0,1);core.rotation.x=.42*up;core.position.y=-.03*up;for(const l of fix)l.rotation.x=-.42*up;neck.rotation.x=.75-.2*up;neck.position.y=J.head[1]-.02;for(let i=0;i<rt.length;i++){rt[i].rotation.z=tail[i].rotation.y*.7;rt[i].rotation.x=i?0:(.3-(-tr.rotation.x-.35)/.8)*.25-.21*up;}};
   const scarf=new THREE.Mesh(new THREE.TorusGeometry(.052,.017,8,22),lit(new THREE.MeshStandardMaterial({color:'#b3261e',roughness:.95}),mats));scarf.position.fromArray(J.head);scarf.position.z-=.012;scarf.position.y-=.018;scarf.rotation.x=.75;scarf.layers.enable(1);scarf.visible=false;core.add(scarf);
-  return {scarf,root,body,head,tail,tr,legs,mesh,sync};}
+  // his eyes: two glossy domes that look about, widen in the dark, blink, and shut when he sleeps
+  const eye={look:{value:new THREE.Vector2()},shut:{value:0},wide:{value:0}},em=new THREE.ShaderMaterial({uniforms:{...eye,...env},vertexShader:'varying vec2 p;varying float s;void main(){p=position.xy;s=modelMatrix[0][0];gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`${ENV}${MOON}varying vec2 p;uniform vec2 look;uniform float shut,wide;void main(){vec2 q=p;float r=length(q);
+      vec3 rim=vec3(.085,.055,.045),c;vec2 i=q-look*.20;float d=length(i);c=mix(vec3(.90,.84,.36),vec3(.47,.66,.25),smoothstep(.15,.80,d));c*=.80+.35*smoothstep(.5,-.7,q.y);c=mix(c,rim,smoothstep(.72,.86,d));
+      float w=mix(.44,.74,wide);float pu=length(i*vec2(.62/w,.62/mix(.60,.76,wide)));c=mix(c,vec3(.03,.022,.02),smoothstep(.66,.58,pu));
+      c=mix(c,vec3(1.),smoothstep(.20,.15,length(q-vec2(-.26,.34))));c=mix(c,vec3(.95),.75*smoothstep(.11,.07,length(q-vec2(.27,-.28))));c=mix(c,rim,smoothstep(.84,.90,r));
+      // lids: the top one does most of the work
+      float top=mix(1.05,-.34,shut)-.16*q.x*q.x*(1.-shut)+.30*q.x*q.x*shut,bot=mix(-1.1,-.40,shut)+.30*q.x*q.x*shut;float ln=smoothstep(.11,.06,abs(q.y-top))*step(.02,shut);if((q.y>top||q.y<bot)&&ln<.5)discard;c=mix(c,rim,ln);   // where a lid is down, his own fur shows
+      
+      float k=mix(1.,mix(.46,.86,uLm),uN);gl_FragColor=vec4(dull(c*k*mix(vec3(1.),vec3(1.03,.92,.82),uW),.25),1.);}`});
+  const eg=new THREE.SphereGeometry(1,18,8,0,TAU,0,PI/2).rotateX(PI/2);for(const s of[-1,1]){const o=new THREE.Mesh(eg,em),c=V3(s*.160,.510,.497),nn=V3(s*.36,.11,.80).normalize();c.addScaledVector(nn,-.002);o.position.set(c.x*.185,c.y*.185-.037,c.z*.185-.0481);o.scale.set(.099*.185,.116*.185,.054*.185);o.quaternion.setFromUnitVectors(V3(0,0,1),nn);head.add(o);}
+  return {scarf,root,body,head,tail,tr,legs,mesh,sync,eye};}
 
 // ---- Francis's body: legs come from planted feet, everything above follows the step
 function poseUpper(m,ph,w,climb,t,look){const sw=sin(ph),id=1-w;
@@ -218,7 +235,8 @@ export async function makeLife({parts,env,game,scene,renderer,sun,G,day,say,lamp
     c.body.position.set(0,.105+.008*P.stretch-.04*P.sit-.052*lf-.052*P.side-.026*P.crouch*s1+.008*abs(cos(b.ph))*W1,-.035*P.sit);c.body.rotation.set(.42*P.stretch-.9*P.sit+.03*sw*W1,.06*sw*W1,P.side*PI/2*P.sd);
     for(const n of['fl','fr','rl','rr']){const L=c.legs[n],o=n==='fl'||n==='rr'?0:PI,lp=sin(b.ph+o),fw=max(0,cos(b.ph+o));let h=(-.7*lp-.4*b.climb*fw)*W1,k=(.2+fw+.4*b.climb*fw)*W1;if(L.front){h+=P.sit*.9+lf*1.05-P.side*.55-P.stretch*1.25;k+=lf*.2+P.stretch*.12;}else{h+=P.sit*-1.45-lf*1.3+P.side*.65-P.stretch*.42;k+=P.sit*1.75+lf*1.55+P.side*.25+P.stretch*.15;}
       if(L.front&&P.bat>.01){const q=max(0,sin(t*6.5+(n==='fr'?0:PI)));h-=P.bat*(.2+2.3*q);k+=P.bat*(.25+.75*q*(.5+.5*sin(t*13)));}if(P.crouch>.01){h+=(L.front?.45:-.50)*P.crouch*s1;k+=(L.front?.10:.62)*P.crouch*s1;}if(n==='fr'){h-=P.groom*1.55;k+=P.groom*(1.45+.35*sin(t*9));}L.h.rotation.x=h;L.kn.rotation.x=k;}
-    c.head.rotation.set(P.headX+.38*P.curl+.5*P.groom+.1*P.groom*sin(t*9)-.25*P.stretch,P.look+P.curl*P.sd*1.15,-P.side*P.sd*PI/2*.78);c.head.position.y=.028;c.tr.rotation.x=lerp(-.35,-1.15,P.tailUp)*(1-P.side*.6-P.curl)+.35*P.side+.1*P.curl;
+    c.head.rotation.set(P.headX+.38*P.curl+.5*P.groom+.1*P.groom*sin(t*9)-.25*P.stretch,P.look+P.curl*P.sd*1.15,-P.side*P.sd*PI/2*.78);c.head.position.y=.028;c.head.scale.setScalar(1.06);{const e=c.eye,nap=b.mode==='nap'||P.curl>.6||P.side>.6;b.bl=(b.bl===undefined?2:b.bl)-dt;if(b.bl<-.16)b.bl=Math.random()<.2?.12:rnd(1.6,5.5);const fuss=jobs.cmd&&jobs.cmd.act&&jobs.job&&jobs.job.id==='pet'&&b.l===f.l;const want=nap?1:fuss?.72:b.bl<0?sin(-b.bl/.16*PI):P.loaf>.5?.13:.03;e.shut.value+=(want-e.shut.value)*min(1,dt*(b.bl<0&&!nap?40:nap?1.6:7));
+      b.gt=(b.gt||0)-dt;if(b.gt<0){b.gt=rnd(1.2,3.6);const near=f.l===b.l&&hypot(f.x-b.x,f.y-b.y)<2.2;if(near&&Math.random()<.6){let a=atan2(f.x-b.x,-(f.y-b.y))-b.yaw-P.look;a=Math.atan2(sin(a),Math.cos(a));b.gx=clamp(a,-1,1);b.gy=.55;}else{b.gx=rnd(-.9,.9);b.gy=rnd(-.4,.5);}}e.look.value.x+=(b.gx-e.look.value.x)*min(1,dt*11);e.look.value.y+=(b.gy-e.look.value.y)*min(1,dt*11);const wd=clamp(.25+day.night*.75+P.crouch*.6+P.bat*.5,0,1);e.wide.value+=(wd-e.wide.value)*min(1,dt*3);}c.tr.rotation.x=lerp(-.35,-1.15,P.tailUp)*(1-P.side*.6-P.curl)+.35*P.side+.1*P.curl;
     c.tail.forEach((s,i)=>{s.rotation.y=(b.wiggle?.30*sin(t*8+i*.7):0)+sin(t*(1.7+.7*P.walk)+i*.55)*(.1+.1*P.walk)*(1-P.curl)+P.curl*P.sd*.62+(P.crouch>.1&&i>1?.32*P.crouch*sin(t*6+i*.7):0);});c.sync();
     const H=b.fix!==undefined?b.fix:(b.q.st!==undefined||b.q.door)?b.h:nav.height(b.l,b.x,b.y);b.base=b.base===undefined?H:b.base+(H-b.base)*min(1,dt*14);const sl=mv&&b.q.st!==undefined?-Math.atan(b.q.slope):0;b.pit=(b.pit||0)+(sl*.85-(b.pit||0))*min(1,dt*6);
     c.root.position.set(b.x,b.base+b.ny,-b.y);c.root.rotation.set(b.pit,b.yaw+(b.wiggle?.05*sin(t*13):0),0);

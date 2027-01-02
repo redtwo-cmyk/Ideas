@@ -179,6 +179,8 @@ export function makeJobs({boat,mend,parts,scene,f,F,b,B,nav,day,env,say,lit,uF,S
           reach(Lf,q.m.localToWorld(q.top(spot(-.17),V())).add(V(0,.03,0)).addScaledVector(fw,-.03),k,1);
           if(s.n>kn){kn=s.n;snd.play('knock',nail);for(let z=0;z<3;z++)puff('puff',nail.clone(),V((random()-.5)*.5,.25+random()*.2,(random()-.5)*.5),.6,.07,2,.4,.45);}}});
       if(!mend.broken(i)){puff('heart',F.head.localToWorld(V(0,.24,0)),V(0,.25,0),1.6,.14,1.4,0,1);game.lift('mend',.10);}},
+    // the lamp on the real lighthouse: up all the stairs, and a pull on the lever
+    *beacon(u,on){tell(on?'Francis is off to light the real lamp':'Francis is off to put out the real lamp');J.carry=null;yield at(4,LAMP[1],LAMP[2],[LAMP[3],LAMP[4]]);let sent=false;yield act(2.3,{pose:(k,t)=>GEST.lever(F,k,t),on:T=>{if(T>1.1&&!sent){sent=true;if(J.real)J.real(on);}}});},
     *lamp(){tell(day.wantLamp?'Francis is off to light the lamp':'Francis is off to put the lamp out');J.carry=null;yield at(4,LAMP[1],LAMP[2],[LAMP[3],LAMP[4]]);yield act(2.3,{pose:(k,t)=>GEST.lever(F,k,t),on:T=>{if(T>1.1&&day.lit!==day.wantLamp){day.lit=day.wantLamp;snd.play('clunk',F.root.position);}}});if(day.lit){const o=on(0,9);yield act(4,{face:head(o[0]-f.x,o[1]-f.y),pose:(k,t)=>GEST.hips(F,k,t)});}},
     *shelter(){if(f.l===0)tell('Francis is running in from the storm');else tell('Francis is warming up by the stove');yield at(1,...stove(0,-1.0),stove(0,0));tell('Francis is warming up by the stove');yield act(9,{pose:(k,t)=>{F.torso.rotation.x+=.12*k;F.torso.rotation.y+=.05*k*sin(t*.8);},hands:(k,t)=>{for(const i of[0,1]){const s=i?1:-1;reach(i,L(s*(.09+.02*sin(t*1.7)),.42+.015*sin(t*2.3+i),.27),k);}}});},
     *veg(){J.carry=null;
@@ -254,7 +256,7 @@ export function makeJobs({boat,mend,parts,scene,f,F,b,B,nav,day,env,say,lit,uF,S
   const start=(id,user,p)=>{kill();J.heft=1;J.job={id,user};J.gen=JOBS[id](user,p);if(!b.lure&&user)b.tm=min(b.tm,1.5);f.g=null;f.lookYaw=null;};
   const next=()=>{const c=J.gen.next();J.cmd=c.done?null:c.value;if(c.done){const id=J.job.id;game.did(id);if(J.finished)J.finished(id,J.job.user);J.job=J.gen=null;J.rest=1.5+random()*2.5;f.g=pick([null,'hips','look','hips','think']);f.gt=0;f.lookYaw=null;}};
   J.pk=0;J.ph=0;J.pv=0;J.free=()=>J.sk<.02&&J.lk<.02&&J.pk<.02;
-  J.hurry=()=>J.job&&(J.job.id==='lamp'||J.job.id==='shelter'||!!(game.sky&&game.sky.wetOut&&f.l===0));
+  J.hurry=()=>J.job&&(J.job.id==='lamp'||J.job.id==='beacon'||J.job.id==='shelter'||!!(game.sky&&game.sky.wetOut&&f.l===0));
   J.poorly=()=>{if(g.ill)say('Francis is ill in bed. He will be up again in the morning, once he has rested');return !!g.ill;};
   J.request=(id,p)=>{if(J.poorly())return;J.stop();f.asked=false;start(id,true,p);};
   J.stop=()=>{J.away=false;layLadder();for(const q of J.stops)q();for(const q of mend.list){if(q.tiles)for(const o of q.tiles)o.held=false;if(q.held){q.held=false;q.k=0;}q.fix=null;}J.heft=1;if(J.job&&J.job.id==='pet')b.hold=0;if(J.meal){g[J.meal]=min(CAP,g[J.meal]+1);J.meal=null;}drop();kill();};
@@ -263,7 +265,7 @@ export function makeJobs({boat,mend,parts,scene,f,F,b,B,nav,day,env,say,lit,uF,S
     if(g.ill){if(!(J.job&&J.job.id==='ill')){J.stop();f.asked=false;start('ill');}if(!J.cmd){next();if(!J.cmd)return;}return run(dt);}
     if(f.asked)return;const due=day.wantLamp!==day.lit;
     if(due&&!(J.job&&(J.job.id==='lamp'||J.job.user||J.job.id==='cook'&&g.food<.3))){J.stop();start('lamp');}
-    if(game.sky&&game.sky.storm&&f.l===0&&!(J.job&&(J.job.user||J.job.id==='lamp'||J.job.id==='shelter'))){J.stop();start('shelter');}
+    if(game.sky&&game.sky.storm&&f.l===0&&!(J.job&&(J.job.user||J.job.id==='lamp'||J.job.id==='beacon'||J.job.id==='shelter'))){J.stop();start('shelter');}
     if(boat.near()&&boat.state!=='out'&&!boat.landed&&!famished()&&!due&&!f.sleep&&!(game.sky&&game.sky.storm)&&!(J.job&&(J.job.user||!['potter','pet','veg','mend','shelter','paint','tune','kite','snowman'].includes(J.job.id)))&&!J.carry&&!J.load&&!J.log){J.stop();start('boat');}
     if(!J.job){if(J.rest>0){J.rest-=dt;return;}let w=J.choose?J.choose():game.want(day.phase);if(w==='sleep'&&J.slept)w='potter';if(w==='nap')start('sleep',true);else start(w);}
     if(!J.cmd){next();if(!J.cmd)return;}

@@ -8,6 +8,8 @@ import {loadFerry} from './boat.js';
 import {pack} from './pack.js';
 import {makeStill,STILL} from './still.js';
 import {makeIndoors} from './indoors.js';
+import {makePanes} from './panes.js';
+import {LEN} from './day.js';
 import {loadMoves} from './moves.js';
 import {realLamp,evenings,lampPanel,lampHost} from './lamp.js';
 const $=s=>document.querySelector(s),{min,max,sin,cos,abs,PI,random}=Math,cl=(x,a=0,b=1)=>min(b,max(a,x));
@@ -60,15 +62,15 @@ export async function main(){
     aim(max(0,min(2,life.f.l-1)));life.update(dt,t,cam,true,1);life.F.root.visible=life.f.l>0;life.B.root.visible=life.b.l>0;
     if(sayT>0&&(sayT-=dt)<=0)$('#say').classList.remove('on');
     if(game.doing!==shown){shown=game.doing;$('#doing').textContent=shown;}outside();};
-  const still=makeStill({r,scene,cam,aim,G,ROOMS,W,RH});cv.addEventListener('webglcontextrestored',()=>{still.ready=false;});
+  const panes=await makePanes({scene,STILL}),still=makeStill({r,scene,cam,aim,G,ROOMS,W,RH,panes});if(G.X_open_glass)G.X_open_glass.layers.set(5);cv.addEventListener('webglcontextrestored',()=>{still.ready=false;});
   const draw=()=>{if(!still.ready)still.make(r.getPixelRatio());const c=D.c.copy(D.day).lerp(D.storm,sky.gloom).lerp(D.dusk,day.warm*.8).lerp(D.night,day.night).lerp(D.white,env.uZ.value*.8);r.setScissorTest(false);r.setViewport(0,0,W,H);r.setClearColor(0x000000,1);r.clear();r.setScissorTest(true);r.setClearColor(c,1);
-    const who=[life.F,life.B],vis=who.map(o=>o.root.visible);for(const q of ROOMS){aim(q.f);mv.room(q.f);life.room(1-env.uLm.value,q.f===0?env.uFi.value:0);let any=false;who.forEach((o,i)=>{o.root.visible=vis[i]&&seen(o,q.f);any=any||o.root.visible;});r.setViewport(0,H-q.y-RH,W,RH);r.setScissor(0,H-q.y-RH,W,RH);still.lay(q.f,c,any&&!off.flat);if(off.who)who.forEach(o=>o.root.visible=false);if(!off.bare)r.render(scene,cam);}life.room(0,0);who.forEach((o,i)=>o.root.visible=vis[i]);r.setScissorTest(false);r.setViewport(0,0,W,H);};
+    const who=[life.F,life.B],vis=who.map(o=>o.root.visible);for(const q of ROOMS){aim(q.f);mv.room(q.f);life.room(1-env.uLm.value,q.f===0?env.uFi.value:0);let any=false;who.forEach((o,i)=>{o.root.visible=vis[i]&&seen(o,q.f);any=any||o.root.visible;});r.setViewport(0,H-q.y-RH,W,RH);r.setScissor(0,H-q.y-RH,W,RH);still.lay(q.f,t,day.t/LEN[day.phase],any&&!off.flat);if(off.who)who.forEach(o=>o.root.visible=false);if(!off.bare)r.render(scene,cam);}life.room(0,0);who.forEach((o,i)=>o.root.visible=vis[i]);r.setScissorTest(false);r.setViewport(0,0,W,H);};
   // a speed test: leave parts out in turn and see how quickly the pictures come
   const TESTS=[['Nothing drawn',{none:1}],['Rooms only',{bare:1,flat:1}],['Rooms and shadows',{bare:1}],['And the small things',{who:1}],['Everything',{}]];let off={},tt=null;
   api.test=done=>{let i=-1,n=0,s=0;const out=[];const next=()=>{if(++i>=TESTS.length){off={};tt=null;sayT=0;$('#say').classList.remove('on');done(out);return;}off=TESTS[i][1];n=0;s=performance.now();say('Speed test: '+(i+1)+' of '+TESTS.length,5);};next();tt=now=>{n++;const e=now-s;if(e>4000){out.push([TESTS[i][0],Math.round((n-m0)/(e-1000)*1000)]);next();m0=0;}else if(e<1000)m0=n;};let m0=0;};
   let fr=0,ft=0,warm=4;const loop=now=>{const gap=(now-last)/1000;acc+=min(.2,gap);last=now;if(tt)tt(now);else if(acc<1/31)return;const dt=min(acc,.06);fr++;ft+=acc;acc=0;if(ft>=2&&!tt){api.fps=Math.round(fr/ft);if(!$('#sheet').classList.contains('on'))api.clear=api.fps;const go=n=>{lv=n;r.setPixelRatio(sharp[lv]);still.ready=false;warm=1;good=0;};if(warm>0)warm--;else if(api.fps<24&&lv<sharp.length-1){good=0;if(++bad>2){bad=0;top=lv+1;topT=now;go(lv+1);}}else if(api.fps>27&&(lv>top||(lv>0&&now-topT>6e5))){bad=0;if(++good>2){top=min(top,lv-1);go(lv-1);}}else good=bad=0;fr=ft=0;}const t0=performance.now();if(off.none)return;game.clock(dt,day);try{step(dt);if(day.lit!==wasLit){wasLit=day.lit;if(evenings())realLamp(wasLit);}}catch(e){console.error(e);api.trips=(api.trips||0)+1;try{indoors.end();J.stop();}catch{}}const t1=performance.now();draw();const t2=performance.now();api.ms=[lerp(api.ms[0],t1-t0),lerp(api.ms[1],t2-t1)];api.sharp=sharp[lv];};
   addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)game.save(day);});addEventListener('pagehide',()=>game.save(day));
   for(let i=0;i<80&&busy;i++)await new Promise(k=>setTimeout(k,100));   // the two of them are dressed before the curtain goes up
-  step(.01);draw();$('#load').classList.add('gone');setTimeout(()=>$('#tip').classList.add('gone'),9000);r.setAnimationLoop(loop);day.onPhase=p=>{if(p==='dusk'||p==='dawn')day.dim=false;};api.order=o=>{if(orders[o.k])orders[o.k](o);};api.face=face;api.say=say;window.francis={order:api.order,say,face:()=>({...face(),host:lampHost()})};lampPanel(on=>orders.real({on}),say);window.__h={spot,ROOMS,indoors,api,aim,life,day,game,sky,step,draw,tap,r,scene,env,cam,G,stop:()=>r.setAnimationLoop(null)};
+  step(.01);draw();$('#load').classList.add('gone');setTimeout(()=>$('#tip').classList.add('gone'),9000);r.setAnimationLoop(loop);day.onPhase=p=>{if(p==='dusk'||p==='dawn')day.dim=false;};api.order=o=>{if(orders[o.k])orders[o.k](o);};api.face=face;api.say=say;window.francis={order:api.order,say,face:()=>({...face(),host:lampHost()})};lampPanel(on=>orders.real({on}),say);window.__h={spot,still:k=>still.of(k),ROOMS,indoors,api,aim,life,day,game,sky,step,draw,tap,r,scene,env,cam,G,stop:()=>r.setAnimationLoop(null)};
   return api;
 }

@@ -1,5 +1,6 @@
 // The inside of Francis's lighthouse, from the game's own model.
 import * as THREE from 'three';
+import {HOLE} from './panes.js';
 import {cast,CAST} from './life.js';
 import {env,ENV} from './day.js';
 const SEAS=`float wav(vec2 p){return sin(p.x*2.1+1.7*sin(p.y*1.3))*sin(p.y*2.4+1.5*sin(p.x*1.1+2.))*.5+.5*sin(p.x*5.3+p.y*2.)*sin(p.y*6.1-p.x*1.7);}
@@ -29,7 +30,7 @@ export function build(meta,buf,scene,prog){
   const look={glass:{color:'#dff1ff',opacity:.13},lens:{color:'#ffc04d',opacity:.6},bulb:{color:'#fff1c4',opacity:1}};
   for(const [k,d] of Object.entries(meta.extra)){const kind=k.split('_')[2];const m=fit(new THREE.Mesh(geo(d),kind==='lens'?new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{...env,color:{value:new THREE.Color()},op:{value:.5}},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:ENV+`varying vec3 w;uniform vec3 color;uniform float op;void main(){vec3 N=normalize(cross(dFdx(w),dFdy(w))),V=normalize(cameraPosition-w);if(dot(N,V)<0.)N=-N;float e=1.-dot(N,V);vec3 R=reflect(-V,N);float g=pow(max(dot(R,normalize(vec3(-.64,.59,.5))),0.),18.);vec3 sk=mix(vec3(.55,.74,.92),vec3(.12,.18,.36),uN);vec3 c=mix(color*(.62+.38*abs(N.y)),sk+.25*max(R.y,0.),e*e*.65*(1.-.6*uL));c+=vec3(1.,.93,.78)*g*(1.-.8*uN)*(1.-uG);c+=vec3(1.,.70,.28)*uL*(.22+.5*pow(1.-e,3.));gl_FragColor=vec4(hazy(c,distance(cameraPosition,w)),clamp(op*(.62+.75*e)+g*.5,0.,.95));}`}):new THREE.MeshBasicMaterial({...look[kind],transparent:kind!=='bulb',depthWrite:kind==='bulb',side:THREE.DoubleSide,toneMapped:false})),d);m.renderOrder=kind==='glass'?3:2;scene.add(m);G[k]=m;}
   // the same surface with no light or weather on it, for keeping: day colours, or night colours with its weather strength beside them
-  G.baking=(mt,k,mode)=>{const q=mt.clone();q.uniforms={...mt.uniforms,mode};const f=mt.fragmentShader,i=f.lastIndexOf('d*=mix(vec3(1.),vec3(1.03,.90,.79),uW)');q.fragmentShader='uniform float mode;'+f.slice(0,i)+`gl_FragColor=mode>.5?vec4(n,${k==='interior'?'.25':'.6'}):vec4(d,1.);}`;return q;};
+  G.baking=(mt,k,mode)=>{const q=mt.clone();q.uniforms={...mt.uniforms,mode};const f=mt.fragmentShader,i=f.lastIndexOf('d*=mix(vec3(1.),vec3(1.03,.90,.79),uW)');q.fragmentShader='uniform float mode;'+HOLE+f.slice(0,i).replace('void main(){','void main(){if(hole(w))discard;')+`gl_FragColor=mode>.5?vec4(n,${k==='interior'?'.25':'.6'}):vec4(d,1.);}`;return q;};
   G.tower={geometry:new THREE.BufferGeometry().setIndex(new THREE.BufferAttribute(new Uint32Array(3),1)),material:G.open.material,visible:false};
   return [G,ready];
 }

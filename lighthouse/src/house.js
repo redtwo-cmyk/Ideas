@@ -9,7 +9,7 @@ import {pack} from './pack.js';
 import {makeStill,STILL} from './still.js';
 import {makeIndoors} from './indoors.js';
 import {loadMoves} from './moves.js';
-import {realLamp,evenings,lampPanel} from './lamp.js';
+import {realLamp,evenings,lampPanel,lampHost} from './lamp.js';
 const $=s=>document.querySelector(s),{min,max,sin,cos,abs,PI,random}=Math,cl=(x,a=0,b=1)=>min(b,max(a,x));
 const W=480,H=800,RH=250,GAP=25;                                  // the display, a room on it, and the strip a printed floor covers
 const ROOMS=[{f:2,y:0,n:'Study'},{f:1,y:RH+GAP,n:'Bedroom'},{f:0,y:2*(RH+GAP),n:'Kitchen'}],FRONT=[-.375,.927],DIST=16,VH=[2.38,2.42,2.24];   // how much of each room's height is shown
@@ -69,6 +69,6 @@ export async function main(){
   let fr=0,ft=0,warm=4;const loop=now=>{const gap=(now-last)/1000;acc+=min(.2,gap);last=now;if(tt)tt(now);else if(acc<1/31)return;const dt=min(acc,.06);fr++;ft+=acc;acc=0;if(ft>=2&&!tt){api.fps=Math.round(fr/ft);if(!$('#sheet').classList.contains('on'))api.clear=api.fps;const go=n=>{lv=n;r.setPixelRatio(sharp[lv]);still.ready=false;warm=1;good=0;};if(warm>0)warm--;else if(api.fps<24&&lv<sharp.length-1){good=0;if(++bad>2){bad=0;top=lv+1;topT=now;go(lv+1);}}else if(api.fps>27&&(lv>top||(lv>0&&now-topT>6e5))){bad=0;if(++good>2){top=min(top,lv-1);go(lv-1);}}else good=bad=0;fr=ft=0;}const t0=performance.now();if(off.none)return;game.clock(dt,day);try{step(dt);if(day.lit!==wasLit){wasLit=day.lit;if(evenings())realLamp(wasLit);}}catch(e){console.error(e);api.trips=(api.trips||0)+1;try{indoors.end();J.stop();}catch{}}const t1=performance.now();draw();const t2=performance.now();api.ms=[lerp(api.ms[0],t1-t0),lerp(api.ms[1],t2-t1)];api.sharp=sharp[lv];};
   addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)game.save(day);});addEventListener('pagehide',()=>game.save(day));
   for(let i=0;i<80&&busy;i++)await new Promise(k=>setTimeout(k,100));   // the two of them are dressed before the curtain goes up
-  step(.01);draw();$('#load').classList.add('gone');setTimeout(()=>$('#tip').classList.add('gone'),9000);r.setAnimationLoop(loop);day.onPhase=p=>{if(p==='dusk'||p==='dawn')day.dim=false;};api.order=o=>{if(orders[o.k])orders[o.k](o);};api.face=face;api.say=say;lampPanel(on=>orders.real({on}),say);window.__h={spot,ROOMS,indoors,api,aim,life,day,game,sky,step,draw,tap,r,scene,env,cam,G,stop:()=>r.setAnimationLoop(null)};
+  step(.01);draw();$('#load').classList.add('gone');setTimeout(()=>$('#tip').classList.add('gone'),9000);r.setAnimationLoop(loop);day.onPhase=p=>{if(p==='dusk'||p==='dawn')day.dim=false;};api.order=o=>{if(orders[o.k])orders[o.k](o);};api.face=face;api.say=say;window.francis={order:api.order,say,face:()=>({...face(),host:lampHost()})};lampPanel(on=>orders.real({on}),say);window.__h={spot,ROOMS,indoors,api,aim,life,day,game,sky,step,draw,tap,r,scene,env,cam,G,stop:()=>r.setAnimationLoop(null)};
   return api;
 }

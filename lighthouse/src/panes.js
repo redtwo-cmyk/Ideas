@@ -33,16 +33,16 @@ export async function makePanes({scene,STILL}){
   add(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{mode},vertexShader:'attribute vec3 d,n;varying vec3 a,b;void main(){a=d;b=n;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 a,b;uniform float mode;void main(){gl_FragColor=mode>.5?vec4(b,.25):vec4(a,1.);}'}));
   return {mode,meshes};
 }
-// Everything outside. p is measured from the middle of the window, in room heights; the horizon sits just below the middle.
+// Everything outside. p is measured from the middle of the window, in room heights. One horizon runs behind the whole tower, so the kitchen sees mostly water and the study mostly sky.
 export const SEA=`uniform float T,F,U,Lit;
 float h1(vec2 p){p=fract(p*vec2(.3183,.3678)+vec2(.71,.113));p*=17.;return fract(p.x*p.y*(p.x+p.y));}
 float n1(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(h1(i),h1(i+vec2(1.,0.)),q.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),q.x),q.y);}
-vec3 outside(vec2 v){vec2 p=vec2((v.x-.5)*1.92,v.y-.475-F*.012);float st=uG,d=max(0.,-p.y),y=max(0.,p.y),n=uN,w=uW*(1.-.8*st),x=p.x-F*.37;
+vec3 outside(vec2 v){vec2 p=vec2((v.x-.5)*1.92,v.y-(.605-.078*F));float st=uG,d=max(0.,-p.y),y=max(0.,p.y),n=uN,w=uW*(1.-.8*st),x=p.x-F*.37;
   vec3 hi=mix(mix(vec3(.38,.65,.90),vec3(.42,.36,.58),w),vec3(.030,.055,.150),n),lo=mix(mix(vec3(.74,.89,.96),vec3(1.,.64,.34),w),vec3(.10,.16,.31),n);
   hi=mix(hi,mix(vec3(.33,.39,.46),vec3(.035,.05,.09),n),st);lo=mix(lo,mix(vec3(.55,.61,.66),vec3(.08,.11,.17),n),st);
   vec3 c;
   // the sun goes down into the sea at dusk; the moon climbs at night
-  vec2 sp=p-vec2(.055,mix(.30,-.06,clamp(U*1.15,0.,1.))),mp=p-vec2(-.07+.05*F,.05+.17*U);float sun=w*(1.-n),moon=smoothstep(.35,.9,n)*(1.-st);
+  vec2 sp=p-vec2(.055,mix(.30,-.06,clamp(U*1.15,0.,1.))),mp=p-vec2(-.07+.05*F,.03+.035*F+(.085+.045*F)*U);float sun=w*(1.-n),moon=smoothstep(.35,.9,n)*(1.-st);
   if(p.y>0.){c=mix(lo,hi,smoothstep(0.,.30,y));
     float q=n1(vec2(x*7.+T*.02,y*19.))*.6+n1(vec2(x*16.+T*.03,y*42.))*.4;float cl=smoothstep(mix(.52,.22,st),mix(.70,.62,st),q)*smoothstep(.01,.06,y);
     c=mix(c,mix(mix(vec3(1.,.99,.96),vec3(1.,.70,.52),w),vec3(.16,.21,.34),n)*mix(1.,.62,st),cl*mix(.85,.5,n));
